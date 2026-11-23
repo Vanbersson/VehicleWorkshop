@@ -1,0 +1,127 @@
+<div class="flex flex-col gap-6">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <span class="report-icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
+            <h1 class="m-0 text-2xl font-bold sm:text-[1.75rem]">Relatório de visitas</h1>
+        </div>
+        <p-button label="Consultar visitas" icon="pi pi-filter" (onClick)="openFilters()" />
+    </header>
+
+    <section class="report-panel" aria-labelledby="visit-results">
+        <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
+            <div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 id="visit-results" class="m-0 text-lg font-semibold">Resultados da consulta</h2>
+                    @if (!loading() && !error()) {
+                        <span class="record-count" aria-live="polite">{{ rows().length }} visitas</span>
+                    }
+                </div>
+                @if (hasFilters() && !error()) {
+                    <p class="mt-1 mb-0 text-sm text-muted-color">Filtros aplicados</p>
+                }
+            </div>
+            <p-button label="Imprimir" icon="pi pi-print" severity="secondary" [text]="true" [disabled]="loading() || !!error() || !rows().length" (onClick)="print()" />
+        </div>
+        @if (printError()) {
+            <p class="mx-4 mb-4 rounded-lg bg-red-50 p-3 text-red-700 dark:bg-red-950 dark:text-red-200 sm:mx-6" role="alert">{{ printError() }}</p>
+        }
+        @if (error()) {
+            <div class="mx-4 mb-4 rounded-lg bg-red-50 p-3 text-red-700 dark:bg-red-950 dark:text-red-200 sm:mx-6" role="alert">{{ error() }}</div>
+            <div class="mx-4 mb-4 sm:mx-6">
+                <p-button label="Tentar novamente" icon="pi pi-refresh" (onClick)="load()" />
+            </div>
+        } @else {
+            <p-table
+                [value]="rows()"
+                [loading]="loading()"
+                [rowHover]="true"
+                [paginator]="rows().length > 10"
+                [rows]="10"
+                [rowsPerPageOptions]="[10, 25, 50]"
+                [showCurrentPageReport]="true"
+                currentPageReportTemplate="{first}–{last} de {totalRecords} visitas"
+                [tableStyle]="{ 'min-width': '42rem' }"
+                size="small"
+            >
+                <ng-template #header>
+                    <tr>
+                        @for (column of columns; track column) {
+                            <th scope="col">{{ column }}</th>
+                        }
+                    </tr>
+                </ng-template>
+                <ng-template #body let-row>
+                    <tr>
+                        @for (value of row.cells; track $index) {
+                            <td [class.font-semibold]="$first" [class.whitespace-nowrap]="$index < 2">{{ value }}</td>
+                        }
+                    </tr>
+                </ng-template>
+                <ng-template #emptymessage>
+                    @if (!loading()) {
+                        <tr>
+                            <td [attr.colspan]="columns.length">
+                                <div class="flex flex-col items-center gap-3 px-4 py-12 text-center text-muted-color">
+                                    <i class="pi pi-calendar text-3xl" aria-hidden="true"></i>
+                                    <strong>Nenhuma visita encontrada</strong>
+                                    <p-button label="Definir filtros" icon="pi pi-filter" [outlined]="true" (onClick)="openFilters()" />
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </ng-template>
+            </p-table>
+        }
+    </section>
+</div>
+
+<p-dialog header="Filtros da consulta" [(visible)]="dialogVisible" styleClass="visit-report-dialog" [modal]="true" [draggable]="false" [style]="{ width: '52rem', 'max-height': '92vh' }" [breakpoints]="{ '960px': '90vw', '575px': '96vw' }">
+    <ng-template #header>
+        <div class="flex items-center gap-3">
+            <span class="report-icon" aria-hidden="true"><i class="pi pi-filter"></i></span>
+            <h2 class="m-0 text-lg font-semibold">Filtros da consulta</h2>
+        </div>
+    </ng-template>
+    <form id="visit-report-filters" class="flex flex-col gap-4" (ngSubmit)="applyFilters()">
+        <fieldset class="filter-section grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+            <legend>Período da visita</legend>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="visit-start">Data inicial da visita</label>
+                <input pInputText id="visit-start" name="start" type="date" [(ngModel)]="draft.start" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="visit-end">Data final da visita</label>
+                <input pInputText id="visit-end" name="end" type="date" [(ngModel)]="draft.end" />
+            </div>
+        </fieldset>
+        <fieldset class="filter-section grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+            <legend>Identificação e situação</legend>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="visit-code">Código da visita</label>
+                <input pInputText id="visit-code" name="visitCode" type="search" inputmode="numeric" [(ngModel)]="draft.visitCode" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="visit-client">Cliente</label>
+                <input pInputText id="visit-client" name="clientSearch" type="search" placeholder="Código ou nome do cliente" [(ngModel)]="draft.clientSearch" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="visit-salesperson">Vendedor</label>
+                <p-select inputId="visit-salesperson" name="salesperson" [options]="salespeople()" [(ngModel)]="draft.salesperson" placeholder="Todos" [showClear]="true" appendTo="body" fluid />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+                <label for="visit-status">Situação</label>
+                <p-select inputId="visit-status" name="status" [options]="statuses" optionLabel="label" optionValue="value" [(ngModel)]="draft.status" placeholder="Todas" [showClear]="true" appendTo="body" fluid />
+            </div>
+        </fieldset>
+        @if (filterError()) {
+            <p class="mb-0 text-red-600 dark:text-red-300" role="alert">{{ filterError() }}</p>
+        }
+    </form>
+    <ng-template #footer>
+        <div class="flex flex-wrap justify-end gap-2">
+            <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearDraft()" />
+            <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="dialogVisible.set(false)" />
+            <button pButton type="submit" form="visit-report-filters"><i pButtonIcon class="pi pi-search" aria-hidden="true"></i><span pButtonLabel>Consultar</span></button>
+        </div>
+    </ng-template>
+</p-dialog>

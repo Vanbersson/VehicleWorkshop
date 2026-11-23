@@ -11,8 +11,8 @@ import java.util.Date;
 @AllArgsConstructor
 @EqualsAndHashCode(of = "id")
 @Entity
-@Table(name = "tb_salesperson_visit")
-public class SalespersonVisit {
+@Table(name = "tb_crm_visit")
+public class CrmVisit {
 
     @Column(name = "company_id")
     private Integer companyId;

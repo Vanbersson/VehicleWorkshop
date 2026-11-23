@@ -7,8 +7,8 @@ import com.concierge.apiconcierge.exceptions.ResourcesNotFoundException;
 import com.concierge.apiconcierge.models.crm.attendance.AttendanceDocumentStage;
 import com.concierge.apiconcierge.models.crm.attendance.AttendanceQuote;
 import com.concierge.apiconcierge.models.crm.attendance.AttendanceStatus;
-import com.concierge.apiconcierge.models.crm.attendance.CustomerAttendance;
-import com.concierge.apiconcierge.models.crm.visit.SalespersonVisit;
+import com.concierge.apiconcierge.models.crm.attendance.CrmAttendance;
+import com.concierge.apiconcierge.models.crm.visit.CrmVisit;
 import com.concierge.apiconcierge.models.crm.visit.StatusVisitEnum;
 import com.concierge.apiconcierge.models.enums.StatusEnableDisable;
 import com.concierge.apiconcierge.models.salesperson.Salesperson;
@@ -18,7 +18,7 @@ import com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceDocumen
 import com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceLogRepository;
 import com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceQuoteRepository;
 import com.concierge.apiconcierge.repositories.crm.attendance.ICustomerAttendanceRepository;
-import com.concierge.apiconcierge.repositories.crm.visit.ISalespersonVisitRepository;
+import com.concierge.apiconcierge.repositories.crm.visit.ICrmVisitRepository;
 import com.concierge.apiconcierge.repositories.permission.IPermissionUserRepository;
 import com.concierge.apiconcierge.repositories.salesperson.ISalespersonRepository;
 import com.concierge.apiconcierge.repositories.user.IUserRepository;
@@ -42,7 +42,7 @@ public class CustomerAttendanceService {
     @Autowired
     private IAttendanceDocumentRepository documentRepository;
     @Autowired
-    private ISalespersonVisitRepository visitRepository;
+    private ICrmVisitRepository visitRepository;
     @Autowired
     private IAttendanceQuoteRepository quoteRepository;
     @Autowired
@@ -67,7 +67,7 @@ public class CustomerAttendanceService {
         var client = clientRepository.filterId(user.getCompanyId(), user.getResaleId(), data.clientId());
         if (client == null || client.getStatus() != StatusEnableDisable.Habilitado)
             throw new BusinessException("Selecione um cliente habilitado nesta empresa e revenda.");
-        CustomerAttendance attendance = new CustomerAttendance();
+        CrmAttendance attendance = new CrmAttendance();
         attendance.setCompanyId(user.getCompanyId());
         attendance.setResaleId(user.getResaleId());
         attendance.setClientId(client.getId());
@@ -82,12 +82,12 @@ public class CustomerAttendanceService {
 
     // Called while the originating visit is locked by the completion transaction.
     @Transactional
-    public CustomerAttendance createForVisit(SalespersonVisit visit) {
+    public CrmAttendance createForVisit(CrmVisit visit) {
         if (visit.getId() == null || visit.getStatus() != StatusVisitEnum.concluído) {
             throw new BusinessException("Conclua a visita antes de gerar o atendimento.");
         }
         return repository.findByVisitId(visit.getId()).orElseGet(() -> {
-            CustomerAttendance attendance = new CustomerAttendance();
+            CrmAttendance attendance = new CrmAttendance();
             attendance.setCompanyId(visit.getCompanyId());
             attendance.setResaleId(visit.getResaleId());
             attendance.setVisitId(visit.getId());
@@ -114,12 +114,12 @@ public class CustomerAttendanceService {
             throw new BusinessException("Informe o código do atendimento, cliente ou vendedor para consultar cancelados.");
         User user = currentUser(email);
         Integer ownSalesperson = permittedSalesperson(user);
-        List<CustomerAttendance> attendances = repository.search(user.getCompanyId(), user.getResaleId(), ownSalesperson, AttendanceStatus.CANCELLED, cancelled, data.id(), client, salesperson).stream()
+        List<CrmAttendance> attendances = repository.search(user.getCompanyId(), user.getResaleId(), ownSalesperson, AttendanceStatus.CANCELLED, cancelled, data.id(), client, salesperson).stream()
                 .filter(a -> ownSalesperson == null || Objects.equals(a.getSalespersonId(), ownSalesperson)).toList();
         if (attendances.isEmpty()) return List.of();
-        java.util.Map<Integer, java.math.BigDecimal> totals = quoteRepository.findTotals(user.getCompanyId(), user.getResaleId(), attendances.stream().map(CustomerAttendance::getId).toList()).stream()
+        java.util.Map<Integer, java.math.BigDecimal> totals = quoteRepository.findTotals(user.getCompanyId(), user.getResaleId(), attendances.stream().map(CrmAttendance::getId).toList()).stream()
                 .collect(java.util.stream.Collectors.toMap(QuoteTotalDto::attendanceId, QuoteTotalDto::total));
-        var paymentTotals = paymentTotals(attendances.stream().map(CustomerAttendance::getId).toList());
+        var paymentTotals = paymentTotals(attendances.stream().map(CrmAttendance::getId).toList());
         return attendances.stream().map(a -> AttendanceResponseDto.from(a, totals.get(a.getId()), paymentTotals.getOrDefault(a.getId(), java.math.BigDecimal.ZERO))).toList();
     }
 
@@ -127,7 +127,7 @@ public class CustomerAttendanceService {
     public AttendanceResponseDto update(AttendanceUpdateDto data, String email) {
         User user = currentUser(email);
         Integer ownSalesperson = permittedSalesperson(user);
-        CustomerAttendance attendance = repository.findByCompanyIdAndResaleIdAndId(user.getCompanyId(), user.getResaleId(), data.id())
+        CrmAttendance attendance = repository.findByCompanyIdAndResaleIdAndId(user.getCompanyId(), user.getResaleId(), data.id())
                 .orElseThrow(() -> new ResourcesNotFoundException("Atendimento não encontrado."));
         if (ownSalesperson != null && !Objects.equals(attendance.getSalespersonId(), ownSalesperson)) {
             throw new BusinessException("Você não tem permissão para alterar este atendimento.");
@@ -176,7 +176,7 @@ public class CustomerAttendanceService {
         attendance.setPickupDate(data.pickupDate());
         attendance.setStatus(data.status());
         attendance.setNotes(data.notes() == null ? "" : data.notes().trim());
-        CustomerAttendance saved = repository.saveAndFlush(attendance);
+        CrmAttendance saved = repository.saveAndFlush(attendance);
         java.math.BigDecimal total = quoteRepository.findByCompanyIdAndResaleIdAndAttendanceId(saved.getCompanyId(), saved.getResaleId(), saved.getId()).map(AttendanceQuote::getTotal).orElse(null);
         return AttendanceResponseDto.from(saved, total, paymentTotals(List.of(saved.getId())).getOrDefault(saved.getId(), java.math.BigDecimal.ZERO));
     }
@@ -185,8 +185,8 @@ public class CustomerAttendanceService {
     public AttendanceResponseDto cancel(AttendanceCancelDto data, String email) {
         if (data.reason() == null || data.reason().isBlank() || data.reason().trim().length() > 2000)
             throw new BusinessException("Informe o motivo do cancelamento, com até 2000 caracteres.");
-        CustomerAttendance scope = authorizedAttendance(data.id(), email);
-        CustomerAttendance attendance = repository.findForQuote(scope.getCompanyId(), scope.getResaleId(), scope.getId());
+        CrmAttendance scope = authorizedAttendance(data.id(), email);
+        CrmAttendance attendance = repository.findForQuote(scope.getCompanyId(), scope.getResaleId(), scope.getId());
         if (attendance == null) throw new ResourcesNotFoundException("Atendimento não encontrado.");
         if (attendance.getStatus() == AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído não pode ser cancelado.");
         if (attendance.getStatus() == AttendanceStatus.CANCELLED)
@@ -199,15 +199,15 @@ public class CustomerAttendanceService {
         attendance.setCancelledAt(new Date());
         attendance.setCancelledById(user.getId());
         attendance.setCancelledByName(user.getName());
-        CustomerAttendance saved = repository.saveAndFlush(attendance);
+        CrmAttendance saved = repository.saveAndFlush(attendance);
         java.math.BigDecimal total = quoteRepository.findByCompanyIdAndResaleIdAndAttendanceId(saved.getCompanyId(), saved.getResaleId(), saved.getId()).map(AttendanceQuote::getTotal).orElse(null);
         return AttendanceResponseDto.from(saved, total, paymentTotals(List.of(saved.getId())).getOrDefault(saved.getId(), java.math.BigDecimal.ZERO));
     }
 
     @Transactional(readOnly = true)
     public AttendanceDetailDto detail(Integer id, String email) {
-        CustomerAttendance attendance = authorizedAttendance(id, email);
-        SalespersonVisit visit = attendance.getVisitId() == null ? null : visitRepository.findByCompanyIdAndResaleIdAndId(attendance.getCompanyId(), attendance.getResaleId(), attendance.getVisitId());
+        CrmAttendance attendance = authorizedAttendance(id, email);
+        CrmVisit visit = attendance.getVisitId() == null ? null : visitRepository.findByCompanyIdAndResaleIdAndId(attendance.getCompanyId(), attendance.getResaleId(), attendance.getVisitId());
         if (attendance.getVisitId() != null && visit == null)
             throw new ResourcesNotFoundException("Visita de origem não encontrada.");
         java.math.BigDecimal total = quoteRepository.findByCompanyIdAndResaleIdAndAttendanceId(attendance.getCompanyId(), attendance.getResaleId(), attendance.getId()).map(AttendanceQuote::getTotal).orElse(null);
@@ -216,7 +216,7 @@ public class CustomerAttendanceService {
 
     @Transactional(readOnly = true)
     public List<AttendanceLogDto> logs(Integer id, String email) {
-        CustomerAttendance attendance = authorizedAttendance(id, email);
+        CrmAttendance attendance = authorizedAttendance(id, email);
         return logRepository.findByCompanyIdAndResaleIdAndAttendanceIdOrderByOccurredAtDescIdDesc(attendance.getCompanyId(), attendance.getResaleId(), id).stream()
                 .map(AttendanceLogDto::from).toList();
     }
@@ -227,10 +227,10 @@ public class CustomerAttendanceService {
     }
 
     @Transactional(readOnly = true)
-    public CustomerAttendance authorizedAttendance(Integer id, String email) {
+    public CrmAttendance authorizedAttendance(Integer id, String email) {
         User user = currentUser(email);
         Integer ownSalesperson = permittedSalesperson(user);
-        CustomerAttendance a = repository.findByCompanyIdAndResaleIdAndId(user.getCompanyId(), user.getResaleId(), id).orElseThrow(() -> new ResourcesNotFoundException("Atendimento não encontrado."));
+        CrmAttendance a = repository.findByCompanyIdAndResaleIdAndId(user.getCompanyId(), user.getResaleId(), id).orElseThrow(() -> new ResourcesNotFoundException("Atendimento não encontrado."));
         if (ownSalesperson != null && !Objects.equals(a.getSalespersonId(), ownSalesperson))
             throw new BusinessException("Você não tem permissão para acessar este atendimento.");
         return a;

@@ -117,7 +117,11 @@ VALUES
 ('5_1','Regiões'),
 ('5_2','Agenda de visitas'),
 ('5_3','Atendimento'),
-('5_4','Relatório'),
+('5_4','Relatórios'),
+('5_4_0','Visitas'),
+('5_4_1','Atendimentos'),
+
+
 ('5_5','Visitas'),
 ('5_99','Cadastros'),
 ('5_99_0','Tipo Atendimento'),

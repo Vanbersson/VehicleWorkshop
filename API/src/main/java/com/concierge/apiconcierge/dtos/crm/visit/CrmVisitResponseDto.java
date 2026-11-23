@@ -4,7 +4,7 @@ import com.concierge.apiconcierge.models.crm.visit.StatusVisitEnum;
 
 import java.util.Date;
 
-public record SalespersonVisitResponseDto(
+public record CrmVisitResponseDto(
         Integer id,
         String salespersonName,
         StatusVisitEnum status,

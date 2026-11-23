@@ -98,7 +98,13 @@ export const appRoutes: Routes = [
                     { path: 'visit/maintenance', title: 'Registrar visita', loadComponent: () => import('./app/pages/crm/visit.maintenance/visit.maintenance.component') },
                     { path: 'new/customer/maintenance/:id', title: 'Atendimento do cliente', loadComponent: () => import('./app/pages/crm/new.customer/attendance.maintenance/attendance.maintenance.component') },
                     { path: 'new/customer', title: 'Atendimento', loadComponent: () => import('./app/pages/crm/new.customer/new.customer.component') },
-                    { path: 'report', title: 'Relatório', loadComponent: () => import('./app/pages/crm/report/report.component') },
+                    {
+                        path: 'report', 
+                        children: [
+                            { path: 'visit', title: 'Visitas', loadComponent: () => import('./app/pages/crm/reports/report.visit/report.visit.component') },
+                            { path: 'attendance', title: 'Atendimento', loadComponent: () => import('./app/pages/crm/reports/report.new.attendance/report.new.attendance.component') }
+                        ]
+                    },
                     {
                         path: 'register',
                         children: [{ path: 'type/customer', title: 'Tipo Atendimento', loadComponent: () => import('./app/pages/crm/register/type.customer/type.customer.component') }]

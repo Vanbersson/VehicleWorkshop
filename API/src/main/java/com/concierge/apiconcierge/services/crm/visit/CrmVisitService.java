@@ -3,18 +3,20 @@ package com.concierge.apiconcierge.services.crm.visit;
 import com.concierge.apiconcierge.dtos.crm.agenda.SalespersonVisitAgendaNewDto;
 import com.concierge.apiconcierge.dtos.crm.agenda.SalespersonVisitAgendaResponseDto;
 import com.concierge.apiconcierge.dtos.crm.agenda.SalespersonVisitAgendaUpdateDto;
-import com.concierge.apiconcierge.dtos.crm.visit.SalespersonVisitResponseDto;
+import com.concierge.apiconcierge.dtos.crm.attendance.AttendanceResponseDto;
+import com.concierge.apiconcierge.dtos.crm.visit.CrmVisitReportDto;
+import com.concierge.apiconcierge.dtos.crm.visit.CrmVisitResponseDto;
+import com.concierge.apiconcierge.dtos.crm.visit.VisitSalespersonOptionDto;
 import com.concierge.apiconcierge.exceptions.BusinessException;
 import com.concierge.apiconcierge.exceptions.ResourcesNotFoundException;
-import com.concierge.apiconcierge.models.crm.visit.SalespersonVisit;
+import com.concierge.apiconcierge.models.crm.visit.CrmVisit;
 import com.concierge.apiconcierge.models.crm.visit.StatusVisitEnum;
 import com.concierge.apiconcierge.models.enums.StatusEnableDisable;
 import com.concierge.apiconcierge.models.message.MessageResponse;
 import com.concierge.apiconcierge.models.permission.PermissionUser;
 import com.concierge.apiconcierge.models.salesperson.Salesperson;
 import com.concierge.apiconcierge.models.user.User;
-import com.concierge.apiconcierge.models.user.UserRoleEnum;
-import com.concierge.apiconcierge.repositories.crm.visit.ISalespersonVisitRepository;
+import com.concierge.apiconcierge.repositories.crm.visit.ICrmVisitRepository;
 import com.concierge.apiconcierge.repositories.permission.IPermissionUserRepository;
 import com.concierge.apiconcierge.repositories.salesperson.ISalespersonRepository;
 import com.concierge.apiconcierge.repositories.user.IUserRepository;
@@ -22,7 +24,6 @@ import com.concierge.apiconcierge.util.ConstantsMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
@@ -35,10 +36,10 @@ import static com.concierge.apiconcierge.util.ConstantsPermission.LIST_AGENDA_AL
 import static com.concierge.apiconcierge.util.ConstantsPermission.LIST_VISIT_ALL_SALESPERSON;
 
 @Service
-public class SalespersonVisitService implements ISalespersonVisitService {
+public class CrmVisitService implements ICrmVisitService {
 
     @Autowired
-    private ISalespersonVisitRepository repository;
+    private ICrmVisitRepository repository;
 
     @Autowired
     private IUserRepository userRepository;
@@ -50,7 +51,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
     private IPermissionUserRepository permissionUser;
 
     @Override
-    public SalespersonVisit registerNew(SalespersonVisit v, String emailUser) {
+    public CrmVisit registerNew(CrmVisit v, String emailUser) {
         User userResult = this.userRepository.loginEmail(emailUser);
         if (userResult.getStatus() == StatusEnableDisable.Desabilitado) {
             throw new BusinessException("Usuário Bloqueado.");
@@ -71,12 +72,12 @@ public class SalespersonVisitService implements ISalespersonVisitService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional
-    public SalespersonVisit registerUpdate(SalespersonVisit v, String emailUser) {
+    public CrmVisit registerUpdate(CrmVisit v, String emailUser) {
         User userResult = this.userRepository.loginEmail(emailUser);
         if (userResult.getStatus() == StatusEnableDisable.Desabilitado) {
             throw new BusinessException("Usuário Bloqueado.");
         }
-        SalespersonVisit existing = this.repository.findForCompletion(userResult.getCompanyId(), userResult.getResaleId(), v.getId());
+        CrmVisit existing = this.repository.findForCompletion(userResult.getCompanyId(), userResult.getResaleId(), v.getId());
         if (existing == null) throw new ResourcesNotFoundException("Visita não encontrada.");
         authorizeAssignment(userResult, existing.getSalespersonId(), REGISTER_VISIT_ALL_SALESPERSON);
         Salesperson assigned = authorizeAssignment(userResult, v.getSalespersonId(), REGISTER_VISIT_ALL_SALESPERSON);
@@ -87,29 +88,29 @@ public class SalespersonVisitService implements ISalespersonVisitService {
         v.setDateRegister(existing.getDateRegister());
         v.setUserIdRegister(existing.getUserIdRegister());
         v.setUserNameRegister(existing.getUserNameRegister());
-        SalespersonVisit saved = this.repository.save(v);
+        CrmVisit saved = this.repository.save(v);
         return saved;
     }
 
     @Override
     @org.springframework.transaction.annotation.Transactional
-    public com.concierge.apiconcierge.dtos.crm.attendance.AttendanceResponseDto generateAttendance(Integer id, String emailUser) {
+    public AttendanceResponseDto generateAttendance(Integer id, String emailUser) {
         User user = userRepository.loginEmail(emailUser);
         if (user == null || user.getStatus() == StatusEnableDisable.Desabilitado) throw new BusinessException("Usuario bloqueado.");
-        SalespersonVisit visit = repository.findForCompletion(user.getCompanyId(), user.getResaleId(), id);
+        CrmVisit visit = repository.findForCompletion(user.getCompanyId(), user.getResaleId(), id);
         if (visit == null) throw new ResourcesNotFoundException("Visita nao encontrada.");
         authorizeAssignment(user, visit.getSalespersonId(), REGISTER_VISIT_ALL_SALESPERSON);
         if (visit.getStatus() != StatusVisitEnum.concluído) throw new BusinessException("Conclua a visita antes de gerar o atendimento.");
-        return com.concierge.apiconcierge.dtos.crm.attendance.AttendanceResponseDto.from(attendanceService.createForVisit(visit));
+        return AttendanceResponseDto.from(attendanceService.createForVisit(visit));
     }
 
     @Override
-    public SalespersonVisit filterVisit(Integer id, String emailUser) {
+    public CrmVisit filterVisit(Integer id, String emailUser) {
         User userResult = this.userRepository.loginEmail(emailUser);
         if (userResult.getStatus() == StatusEnableDisable.Desabilitado) {
             throw new BusinessException("Usuário Bloqueado.");
         }
-        SalespersonVisit resultVisit = this.repository.findByCompanyIdAndResaleIdAndId(userResult.getCompanyId(), userResult.getResaleId(), id);
+        CrmVisit resultVisit = this.repository.findByCompanyIdAndResaleIdAndId(userResult.getCompanyId(), userResult.getResaleId(), id);
         if (resultVisit == null) {
             throw new ResourcesNotFoundException("Visita não encontrada.");
         }
@@ -124,7 +125,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
         }
 
         Salesperson assigned = authorizeAssignment(userResult, v.salespersonId(), CREATE_AGENDA_ALL_SALESPERSON);
-        SalespersonVisit visit = new SalespersonVisit();
+        CrmVisit visit = new CrmVisit();
         visit.setCompanyId(userResult.getCompanyId());
         visit.setResaleId(userResult.getResaleId());
 
@@ -160,7 +161,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
         User user = this.userRepository.loginEmail(emailUser);
         if (user == null || user.getStatus() == StatusEnableDisable.Desabilitado)
             throw new BusinessException("Usuário bloqueado.");
-        SalespersonVisit visit = this.repository.findForCompletion(user.getCompanyId(), user.getResaleId(), v.id());
+        CrmVisit visit = this.repository.findForCompletion(user.getCompanyId(), user.getResaleId(), v.id());
         if (visit == null) throw new ResourcesNotFoundException("Visita não encontrada.");
         if (visit.getStatus() != StatusVisitEnum.agendado)
             throw new BusinessException("Somente visitas agendadas podem ter o agendamento alterado.");
@@ -182,7 +183,34 @@ public class SalespersonVisitService implements ISalespersonVisitService {
     }
 
     @Override
-    public List<SalespersonVisitResponseDto> listAll(String emailUser) {
+    public List<CrmVisitReportDto> report(String emailUser) {
+        User user = this.userRepository.loginEmail(emailUser);
+        if (user.getStatus() == StatusEnableDisable.Desabilitado) {
+            throw new BusinessException("Usuário Bloqueado.");
+        }
+        Integer companyId = user.getCompanyId();
+        Integer resaleId = user.getResaleId();
+        Salesperson salesperson = this.salespersonRepository.findByCompanyIdAndResaleIdAndUserId(companyId, resaleId, user.getId());
+        if (salesperson != null && salesperson.getStatus() == StatusEnableDisable.Desabilitado) {
+            throw new BusinessException("Vendedor Bloqueado.");
+        }
+
+        PermissionUser permission = this.permissionUser.findPermissionId(companyId, resaleId, user.getId(), LIST_VISIT_ALL_SALESPERSON);
+        List<CrmVisit> visits;
+        if (permission != null) {
+            visits = this.repository.findByCompanyIdAndResaleId(companyId, resaleId);
+        } else if (salesperson != null) {
+            visits = this.repository.findByCompanyIdAndResaleIdAndSalespersonId(companyId, resaleId, salesperson.getId());
+        } else {
+            return List.of();
+        }
+        return visits.stream()
+                .map(v -> new CrmVisitReportDto(v.getId(), v.getClientId(), v.getClientName(), v.getSalespersonName(), v.getStatus(), v.getDateVisit()))
+                .toList();
+    }
+
+    @Override
+    public List<CrmVisitResponseDto> listAll(String emailUser) {
         User userResult = this.userRepository.loginEmail(emailUser);
         if (userResult.getStatus() == StatusEnableDisable.Desabilitado) {
             throw new BusinessException("Usuário Bloqueado.");
@@ -201,7 +229,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
                     .stream()
                     .filter(v -> v.getStatus() == StatusVisitEnum.agendado
                             || v.getStatus() == StatusVisitEnum.iniciou)
-                    .map(v -> new SalespersonVisitResponseDto(v.getId(), v.getSalespersonName(), v.getStatus(), v.getDateRegister(), v.getDateVisit(), v.getAgendaDate(), v.getClientName()))
+                    .map(v -> new CrmVisitResponseDto(v.getId(), v.getSalespersonName(), v.getStatus(), v.getDateRegister(), v.getDateVisit(), v.getAgendaDate(), v.getClientName()))
                     .toList();
         } else if(salespersonResult != null) {
             //Lista visitas do usuário logado
@@ -210,7 +238,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
                     .filter(v -> v.getSalespersonId() == salespersonResult.getId())
                     .filter(v -> v.getStatus() == StatusVisitEnum.agendado
                             || v.getStatus() == StatusVisitEnum.iniciou)
-                    .map(v -> new SalespersonVisitResponseDto(v.getId(), v.getSalespersonName(), v.getStatus(), v.getDateRegister(), v.getDateVisit(), v.getAgendaDate(), v.getClientName()))
+                    .map(v -> new CrmVisitResponseDto(v.getId(), v.getSalespersonName(), v.getStatus(), v.getDateRegister(), v.getDateVisit(), v.getAgendaDate(), v.getClientName()))
                     .toList();
         }
         return List.of();
@@ -236,7 +264,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
                 .filter(v -> permission != null || Objects.equals(v.getSalespersonId(), salesperson.getId()))
                 .filter(v -> v.getStatus() == StatusVisitEnum.agendado)
                 .filter(v -> v.getAgendaDate() != null && v.getAgendaDate().before(now))
-                .sorted(java.util.Comparator.comparing(SalespersonVisit::getAgendaDate))
+                .sorted(java.util.Comparator.comparing(CrmVisit::getAgendaDate))
                 .map(v -> new SalespersonVisitAgendaResponseDto(v.getId(), v.getAgendaDate(), v.getSalespersonId(), v.getSalespersonName(), v.getClientId(), v.getClientName(), v.getClientCNPJ(), v.getClientCPF(), v.getAgendaInfo()))
                 .toList();
     }
@@ -321,7 +349,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
     }
 
     @Override
-    public List<com.concierge.apiconcierge.dtos.crm.visit.VisitSalespersonOptionDto> creationSalespersons(boolean agenda, String emailUser) {
+    public List<VisitSalespersonOptionDto> creation(boolean agenda, String emailUser) {
         User user = userRepository.loginEmail(emailUser);
         if (user == null || user.getStatus() != StatusEnableDisable.Habilitado)
             throw new BusinessException("Usuario bloqueado.");
@@ -329,7 +357,7 @@ public class SalespersonVisitService implements ISalespersonVisitService {
         return salespersonRepository.findByCompanyIdAndResaleId(user.getCompanyId(), user.getResaleId()).stream()
                 .filter(person -> person.getStatus() == StatusEnableDisable.Habilitado)
                 .filter(person -> own == null || Objects.equals(own, person.getId()))
-                .map(person -> new com.concierge.apiconcierge.dtos.crm.visit.VisitSalespersonOptionDto(person.getId(), person.getStatus(), person.getName(), person.getUserId()))
+                .map(person -> new VisitSalespersonOptionDto(person.getId(), person.getStatus(), person.getName(), person.getUserId()))
                 .toList();
     }
 }

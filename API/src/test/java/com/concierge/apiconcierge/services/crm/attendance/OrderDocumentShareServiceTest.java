@@ -18,9 +18,9 @@ class OrderDocumentShareServiceTest {
  @Mock AttendanceDocumentStorage storage;
  @Mock IAttendanceLogRepository logs;
  @InjectMocks OrderDocumentShareService service;
- CustomerAttendance attendance;AttendanceDocument document;
+ CrmAttendance attendance;AttendanceDocument document;
  @BeforeEach void setup(){
-  lenient().when(attendanceRepository.findForQuote(1,2,42)).thenAnswer(call -> attendance); attendance=new CustomerAttendance();attendance.setId(42);attendance.setCompanyId(1);attendance.setResaleId(2);attendance.setClientId(88);attendance.setClientName("Cliente");document=new AttendanceDocument();document.setId(7);document.setAttendanceId(42);document.setStage(AttendanceDocumentStage.DOCUMENTS);document.setShareExpiresAt(Instant.now().plusSeconds(60)); }
+  lenient().when(attendanceRepository.findForQuote(1,2,42)).thenAnswer(call -> attendance); attendance=new CrmAttendance();attendance.setId(42);attendance.setCompanyId(1);attendance.setResaleId(2);attendance.setClientId(88);attendance.setClientName("Cliente");document=new AttendanceDocument();document.setId(7);document.setAttendanceId(42);document.setStage(AttendanceDocumentStage.DOCUMENTS);document.setShareExpiresAt(Instant.now().plusSeconds(60)); }
  @Test void createsAnOrderLinkAndDoesNotApproveIt(){
   when(attendances.authorizedAttendance(42,"user")).thenReturn(attendance);when(attendanceRepository.findForQuote(1,2,42)).thenReturn(attendance);when(documents.findByAttendanceIdAndId(42,7)).thenReturn(Optional.of(document));
   var result=service.create(42,7,"user");assertTrue(result.path().matches("/public/orders/[A-Za-z0-9_-]{43}"));assertNull(document.getOrderApprovedAt());assertNull(document.getProposalApprovedAt());

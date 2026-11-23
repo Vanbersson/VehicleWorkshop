@@ -18,10 +18,10 @@ class ProposalDocumentShareServiceTest {
  @Mock AttendanceDocumentStorage storage;
  @Mock IAttendanceLogRepository logs;
  @InjectMocks ProposalDocumentShareService service;
- CustomerAttendance attendance; AttendanceDocument document;
+ CrmAttendance attendance; AttendanceDocument document;
  @BeforeEach void setup() {
   lenient().when(attendanceRepository.findForQuote(1,2,42)).thenAnswer(call -> attendance);
-  attendance=new CustomerAttendance();attendance.setId(42);attendance.setCompanyId(1);attendance.setResaleId(2);attendance.setClientId(88);attendance.setClientName("Cliente");
+  attendance=new CrmAttendance();attendance.setId(42);attendance.setCompanyId(1);attendance.setResaleId(2);attendance.setClientId(88);attendance.setClientName("Cliente");
   document=new AttendanceDocument();document.setId(7);document.setAttendanceId(42);document.setStage(AttendanceDocumentStage.PROPOSAL);document.setFilePath("file.pdf");document.setShareExpiresAt(Instant.now().plusSeconds(60));
  }
  private void creation() {

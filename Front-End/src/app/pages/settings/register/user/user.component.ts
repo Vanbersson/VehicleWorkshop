@@ -148,7 +148,7 @@ export default class UserComponent implements OnInit {
         private menuUserService: MenuUserService,
         private messageService: MessageService,
         private photoService: PhotoService
-    ) {}
+    ) { }
 
     ngOnInit(): void {
         this.menus = [
@@ -256,7 +256,14 @@ export default class UserComponent implements OnInit {
                     { key: '5_2', label: 'Agenda de visitas' },
                     { key: '5_5', label: 'Visitas' },
                     { key: '5_3', label: 'Atendimento' },
-                    { key: '5_4', label: 'Relatório' },
+                    {
+                        key: '5_4',
+                        label: 'Relatórios',
+                        children: [
+                            { key: '5_4_0', label: 'Visitas' },
+                            { key: '5_4_1', label: 'Atendimentos' }
+                        ]
+                    },
                     {
                         key: '5_99',
                         label: 'Cadastros',
@@ -345,7 +352,7 @@ export default class UserComponent implements OnInit {
             if (resultUser.status == 200 && resultUser.body?.status == StatusSuccessError.error) {
                 this.messageService.add({ severity: 'info', summary: resultUser.body.header, detail: resultUser.body.message, icon: 'pi pi-info-circle' });
             }
-        } catch (error) {}
+        } catch (error) { }
         this.visibleUpdatePass = false;
         this.userPass = null!;
     }

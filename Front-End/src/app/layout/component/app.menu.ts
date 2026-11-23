@@ -162,7 +162,16 @@ export class AppMenu {
                     { key: '5_2', visible: false, label: 'Agenda de visitas', icon: 'pi pi-address-book', routerLink: ['crm/visit/schedule'] },
                     { key: '5_5', visible: false, label: 'Visitas', icon: 'pi pi-check-circle', routerLink: ['crm/visit'] },
                     { key: '5_3', visible: false, label: 'Atendimento', icon: 'pi pi-th-large', routerLink: ['crm/new/customer'] },
-                    { key: '5_4', visible: false, label: 'Relatório', icon: 'pi pi-clipboard', routerLink: ['crm/report'] },
+                    {   key: '5_4', 
+                        visible: false, 
+                        label: 'Relatórios', 
+                        icon: 'pi pi-clipboard', 
+                        path: '/report',
+                        items:[
+                            { key: '5_4_0', visible: false, label: 'Visitas', routerLink: ['crm/report/visit'] },
+                            { key: '5_4_1', visible: false, label: 'Atendimentos', routerLink: ['crm/report/attendance'] }        
+                        ] 
+                    },
                     {
                         key: '5_99',
                         visible: false,

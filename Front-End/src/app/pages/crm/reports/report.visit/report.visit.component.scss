@@ -1,0 +1,63 @@
+:host {
+    display: block;
+}
+
+.report-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--p-primary-color) 12%, var(--p-content-background));
+    color: var(--p-primary-color);
+    font-size: 1.5rem;
+}
+
+.report-panel {
+    overflow: hidden;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 1rem;
+    background: var(--p-content-background);
+}
+
+.record-count {
+    border-radius: 2rem;
+    padding: 0.2rem 0.65rem;
+    background: var(--p-content-hover-background);
+    color: var(--p-text-muted-color);
+    font-size: 0.8rem;
+}
+
+.filter-section {
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 0.85rem;
+    padding: 1rem;
+
+    legend {
+        padding: 0 0.4rem;
+        font-weight: 600;
+    }
+
+    label {
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+}
+
+:host ::ng-deep .visit-report-dialog {
+    border-radius: 1rem;
+
+    .p-dialog-header {
+        border-bottom: 1px solid var(--p-content-border-color);
+    }
+
+    .p-dialog-content {
+        padding-top: 1rem;
+    }
+
+    .p-dialog-footer {
+        border-top: 1px solid var(--p-content-border-color);
+        padding-top: 1rem;
+    }
+}

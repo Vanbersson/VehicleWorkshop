@@ -21,8 +21,8 @@ class AttendanceDocumentServiceTest {
  @Mock IAttendanceLogRepository logs;
  @Mock com.concierge.apiconcierge.repositories.user.IUserRepository users;
  @InjectMocks AttendanceDocumentService service;
- CustomerAttendance attendance;
- @BeforeEach void setup(){var uploader=new com.concierge.apiconcierge.models.user.User();uploader.setId(9);uploader.setName("Operador");lenient().when(users.filterEmail(1,2,"user")).thenReturn(uploader);attendance=new CustomerAttendance();attendance.setId(42);attendance.setCompanyId(1);attendance.setResaleId(2);when(attendances.authorizedAttendance(42,"user")).thenReturn(attendance);lenient().when(attendanceRepository.findForQuote(1,2,42)).thenReturn(attendance);}
+ CrmAttendance attendance;
+ @BeforeEach void setup(){var uploader=new com.concierge.apiconcierge.models.user.User();uploader.setId(9);uploader.setName("Operador");lenient().when(users.filterEmail(1,2,"user")).thenReturn(uploader);attendance=new CrmAttendance();attendance.setId(42);attendance.setCompanyId(1);attendance.setResaleId(2);when(attendances.authorizedAttendance(42,"user")).thenReturn(attendance);lenient().when(attendanceRepository.findForQuote(1,2,42)).thenReturn(attendance);}
  @Test void acceptsDriverImagesAndLogsDeliveryStage() throws Exception {
   byte[] png=new byte[]{(byte)137,80,78,71,13,10,26,10};
   when(documents.saveAndFlush(any())).thenAnswer(call->call.getArgument(0));

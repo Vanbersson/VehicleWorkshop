@@ -54,8 +54,8 @@ public class AttendanceDocumentService {
     @Transactional(rollbackFor = IOException.class)
     public AttendanceDocumentDto upload(Integer attendanceId, MultipartFile file, AttendanceDocumentStage stage, java.math.BigDecimal receiptAmount, String email) throws IOException {
         Objects.requireNonNull(stage);
-        CustomerAttendance scope = attendances.authorizedAttendance(attendanceId, email);
-        CustomerAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
+        CrmAttendance scope = attendances.authorizedAttendance(attendanceId, email);
+        CrmAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
         if (attendance == null) throw new ResourcesNotFoundException("Atendimento não encontrado.");
         if (attendance.getStatus() == AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
         if (attendance.getStatus() == AttendanceStatus.CANCELLED)
@@ -137,8 +137,8 @@ public class AttendanceDocumentService {
         return updateDocumentAmount(attendanceId, documentId, amount, AttendanceDocumentStage.INVOICING, email);
     }
     private AttendanceDocumentDto updateDocumentAmount(Integer attendanceId,Integer documentId,java.math.BigDecimal amount,AttendanceDocumentStage stage,String email) {
-        CustomerAttendance scope=attendances.authorizedAttendance(attendanceId,email);
-        CustomerAttendance attendance=attendanceRepository.findForQuote(scope.getCompanyId(),scope.getResaleId(),attendanceId);
+        CrmAttendance scope=attendances.authorizedAttendance(attendanceId,email);
+        CrmAttendance attendance=attendanceRepository.findForQuote(scope.getCompanyId(),scope.getResaleId(),attendanceId);
         if(attendance==null) throw new ResourcesNotFoundException("Atendimento nao encontrado.");
         if(attendance.getStatus()==AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
         if(attendance.getStatus()==AttendanceStatus.CANCELLED) throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
@@ -194,8 +194,8 @@ public class AttendanceDocumentService {
     }
 
     private void removeDocument(Integer attendanceId, Integer documentId, AttendanceDocumentStage stage, String email) {
-        CustomerAttendance scope = attendances.authorizedAttendance(attendanceId, email);
-        CustomerAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
+        CrmAttendance scope = attendances.authorizedAttendance(attendanceId, email);
+        CrmAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
         if (attendance == null) throw new ResourcesNotFoundException("Atendimento nao encontrado.");
         if (attendance.getStatus() == AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
         if (attendance.getStatus() == AttendanceStatus.CANCELLED) throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
@@ -215,13 +215,13 @@ public class AttendanceDocumentService {
         });
     }
 
-    private void logDocumentAction(CustomerAttendance scope, AttendanceDocument document, AttendanceLogAction action, String email) {
+    private void logDocumentAction(CrmAttendance scope, AttendanceDocument document, AttendanceLogAction action, String email) {
         logDocumentAction(scope, document, action, email,
             action == AttendanceLogAction.DOCUMENT_REMOVED ? document.getReceiptAmount() : null,
             action == AttendanceLogAction.DOCUMENT_ADDED ? document.getReceiptAmount() : null);
     }
 
-    private void logDocumentAction(CustomerAttendance scope, AttendanceDocument document, AttendanceLogAction action, String email, java.math.BigDecimal previousAmount, java.math.BigDecimal newAmount) {
+    private void logDocumentAction(CrmAttendance scope, AttendanceDocument document, AttendanceLogAction action, String email, java.math.BigDecimal previousAmount, java.math.BigDecimal newAmount) {
         var user = users.filterEmail(scope.getCompanyId(), scope.getResaleId(), email);
         if (user == null || user.getId() == null) throw new BusinessException("Usuario autenticado nao encontrado.");
         AttendanceLog log = new AttendanceLog();

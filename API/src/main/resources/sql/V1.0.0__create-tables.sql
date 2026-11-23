@@ -543,7 +543,7 @@ primary key(id)
 
 -- PODE SER AGENDADO UMA VISITA
 -- PODE SER REGISTRADO UMA VISITA
-CREATE TABLE IF NOT EXISTS tb_salesperson_visit(
+CREATE TABLE IF NOT EXISTS tb_crm_visit(
 company_id int not null,
 resale_id int not null,
 id int not null AUTO_INCREMENT,
@@ -576,7 +576,7 @@ FOREIGN KEY(client_id) REFERENCES tb_client_company(id),
 primary key(id)
 );
 
-CREATE TABLE IF NOT EXISTS tb_crm_customer_attendance (
+CREATE TABLE IF NOT EXISTS tb_crm_attendance (
 company_id INT NOT NULL,
 resale_id INT NOT NULL,
 id INT NOT NULL AUTO_INCREMENT,
@@ -602,10 +602,10 @@ approval_requested_at DATETIME(6) NULL,
 completed_at DATETIME(6) NULL,
 version BIGINT NULL,
 PRIMARY KEY (id),
-CONSTRAINT uk_customer_attendance_visit UNIQUE (visit_id),
+CONSTRAINT uk_attendance_visit UNIQUE (visit_id),
 FOREIGN KEY (company_id) REFERENCES tb_company(id),
 FOREIGN KEY (resale_id) REFERENCES tb_resale(id),
-FOREIGN KEY (visit_id) REFERENCES tb_salesperson_visit(id),
+FOREIGN KEY (visit_id) REFERENCES tb_crm_visit(id),
 FOREIGN KEY (client_id) REFERENCES tb_client_company(id),
 FOREIGN KEY (salesperson_id) REFERENCES tb_salesperson(id),
 FOREIGN KEY (cancelled_by_id) REFERENCES tb_user(id)
@@ -638,7 +638,7 @@ PRIMARY KEY (id),
 UNIQUE KEY uk_attendance_document_share_token (share_token_hash),
 INDEX idx_attendance_document (attendance_id, created_at),
 CONSTRAINT fk_attendance_document
-FOREIGN KEY (attendance_id) REFERENCES tb_crm_customer_attendance(id)
+FOREIGN KEY (attendance_id) REFERENCES tb_crm_attendance(id)
 ) ENGINE=InnoDB;
 
 
@@ -659,7 +659,7 @@ CONSTRAINT uk_attendance_quote UNIQUE (attendance_id),
 FOREIGN KEY (company_id) REFERENCES tb_company(id),
 FOREIGN KEY (resale_id) REFERENCES tb_resale(id),
 CONSTRAINT fk_quote_attendance
-FOREIGN KEY (attendance_id) REFERENCES tb_crm_customer_attendance(id)
+FOREIGN KEY (attendance_id) REFERENCES tb_crm_attendance(id)
 ) ENGINE=InnoDB;
 
 
@@ -699,7 +699,7 @@ new_amount DECIMAL(19,2) NULL,
 PRIMARY KEY (id),
 INDEX idx_attendance_log (attendance_id, occurred_at, id),
 CONSTRAINT fk_attendance_log
-FOREIGN KEY (attendance_id) REFERENCES tb_crm_customer_attendance(id)
+FOREIGN KEY (attendance_id) REFERENCES tb_crm_attendance(id)
 ) ENGINE=InnoDB;
 
 -- FIM MENU CRM

@@ -10,6 +10,7 @@ import com.concierge.apiconcierge.models.permission.PermissionUser;
 import com.concierge.apiconcierge.models.salesperson.Salesperson;
 import com.concierge.apiconcierge.models.user.User;
 import com.concierge.apiconcierge.repositories.crm.attendance.ICustomerAttendanceRepository;
+import com.concierge.apiconcierge.repositories.crm.visit.ICrmVisitRepository;
 import com.concierge.apiconcierge.repositories.permission.IPermissionUserRepository;
 import com.concierge.apiconcierge.repositories.salesperson.ISalespersonRepository;
 import com.concierge.apiconcierge.repositories.user.IUserRepository;
@@ -27,7 +28,8 @@ class CustomerAttendanceServiceTest {
     @Mock ICustomerAttendanceRepository repository;
     @Mock com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceLogRepository logRepository;
     @Mock com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceDocumentRepository documentRepository;
-    @Mock com.concierge.apiconcierge.repositories.crm.visit.ISalespersonVisitRepository visitRepository;
+    @Mock
+    ICrmVisitRepository visitRepository;
     @Mock com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceQuoteRepository quoteRepository;
     @Mock com.concierge.apiconcierge.repositories.clientcompany.IClientCompanyRepository clientRepository;
     @Mock IUserRepository userRepository;
@@ -41,7 +43,7 @@ class CustomerAttendanceServiceTest {
         var client = new com.concierge.apiconcierge.models.clientcompany.ClientCompany();
         client.setId(88); client.setName("Client"); client.setStatus(StatusEnableDisable.Habilitado);
         when(clientRepository.filterId(1, 2, 88)).thenReturn(client);
-        when(repository.saveAndFlush(any())).thenAnswer(invocation -> { CustomerAttendance a = invocation.getArgument(0); a.setId(10); return a; });
+        when(repository.saveAndFlush(any())).thenAnswer(invocation -> { CrmAttendance a = invocation.getArgument(0); a.setId(10); return a; });
         var created = service.create(new com.concierge.apiconcierge.dtos.crm.attendance.AttendanceCreateDto(88, 700, " Notes "), "user");
         assertEquals(10, created.id()); assertNull(created.visitId()); assertNull(created.dateVisit());
         assertEquals(88, created.clientId()); assertEquals("Client", created.clientName());
@@ -68,7 +70,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void loadsDirectAttendanceWithoutLookingUpAVisit() {
-        CustomerAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2); a.setVisitId(null);
+        CrmAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2); a.setVisitId(null);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         var detail = service.detail(1, "user");
         assertNull(detail.visit()); assertEquals(1, detail.attendance().id());
@@ -117,12 +119,12 @@ class CustomerAttendanceServiceTest {
         lenient().when(salespersonRepository.findByCompanyIdAndResaleIdAndUserId(1, 2, 9)).thenReturn(salesperson);
     }
 
-    private CustomerAttendance attendance(int id, int salespersonId) {
-        CustomerAttendance a = new CustomerAttendance(); a.setId(id); a.setVisitId(42); a.setClientId(77); a.setSalespersonId(salespersonId); a.setVersion(0L); return a;
+    private CrmAttendance attendance(int id, int salespersonId) {
+        CrmAttendance a = new CrmAttendance(); a.setId(id); a.setVisitId(42); a.setClientId(77); a.setSalespersonId(salespersonId); a.setVersion(0L); return a;
     }
 
     @Test void changesClientUsingScopedCanonicalDataWithoutUpdatingVisit() {
-        CustomerAttendance a = attendance(1, 700);
+        CrmAttendance a = attendance(1, 700);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         var client = new com.concierge.apiconcierge.models.clientcompany.ClientCompany();
         client.setId(88); client.setName("Novo cliente"); client.setStatus(StatusEnableDisable.Habilitado);
@@ -134,7 +136,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void rejectsClientOutsideScopeOrDisabled() {
-        CustomerAttendance a = attendance(1, 700);
+        CrmAttendance a = attendance(1, 700);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         var request = new AttendanceUpdateDto(1, AttendanceStatus.VISIT_COMPLETED, "", 0L, "", "", 88);
         assertThrows(ResourcesNotFoundException.class, () -> service.update(request, "user"));
@@ -146,10 +148,10 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void createsOnceWithVisitCompletedStageForACompletedVisit() {
-        SalespersonVisit visit = new SalespersonVisit(); visit.setId(42); visit.setStatus(StatusVisitEnum.concluído); visit.setCompanyId(1); visit.setResaleId(2); visit.setClientName("Cliente"); visit.setSalespersonId(700); visit.setSalespersonName("Vendedor");
+        CrmVisit visit = new CrmVisit(); visit.setId(42); visit.setStatus(StatusVisitEnum.concluído); visit.setCompanyId(1); visit.setResaleId(2); visit.setClientName("Cliente"); visit.setSalespersonId(700); visit.setSalespersonName("Vendedor");
         when(repository.findByVisitId(42)).thenReturn(Optional.empty());
         when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        CustomerAttendance created = service.createForVisit(visit);
+        CrmAttendance created = service.createForVisit(visit);
         assertEquals(AttendanceStatus.VISIT_COMPLETED, created.getStatus());
         assertEquals(42, created.getVisitId()); assertEquals(1, created.getCompanyId()); assertEquals(2, created.getResaleId());
         when(repository.findByVisitId(42)).thenReturn(Optional.of(created));
@@ -158,7 +160,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void doesNotGenerateAttendanceForADraft() {
-        SalespersonVisit visit = new SalespersonVisit(); visit.setId(42); visit.setStatus(StatusVisitEnum.iniciou);
+        CrmVisit visit = new CrmVisit(); visit.setId(42); visit.setStatus(StatusVisitEnum.iniciou);
         assertThrows(BusinessException.class, () -> service.createForVisit(visit));
         verifyNoInteractions(repository);
     }
@@ -175,7 +177,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void replacesASingleStageAndUpdatesVersion() {
-        CustomerAttendance a = attendance(1, 700);
+        CrmAttendance a = attendance(1, 700);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         when(repository.saveAndFlush(a)).thenAnswer(invocation -> { a.setVersion(1L); return a; });
         var result = service.update(new AttendanceUpdateDto(1, AttendanceStatus.DOCUMENTS_PENDING, " Documento pendente ", 0L), "user");
@@ -190,7 +192,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void rejectsStaleVersionsAndMissingScopedRecords() {
-        CustomerAttendance a = attendance(1, 700); a.setVersion(2L);
+        CrmAttendance a = attendance(1, 700); a.setVersion(2L);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         assertThrows(BusinessException.class, () -> service.update(new AttendanceUpdateDto(1, AttendanceStatus.PAYMENT_PENDING, "", 0L), "user"));
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.empty());
@@ -207,7 +209,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void preservesQuoteTotalWhenUpdatingTheAttendanceStage() {
-        CustomerAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
+        CrmAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         when(repository.saveAndFlush(a)).thenReturn(a);
         com.concierge.apiconcierge.models.crm.attendance.AttendanceQuote q = new com.concierge.apiconcierge.models.crm.attendance.AttendanceQuote(); q.setTotal(new java.math.BigDecimal("180.00"));
@@ -222,7 +224,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void cancellationStoresReasonDateAndActorAndPreservesTheQuote() {
-        CustomerAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
+        CrmAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         doReturn(a).when(repository).findForQuote(1, 2, 1);
         when(repository.saveAndFlush(a)).thenAnswer(call -> { a.setVersion(1L); return a; });
@@ -239,7 +241,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void cancellationRejectsStaleVersionsAndDoesNotOverwriteAPreviousCancellation() {
-        CustomerAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2); a.setVersion(2L);
+        CrmAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2); a.setVersion(2L);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         doReturn(a).when(repository).findForQuote(1, 2, 1);
         var request = new com.concierge.apiconcierge.dtos.crm.attendance.AttendanceCancelDto(1, 0L, "Novo motivo");
@@ -250,7 +252,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void stageUpdatesCannotBypassCancellationReasonOrReopenACancelledAttendance() {
-        CustomerAttendance a = attendance(1, 700);
+        CrmAttendance a = attendance(1, 700);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         assertThrows(BusinessException.class, () -> service.update(new AttendanceUpdateDto(1, AttendanceStatus.CANCELLED, "", 0L), "user"));
         a.setStatus(AttendanceStatus.CANCELLED);
@@ -272,16 +274,16 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void detailsResolveTheVisitInsideTheAttendanceTenantScope() {
-        CustomerAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
+        CrmAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
-        SalespersonVisit visit = new SalespersonVisit(); visit.setId(42); visit.setClientName("Cliente original");
+        CrmVisit visit = new CrmVisit(); visit.setId(42); visit.setClientName("Cliente original");
         when(visitRepository.findByCompanyIdAndResaleIdAndId(1, 2, 42)).thenReturn(visit);
         var result = service.detail(1, "user");
         assertSame(visit, result.visit()); assertEquals(1, result.attendance().id());
     }
 
     @Test void detailsRejectAVisitOutsideTheTenantOrSalespersonScope() {
-        CustomerAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
+        CrmAttendance a = attendance(1, 700); a.setCompanyId(1); a.setResaleId(2);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         assertThrows(ResourcesNotFoundException.class, () -> service.detail(1, "user"));
         a.setSalespersonId(701);
@@ -289,7 +291,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void workflowNotesAndApprovalAndCompletionDatesArePersisted() {
-        CustomerAttendance a = attendance(1, 700);
+        CrmAttendance a = attendance(1, 700);
         when(repository.findByCompanyIdAndResaleIdAndId(1, 2, 1)).thenReturn(Optional.of(a));
         when(repository.saveAndFlush(a)).thenReturn(a);
         var approval = service.update(new AttendanceUpdateDto(1, AttendanceStatus.APPROVAL_PENDING, " Nota ", 0L, " Documentos ", " Proposta "), "user");
@@ -300,7 +302,7 @@ class CustomerAttendanceServiceTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.EnumSource(value=AttendanceStatus.class, names={"PAYMENT_PENDING","INVOICING_PENDING","DELIVERY_PENDING"})
     void savesTheNewWorkflowStages(AttendanceStatus status) {
-        CustomerAttendance a=attendance(1,700);
+        CrmAttendance a=attendance(1,700);
         when(repository.findByCompanyIdAndResaleIdAndId(1,2,1)).thenReturn(Optional.of(a));
         when(repository.saveAndFlush(a)).thenAnswer(invocation->{ a.setVersion(1L);return a; });
         var result=service.update(new AttendanceUpdateDto(1,status,"Acompanhamento",0L),"user");
@@ -308,7 +310,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void savesAndClearsExpectedDeliveryDateWithoutTimeZoneConversion() {
-        CustomerAttendance a=attendance(1,700);
+        CrmAttendance a=attendance(1,700);
         when(repository.findByCompanyIdAndResaleIdAndId(1,2,1)).thenReturn(Optional.of(a));
         when(repository.saveAndFlush(a)).thenAnswer(invocation->{a.setVersion(a.getVersion()+1);return a;});
         var date=java.time.LocalDate.of(2026,12,15);
@@ -364,7 +366,7 @@ class CustomerAttendanceServiceTest {
     }
 
     @Test void completedAttendanceCannotBeUpdatedOrCancelled() {
-        CustomerAttendance a=attendance(1,700); a.setCompanyId(1); a.setResaleId(2); a.setStatus(AttendanceStatus.COMPLETED);
+        CrmAttendance a=attendance(1,700); a.setCompanyId(1); a.setResaleId(2); a.setStatus(AttendanceStatus.COMPLETED);
         when(repository.findByCompanyIdAndResaleIdAndId(1,2,1)).thenReturn(Optional.of(a));
         assertThrows(BusinessException.class, () -> service.update(new AttendanceUpdateDto(1,AttendanceStatus.QUOTATION,"alterado",0L),"user"));
         assertThrows(BusinessException.class, () -> service.cancel(new com.concierge.apiconcierge.dtos.crm.attendance.AttendanceCancelDto(1,0L,"cancelar"),"user"));
@@ -379,7 +381,7 @@ class CustomerAttendanceServiceTest {
         verify(repository,never()).saveAndFlush(any());
     }
     @Test void visitAttendanceWithoutClientCannotSaveAnyStageUntilClientIsLinked() {
-        CustomerAttendance a=attendance(1,700); a.setCompanyId(1); a.setResaleId(2); a.setClientId(null);
+        CrmAttendance a=attendance(1,700); a.setCompanyId(1); a.setResaleId(2); a.setClientId(null);
         when(repository.findByCompanyIdAndResaleIdAndId(1,2,1)).thenReturn(Optional.of(a));
         for (AttendanceStatus status: AttendanceStatus.values()) {
             if (status == AttendanceStatus.CANCELLED) continue;

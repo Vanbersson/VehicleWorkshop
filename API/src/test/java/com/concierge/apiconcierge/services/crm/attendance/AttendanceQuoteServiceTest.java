@@ -19,8 +19,8 @@ class AttendanceQuoteServiceTest {
  @Mock IAttendanceQuoteRepository quoteRepository;
  @InjectMocks AttendanceQuoteService service;
  private QuoteSaveDto.Item item(String quantity, String price, QuoteDiscountType type, String discount) { return new QuoteSaveDto.Item("Produto", new BigDecimal(quantity), new BigDecimal(price), type, new BigDecimal(discount)); }
- private CustomerAttendance attendance() { CustomerAttendance a = new CustomerAttendance(); a.setId(1); a.setCompanyId(2); a.setResaleId(3); a.setVersion(0L); a.setStatus(AttendanceStatus.VISIT_COMPLETED); return a; }
- private void prepare(CustomerAttendance a) { when(attendanceService.authorizedAttendance(1, "user")).thenReturn(a); when(attendanceRepository.findForQuote(2, 3, 1)).thenReturn(a); }
+ private CrmAttendance attendance() { CrmAttendance a = new CrmAttendance(); a.setId(1); a.setCompanyId(2); a.setResaleId(3); a.setVersion(0L); a.setStatus(AttendanceStatus.VISIT_COMPLETED); return a; }
+ private void prepare(CrmAttendance a) { when(attendanceService.authorizedAttendance(1, "user")).thenReturn(a); when(attendanceRepository.findForQuote(2, 3, 1)).thenReturn(a); }
 
  @Test void percentageAndFixedDiscountsApplyToTheLineSubtotal() {
   var percent = service.calculate(item("2", "100", QuoteDiscountType.PERCENTAGE, "10"));

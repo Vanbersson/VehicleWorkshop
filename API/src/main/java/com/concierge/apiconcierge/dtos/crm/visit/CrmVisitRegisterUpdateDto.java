@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Date;
 
-public record SalespersonVisitRegisterUpdateDto(
+public record CrmVisitRegisterUpdateDto(
         @NotNull(message = "Empresa é obrigatório")
         Integer companyId,
         @NotNull(message = "Revenda é obrigatório")

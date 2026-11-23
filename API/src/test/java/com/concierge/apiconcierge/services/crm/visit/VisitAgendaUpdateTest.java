@@ -6,7 +6,7 @@ import com.concierge.apiconcierge.models.crm.visit.*;
 import com.concierge.apiconcierge.models.enums.StatusEnableDisable;
 import com.concierge.apiconcierge.models.salesperson.Salesperson;
 import com.concierge.apiconcierge.models.user.User;
-import com.concierge.apiconcierge.repositories.crm.visit.ISalespersonVisitRepository;
+import com.concierge.apiconcierge.repositories.crm.visit.ICrmVisitRepository;
 import com.concierge.apiconcierge.repositories.user.IUserRepository;
 import com.concierge.apiconcierge.repositories.salesperson.ISalespersonRepository;
 import com.concierge.apiconcierge.repositories.permission.IPermissionUserRepository;
@@ -20,17 +20,19 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class VisitAgendaUpdateTest {
-    @Mock ISalespersonVisitRepository repository;
+    @Mock
+    ICrmVisitRepository repository;
     @Mock IUserRepository userRepository;
     @Mock ISalespersonRepository salespersonRepository;
     @Mock IPermissionUserRepository permissionUser;
-    @InjectMocks SalespersonVisitService service;
+    @InjectMocks
+    CrmVisitService service;
     User user;
-    SalespersonVisit visit;
+    CrmVisit visit;
     SalespersonVisitAgendaUpdateDto data() { return new SalespersonVisitAgendaUpdateDto(42, new Date(2000000), 8, "Vendedor", 9, "Cliente", "12345678000190", "", "  Novo horario  "); }
     @BeforeEach void setup() {
         user = new User(); user.setId(7); user.setCompanyId(1); user.setResaleId(2); user.setStatus(StatusEnableDisable.Habilitado);
-        visit = new SalespersonVisit(); visit.setId(42); visit.setSalespersonId(8); visit.setCompanyId(1); visit.setResaleId(2); visit.setStatus(StatusVisitEnum.agendado); visit.setUserIdRegister(7); visit.setDateRegister(new Date(1000));
+        visit = new CrmVisit(); visit.setId(42); visit.setSalespersonId(8); visit.setCompanyId(1); visit.setResaleId(2); visit.setStatus(StatusVisitEnum.agendado); visit.setUserIdRegister(7); visit.setDateRegister(new Date(1000));
         when(userRepository.loginEmail("user")).thenReturn(user);
         lenient().when(repository.findForCompletion(1, 2, 42)).thenReturn(visit);
         Salesperson seller = new Salesperson(); seller.setId(8); seller.setName("Vendedor cadastrado"); seller.setStatus(StatusEnableDisable.Habilitado);

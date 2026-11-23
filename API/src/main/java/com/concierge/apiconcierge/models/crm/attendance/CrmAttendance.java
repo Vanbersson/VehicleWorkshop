@@ -9,8 +9,8 @@ import java.util.Date;
 @Getter
 @Setter
 @Entity
-@Table(name = "tb_crm_customer_attendance", uniqueConstraints = @UniqueConstraint(name = "uk_customer_attendance_visit", columnNames = "visit_id"))
-public class CustomerAttendance {
+@Table(name = "tb_crm_attendance", uniqueConstraints = @UniqueConstraint(name = "uk_attendance_visit", columnNames = "visit_id"))
+public class CrmAttendance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
