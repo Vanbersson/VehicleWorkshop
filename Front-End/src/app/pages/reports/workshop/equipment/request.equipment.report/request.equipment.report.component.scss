@@ -150,28 +150,9 @@ h2 {
     font-size: 0.85rem;
     font-weight: 600;
 }
-.summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-.summary-grid > div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.25rem;
-    border: 1px solid var(--surface-border);
-    background: var(--surface-card);
-    border-radius: 1rem;
-}
-.summary-grid span,
 .detail-summary span {
     color: var(--text-color-secondary);
     font-size: 0.8rem;
-}
-.summary-grid strong {
-    font-size: 1.75rem;
 }
 .detail-summary {
     display: flex;
@@ -192,8 +173,7 @@ h2 {
     font-size: 0.85rem;
 }
 @media (max-width: 960px) {
-    .filter-grid,
-    .summary-grid {
+    .filter-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

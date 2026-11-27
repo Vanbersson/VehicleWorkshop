@@ -1,5 +1,6 @@
 package com.concierge.apiconcierge.services.vehicle.budget;
 
+import com.concierge.apiconcierge.exceptions.BusinessException;
 import com.concierge.apiconcierge.models.vehicle.budget.*;
 import com.concierge.apiconcierge.models.budget.enums.StatusBudgetEnum;
 import com.concierge.apiconcierge.repositories.vehicle.budget.*;
@@ -22,7 +23,7 @@ import java.io.IOException;
 public class BudgetConciergeApprovalService {
     private final BudgetConciergeService scope;
     private final IBudgetConciergeRepository budgets;
-    private final IBudgetConciergeDocumentRepository documents;
+    private final IBudgetConciergeDocumentRepository documentRepository;
     private final IVehicleEntryRepository vehicles;
     private final IClientCompanyRepository clients;
     private final BudgetConciergeDocumentStorage storage;
@@ -32,7 +33,7 @@ public class BudgetConciergeApprovalService {
     public BudgetConciergeApprovalService(BudgetConciergeService scope, IBudgetConciergeRepository budgets, IBudgetConciergeDocumentRepository documents, IVehicleEntryRepository vehicles, IClientCompanyRepository clients, BudgetConciergeDocumentStorage storage, PublicBudgetClientAccess access) {
         this.scope = scope;
         this.budgets = budgets;
-        this.documents = documents;
+        this.documentRepository = documents;
         this.vehicles = vehicles;
         this.clients = clients;
         this.storage = storage;
@@ -72,20 +73,31 @@ public class BudgetConciergeApprovalService {
 
     @Transactional
     public Share create(Integer company, Integer resale, Integer budgetId, String email) {
+
         var budget = scope.documentScope(company, resale, budgetId, email, true);
+
         if (budget.getDateValidation() != null && budget.getDateValidation().isBefore(LocalDateTime.now()))
-            throw unavailable();
+            throw new BusinessException("Data de Validade não informada ou inválida.");
+
         var client = clients.filterId(company, resale, budget.getClientCompanyId());
+
         if (client == null || ((client.getCpf() == null || client.getCpf().isBlank()) && (client.getCnpj() == null || client.getCnpj().isBlank())))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cadastre o CPF ou CNPJ do cliente antes de compartilhar.");
-        var document = documents.findByCompanyIdAndResaleIdAndBudgetId(company, resale, budgetId).stream().findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Anexe o PDF do orcamento antes de compartilhar."));
+
+        var document = this.documentRepository.findByCompanyIdAndResaleIdAndBudgetId(company, resale, budgetId)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Anexe o PDF do orcamento antes de compartilhar."));
+
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        Instant expires = Instant.now().plusSeconds(7 * 24 * 3600);
         document.setShareTokenHash(hash(token));
+
+        Instant expires = Instant.now().plusSeconds(7 * 24 * 3600);
         document.setShareExpiresAt(expires);
-        documents.saveAndFlush(document);
+        this.documentRepository.saveAndFlush(document);
+
         return new Share("/public/concierge-budgets/" + token, expires);
     }
 
@@ -99,7 +111,7 @@ public class BudgetConciergeApprovalService {
 
     private Context context(String token) {
         token(token);
-        var document = documents.findByShareTokenHash(hash(token)).orElseThrow(this::unavailable);
+        var document = this.documentRepository.findByShareTokenHash(hash(token)).orElseThrow(this::unavailable);
         var budget = budgets.findById(document.getBudgetId()).orElseThrow(this::unavailable);
         return validate(document, budget);
     }
@@ -139,16 +151,16 @@ public class BudgetConciergeApprovalService {
         if (!confirmed) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Confirme a leitura do orcamento.");
         token(token);
         String hash = hash(token);
-        var binding = documents.shareScope(hash).orElseThrow(this::unavailable);
+        var binding = this.documentRepository.shareScope(hash).orElseThrow(this::unavailable);
         var budget = budgets.lockBudget(binding.getCompanyId(), binding.getResaleId(), binding.getBudgetId()).orElseThrow(this::unavailable);
-        var document = documents.lockForApproval(hash).orElseThrow(this::unavailable);
+        var document = this.documentRepository.lockForApproval(hash).orElseThrow(this::unavailable);
         var context = validate(document, budget);
         access.require(token, budget, request);
         if (document.getApprovedAt() == null) {
             document.setApprovedAt(Instant.now());
             budget.setStatus(StatusBudgetEnum.Approved);
             budget.setDateAuthorization(LocalDateTime.now());
-            documents.saveAndFlush(document);
+            this.documentRepository.saveAndFlush(document);
             budgets.saveAndFlush(budget);
         }
         return page(context);

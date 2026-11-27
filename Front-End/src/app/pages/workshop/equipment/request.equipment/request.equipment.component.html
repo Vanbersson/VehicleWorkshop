@@ -179,36 +179,46 @@
     [modal]="true"
     [maximizable]="true"
     [breakpoints]="{ '1199px': '90vw', '575px': '96vw' }"
-    [style]="{ width: '68rem', 'max-height': '92vh' }"
->
-    <ng-template #header
-        ><div class="flex items-center gap-3">
-            <span class="equipment-icon"><i class="pi pi-send" aria-hidden="true"></i></span>
+    [style]="{ width: '68rem', 'max-height': '92vh' }">
+    <ng-template #header>
+        <div class="flex items-center gap-3">
+            <span class="equipment-icon">
+                <i class="pi pi-send" aria-hidden="true"></i>
+            </span>
             <div>
                 <span class="eyebrow">CONTROLE DE EQUIPAMENTOS</span>
                 <h2 class="m-0 mt-1">Entrega de materiais</h2>
             </div>
-        </div></ng-template
-    >
+        </div>
+    </ng-template>
     <p class="text-muted-color mb-5 mt-0">Selecione o colaborador, escolha os materiais e confira os dados antes de confirmar a entrega.</p>
     <form [formGroup]="formPegar">
         <fieldset [disabled]="saving()" class="border-0 p-0 m-0 min-w-0">
             <section class="delivery-section mb-4">
                 <div class="flex items-center gap-3 mb-4">
-                    <img *ngIf="photoMec()" class="delivery-photo" [src]="photoMec()" alt="Foto do colaborador" /><span *ngIf="!photoMec()" class="delivery-photo flex items-center justify-center bg-primary-100 text-primary-600"
-                        ><i class="pi pi-user text-2xl" aria-hidden="true"></i
-                    ></span>
+                    @if(photoMec()){
+                        <img class="delivery-photo" [src]="photoMec()" alt="Foto do colaborador" />
+                    }@else {
+                        <span class="delivery-photo flex items-center justify-center bg-primary-100 text-primary-600">
+                            <i class="pi pi-user text-2xl" aria-hidden="true"></i>
+                        </span>
+                    }
                     <div>
                         <span class="eyebrow">01 · DESTINATÁRIO</span>
-                        <h3 class="font-semibold text-lg m-0 mt-1">{{ formPegar.controls.mechanic.value?.name || 'Quem vai receber os materiais?' }}</h3>
+                        @if(formPegar.controls.mechanic.value?.name){
+                            <h3 class="mechanic-name font-semibold text-lg m-0 mt-1">{{ formPegar.controls.mechanic.value?.name }}</h3>
+                        }@else {
+                            <h3 class="font-semibold text-lg m-0 mt-1">Quem vai receber os materiais?</h3>
+                        }
                         <span class="text-muted-color text-sm">A entrega será confirmada com a senha do colaborador.</span>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="deliveryMechanic">Colaborador *</label
-                        ><p-select
+                        <label for="deliveryMechanic">Colaborador *</label>
+                        <p-select
                             inputId="deliveryMechanic"
+                             [style]="{ 'text-transform': 'capitalize' }"
                             [options]="listMec()"
                             [filter]="true"
                             filterBy="name"
@@ -219,13 +229,21 @@
                             (onChange)="selectMechanic()"
                             placeholder="Selecione o colaborador"
                             [invalid]="formPegar.controls.mechanic.touched && formPegar.controls.mechanic.invalid"
-                            fluid
-                            ><ng-template #item let-mec
-                                ><div class="flex items-center gap-2">
-                                    <img *ngIf="mec.photoUrl" class="layout-img-small" [src]="mec.photoUrl" alt="" /><span>{{ mec.name }}</span>
-                                </div></ng-template
-                            ></p-select
-                        ><small *ngIf="formPegar.controls.mechanic.touched && formPegar.controls.mechanic.invalid" class="text-red-500">Selecione o colaborador.</small>
+                            fluid>
+                            <ng-template #item let-mec>
+                                <div class="flex items-center gap-2">
+                                    @if(mec.photoUrl){
+                                        <img class="layout-img-small" [src]="mec.photoUrl" alt="" />
+                                    }@else{
+                                         <span class="delivery-photo-select flex items-center justify-center bg-primary-100 text-primary-600">
+                                            <i class="pi pi-user" aria-hidden="true"></i>
+                                        </span>
+                                    }
+                                    <span class="text-sm mechanic-name">{{ mec.name }}</span>
+                                </div>
+                            </ng-template>
+                            </p-select>
+                        <small *ngIf="formPegar.controls.mechanic.touched && formPegar.controls.mechanic.invalid" class="text-red-500">Selecione o colaborador.</small>
                     </div>
                     <div>
                         <label for="deliveryCategory">Categoria *</label
@@ -389,12 +407,12 @@
                     <td [attr.colspan]="selectTypeCategory == EPI ? 7 : 6">
                         <div class="empty-state"><i class="pi pi-box" aria-hidden="true"></i><strong>Nenhum material selecionado</strong><span>Escolha os materiais acima para conferir a entrega.</span></div>
                     </td>
-                </tr></ng-template
-            ></p-table
-        >
+                </tr>
+                </ng-template>
+            </p-table>
     </section>
-    <ng-template #footer
-        ><div class="flex flex-wrap items-center justify-between gap-3 w-full">
+    <ng-template #footer>
+        <div class="flex flex-wrap items-center justify-between gap-3 w-full">
             <span class="text-muted-color text-sm"><i class="pi pi-lock mr-2" aria-hidden="true"></i>Confirmação com a senha do colaborador</span>
             <div class="flex gap-2">
                 <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="hideDialogDeliveryMat()" /><p-button
@@ -404,8 +422,9 @@
                     [disabled]="saving() || formPegar.invalid || !tempMaterialSelected.length || disabledSelectMat"
                     (onClick)="confirmDeliveryMaterial()"
                 />
-            </div></div
-    ></ng-template>
+            </div>
+        </div>
+    </ng-template>
 </p-dialog>
 
 <!-- Retorno de material -->
@@ -417,17 +436,16 @@
     [maximizable]="true"
     [closable]="false"
     [breakpoints]="{ '1199px': '90vw', '575px': '96vw' }"
-    [style]="{ width: '68rem', 'max-height': '92vh' }"
->
-    <ng-template #header
-        ><div class="flex items-center gap-3">
+    [style]="{ width: '68rem', 'max-height': '92vh' }">
+    <ng-template #header>
+        <div class="flex items-center gap-3">
             <span class="equipment-icon"><i class="pi pi-reply" aria-hidden="true"></i></span>
             <div>
                 <span class="eyebrow">CONTROLE DE EQUIPAMENTOS</span>
                 <h2 class="m-0 mt-1">Devolução de materiais</h2>
             </div>
-        </div></ng-template
-    >
+        </div>
+    </ng-template>
     <p class="text-muted-color mt-0 mb-5">Confira os materiais selecionados e registre as informações da devolução.</p>
     <section class="delivery-section mb-5">
         <div class="flex flex-wrap items-center justify-between gap-4">
@@ -439,7 +457,12 @@
                 ></span>
                 <div>
                     <span class="eyebrow">COLABORADOR RESPONSÁVEL</span>
-                    <h3 class="font-semibold text-lg m-0 mt-1">{{ listReturnMaterial()[0]?.mechanicName || 'Nenhum colaborador selecionado' }}</h3>
+                    @if(listReturnMaterial()[0]?.mechanicName){
+                        <h3 class="font-semibold text-lg m-0 mt-1 mechanic-name">{{ listReturnMaterial()[0]?.mechanicName }}</h3>
+                    }@else{
+                        <h3 class="font-semibold text-lg m-0 mt-1">Nenhum colaborador selecionado</h3>
+                    }
+                    
                     <span class="text-muted-color text-sm">A devolução será confirmada com a senha do colaborador.</span>
                 </div>
             </div>
@@ -480,8 +503,8 @@
                     </td>
                     <td class="text-right font-semibold">{{ mat.deliveryQuantity | number: '1.2-2' }}</td>
                     <td>
-                        <label class="sr-only" [for]="'returnReason-' + mat.matmecId">Motivo da devolução de {{ mat.materialDesc }}</label
-                        ><textarea
+                        <label class="sr-only" [for]="'returnReason-' + mat.matmecId">Motivo da devolução de {{ mat.materialDesc }}</label>
+                        <textarea
                             pTextarea
                             [id]="'returnReason-' + mat.matmecId"
                             rows="2"
@@ -490,23 +513,27 @@
                             [required]="mat.categoryType === EPI"
                             [attr.aria-required]="mat.categoryType === EPI"
                             [placeholder]="mat.categoryType === EPI ? 'Informe o motivo da devolução do EPI' : 'Observações da devolução (opcional)'"
-                            class="w-full"
-                        ></textarea
-                        ><small *ngIf="mat.categoryType === EPI" class="text-muted-color">Obrigatório para EPI</small>
+                            class="w-full">
+                        </textarea>
+                        <small *ngIf="mat.categoryType === EPI" class="text-muted-color">Obrigatório para EPI</small>
                     </td>
-                </tr></ng-template
-            >
-            <ng-template #emptymessage
-                ><tr>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
                     <td colspan="4">
-                        <div class="empty-state"><i class="pi pi-check-circle" aria-hidden="true"></i><strong>Nenhum material para devolver</strong><span>Selecione os materiais na lista de colaboradores.</span></div>
+                        <div class="empty-state">
+                            <i class="pi pi-check-circle" aria-hidden="true"></i>
+                            <strong>Nenhum material para devolver</strong>
+                            <span>Selecione os materiais na lista de colaboradores.</span>
+                        </div>
                     </td>
-                </tr></ng-template
-            >
+                </tr>
+            </ng-template>
         </p-table>
     </section>
-    <ng-template #footer
-        ><div class="flex flex-wrap items-center justify-between gap-3 w-full">
+    <ng-template #footer>
+        <div class="flex flex-wrap items-center justify-between gap-3 w-full">
             <span class="text-muted-color text-sm"><i class="pi pi-lock mr-2" aria-hidden="true"></i>Confirmação com a senha do colaborador</span>
             <div class="flex gap-2">
                 <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="hideDialogDev()" /><p-button
@@ -516,8 +543,9 @@
                     [disabled]="saving() || !listReturnMaterial().length"
                     (onClick)="confirmReturnMaterial()"
                 />
-            </div></div
-    ></ng-template>
+            </div>
+        </div>
+    </ng-template>
 </p-dialog>
 
 <!-- Confirm password mechanic -->
@@ -553,33 +581,41 @@
 
 <!-- Solicitação -->
 <p-dialog styleClass="equipment-dialog" [draggable]="false" [(visible)]="visibleDialogRequest" [closable]="!saving()" [modal]="true" [breakpoints]="{ '1199px': '90vw', '575px': '96vw' }" [style]="{ width: '64rem', 'max-height': '92vh' }">
-    <ng-template #header
-        ><div class="flex items-center gap-3">
+    <ng-template #header>
+        <div class="flex items-center gap-3">
             <span class="equipment-icon"><i class="pi pi-file-edit" aria-hidden="true"></i></span>
             <div>
                 <span class="eyebrow">CONTROLE DE EQUIPAMENTOS</span>
                 <h2 class="m-0 mt-1">Solicitação de materiais</h2>
             </div>
-        </div></ng-template
-    >
+        </div>
+    </ng-template>
     <p class="text-muted-color mt-0 mb-5">Informe o colaborador e descreva os materiais necessários para a oficina.</p>
     <form id="equipment-request-form" [formGroup]="formRequest" (ngSubmit)="newRequest()">
         <fieldset [disabled]="saving()" class="border-0 p-0 m-0 min-w-0">
             <section class="delivery-section mb-4">
                 <div class="flex items-center gap-3 mb-4">
-                    <img *ngIf="formRequest.controls.mechanic.value?.photoUrl" class="delivery-photo" [src]="formRequest.controls.mechanic.value?.photoUrl" alt="Foto do colaborador" /><span
-                        *ngIf="!formRequest.controls.mechanic.value?.photoUrl"
-                        class="delivery-photo flex items-center justify-center bg-primary-100 text-primary-600"
-                        ><i class="pi pi-user text-2xl" aria-hidden="true"></i
-                    ></span>
+                    @if(formRequest.controls.mechanic.value?.photoUrl){
+                        <img class="delivery-photo" [src]="formRequest.controls.mechanic.value?.photoUrl" alt="Foto do colaborador" />
+                        
+                    } @else {
+                        <span class="delivery-photo flex items-center justify-center bg-primary-100 text-primary-600">
+                            <i class="pi pi-user text-2xl" aria-hidden="true"></i>
+                        </span>
+                    }                   
+                    
                     <div>
                         <span class="eyebrow">01 · COLABORADOR</span>
-                        <h3 class="font-semibold text-lg m-0 mt-1">{{ formRequest.controls.mechanic.value?.name || 'Para quem são os materiais?' }}</h3>
+                        @if(formRequest.controls.mechanic.value?.name){
+                            <h3 class="font-semibold text-lg m-0 mt-1 mechanic-name">{{ formRequest.controls.mechanic.value?.name  }}</h3>          
+                        }@else {
+                            <h3 class="font-semibold text-lg m-0 mt-1">Para quem são os materiais?</h3>
+                        }
                         <span class="text-muted-color text-sm">Identifique o responsável pela solicitação.</span>
                     </div>
                 </div>
-                <label for="requestMechanic">Colaborador *</label
-                ><p-select
+                <label for="requestMechanic">Colaborador *</label>
+                <p-select
                     inputId="requestMechanic"
                     [options]="listMec()"
                     optionLabel="name"
@@ -590,13 +626,21 @@
                     formControlName="mechanic"
                     placeholder="Selecione o colaborador"
                     [invalid]="formRequest.controls.mechanic.touched && formRequest.controls.mechanic.invalid"
-                    fluid
-                    ><ng-template #item let-mec
-                        ><div class="flex items-center gap-2">
-                            <img *ngIf="mec.photoUrl" class="layout-img-small" [src]="mec.photoUrl" alt="" /><span>{{ mec.name }}</span>
-                        </div></ng-template
-                    ></p-select
-                ><small *ngIf="formRequest.controls.mechanic.touched && formRequest.controls.mechanic.invalid" class="text-red-500">Selecione o colaborador.</small>
+                    fluid>
+                    <ng-template #item let-mec>
+                        <div class="flex items-center gap-2">
+                            @if(mec.photoUrl){
+                                <img class="layout-img-small" [src]="mec.photoUrl" alt="" />
+                            }@else{
+                                <span class="delivery-photo-select flex items-center justify-center bg-primary-100 text-primary-600">
+                                    <i class="pi pi-user" aria-hidden="true"></i>
+                                </span>
+                            }
+                            <span class="mechanic-name">{{ mec.name }}</span>
+                        </div>
+                    </ng-template>
+                    </p-select>
+                <small *ngIf="formRequest.controls.mechanic.touched && formRequest.controls.mechanic.invalid" class="text-red-500">Selecione o colaborador.</small>
             </section>
             <section class="delivery-section">
                 <span class="eyebrow">02 · DADOS DA SOLICITAÇÃO</span>
@@ -697,24 +741,27 @@
     [maximizable]="true"
     (onHide)="hideDialogDetails()"
     [breakpoints]="{ '1199px': '90vw', '575px': '96vw' }"
-    [style]="{ width: '70rem', 'max-height': '92vh' }"
->
-    <ng-template #header
-        ><div class="flex items-center gap-3">
-            <span class="equipment-icon"><i class="pi pi-clipboard" aria-hidden="true"></i></span>
+    [style]="{ width: '70rem', 'max-height': '92vh' }">
+    <ng-template #header>
+        <div class="flex items-center gap-3">
+            <span class="equipment-icon">
+                <i class="pi pi-clipboard" aria-hidden="true"></i>
+            </span>
             <div>
                 <span class="eyebrow">CONTROLE DE EQUIPAMENTOS</span>
                 <h2 class="m-0 mt-1">Detalhes da requisição #{{ formDetailsRequest.controls.id.value }}</h2>
             </div>
-        </div></ng-template
-    >
+        </div>
+    </ng-template>
     <section class="delivery-section mb-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <span class="delivery-photo flex items-center justify-center bg-primary-100 text-primary-600"><i class="pi pi-user text-2xl" aria-hidden="true"></i></span>
+                <span class="delivery-photo flex items-center justify-center bg-primary-100 text-primary-600">
+                    <i class="pi pi-user text-2xl" aria-hidden="true"></i>
+                </span>
                 <div>
                     <span class="eyebrow">COLABORADOR</span>
-                    <h3 class="font-semibold text-lg m-0 mt-1">{{ formDetailsRequest.controls.mechanicName.value || 'Não informado' }}</h3>
+                    <h3 class="font-semibold text-lg m-0 mt-1 mechanic-name">{{ formDetailsRequest.controls.mechanicName.value || 'Não informado' }}</h3>
                     <span class="text-muted-color text-sm">{{ formDetailsRequest.controls.mechanicDepartment.value || 'Departamento não informado' }}</span>
                 </div>
             </div>

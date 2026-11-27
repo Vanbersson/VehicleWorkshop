@@ -32,8 +32,11 @@ import com.concierge.apiconcierge.validation.vehicle.entry.IVehicleEntryValidati
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,19 +51,19 @@ import static com.concierge.apiconcierge.util.ConstantsPermission.*;
 public class VehicleEntryService implements IVehicleEntryService {
 
     @Override
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public List<VehicleEntry> history(Integer companyId, Integer resaleId, Integer id, String userEmail) {
         User user = userRepository.loginEmail(userEmail);
-        if (user == null || user.getStatus() == com.concierge.apiconcierge.models.enums.StatusEnableDisable.Desabilitado
+        if (user == null || user.getStatus() == StatusEnableDisable.Desabilitado
                 || !Objects.equals(user.getCompanyId(), companyId) || !Objects.equals(user.getResaleId(), resaleId)) {
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "Acesso negado.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso negado.");
         }
         if (user.getRoleFunc() != UserRoleEnum.ADMIN && permissionUser.findPermissionId(companyId, resaleId, user.getId(), EDIT_ENTRY_VEHICLE) == null) {
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN, "Sem permissao para consultar o historico do veiculo.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Sem permissao para consultar o historico do veiculo.");
         }
         VehicleEntry current = repository.filterId(companyId, resaleId, id);
         if (current == null)
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Veiculo nao encontrado.");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Veiculo nao encontrado.");
         String plate = current.getVehiclePlate() == null ? "" : current.getVehiclePlate().replaceAll("[^a-zA-Z0-9]", "").toUpperCase(Locale.ROOT);
         if (current.getVehicleNew() == YesNot.yes || !plate.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}"))
             return List.of(current);
@@ -280,7 +283,8 @@ public class VehicleEntryService implements IVehicleEntryService {
                         v.getClientCompanyName(),
                         v.getSalespersonId(),
                         v.getSalespersonName(),
-                        salespersonUserId(v)
+                        salespersonUserId(v),
+                        v.getVehicleServiceOrder()
                 ))
                 .toList();
     }

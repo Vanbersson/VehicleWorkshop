@@ -304,13 +304,13 @@ export default class DriverComponent implements OnInit {
         this.driver.companyId = this.storageService.companyId;
         this.driver.resaleId = this.storageService.resaleId;
         this.driver.status = value.status!;
-        this.driver.name = value.name!;
+        this.driver.name = value.name!.trim().toLocaleLowerCase();
         this.driver.dateBirth = value.dateBirth!;
         this.driver.cpf = value.cpf!;
         this.driver.rg = value.rg!.toString();
         this.driver.maleFemale = value.maleFemale!['type'] == StatusMaleFemaleEnum.male ? StatusMaleFemaleEnum.male : StatusMaleFemaleEnum.female;
         this.driver.cnhRegister = value.cnhRegister!.toString();
-        this.driver.cnhCategory = value.cnhCategory!;
+        this.driver.cnhCategory = value.cnhCategory!.trim().toLocaleLowerCase();
         this.driver.cnhValidation = value.cnhValidation!;
         this.driver.email = value.email!;
         this.driver.dddPhone = value.dddPhone!;
@@ -318,12 +318,12 @@ export default class DriverComponent implements OnInit {
         this.driver.dddCellphone = value.dddCellphone!;
         this.driver.cellphone = value.cellphone!;
         this.driver.zipCode = value.zipCode!;
-        this.driver.address = value.address!;
+        this.driver.address = value.address!.trim().toLocaleLowerCase();
         this.driver.addressNumber = value.addressNumber == null ? '' : value.addressNumber.toString();
-        this.driver.state = value.state!;
-        this.driver.city = value.city!;
-        this.driver.neighborhood = value.neighborhood!;
-        this.driver.addressComplement = value.addressComplement!;
+        this.driver.state = value.state!.trim().toLocaleLowerCase();
+        this.driver.city = value.city!.trim().toLocaleLowerCase();
+        this.driver.neighborhood = value.neighborhood!.trim().toLocaleLowerCase();
+        this.driver.addressComplement = value.addressComplement!.trim().toLocaleLowerCase();
         //Inicia load
         this.loadingService.show();
         const resultSave = await this.saveDriver(this.driver);
@@ -444,13 +444,13 @@ export default class DriverComponent implements OnInit {
         }
 
         this.driver.status = value.status!;
-        this.driver.name = value.name!;
+        this.driver.name = value.name!.trim().toLocaleLowerCase();
         this.driver.dateBirth = value.dateBirth!;
         //this.driver.cpf = value.cpf!;
         this.driver.rg = value.rg!.toString();
         this.driver.maleFemale = value.maleFemale!['type'] == StatusMaleFemaleEnum.male ? StatusMaleFemaleEnum.male : StatusMaleFemaleEnum.female;
         this.driver.cnhRegister = value.cnhRegister!.toString();
-        this.driver.cnhCategory = value.cnhCategory!;
+        this.driver.cnhCategory = value.cnhCategory!.trim().toLocaleLowerCase();
         this.driver.cnhValidation = value.cnhValidation!;
         this.driver.email = value.email!;
         this.driver.dddPhone = value.dddPhone!;
@@ -458,12 +458,12 @@ export default class DriverComponent implements OnInit {
         this.driver.dddCellphone = value.dddCellphone!;
         this.driver.cellphone = value.cellphone!;
         this.driver.zipCode = value.zipCode!;
-        this.driver.address = value.address!;
+        this.driver.address = value.address!.trim().toLocaleLowerCase();
         this.driver.addressNumber = value.addressNumber == null ? '' : value.addressNumber.toString();
-        this.driver.state = value.state!;
-        this.driver.city = value.city!;
-        this.driver.neighborhood = value.neighborhood!;
-        this.driver.addressComplement = value.addressComplement!;
+        this.driver.state = value.state!.trim().toLocaleLowerCase();
+        this.driver.city = value.city!.trim().toLocaleLowerCase();
+        this.driver.neighborhood = value.neighborhood!.trim().toLocaleLowerCase();
+        this.driver.addressComplement = value.addressComplement!.trim().toLocaleLowerCase();
         const resultSave = await this.updateDriver(this.driver);
         //Fecha load
         this.loadingService.hide();

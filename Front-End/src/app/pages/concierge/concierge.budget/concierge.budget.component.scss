@@ -38,6 +38,8 @@
     font-size: 1.25rem;
 }
 
+
+
 .budget-eyebrow {
     color: var(--text-color-secondary);
     font-size: .65rem;
@@ -198,10 +200,15 @@ h2 {
     color: var(--p-primary-color);
 }
 
+.salesperson-name {
+    text-transform: capitalize;
+}
+
 .client-name {
     display: block;
     max-width: 15rem;
     overflow-wrap: anywhere;
+    text-transform: capitalize;
 }
 
 .cell-detail {

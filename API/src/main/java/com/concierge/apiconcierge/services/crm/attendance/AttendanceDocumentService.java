@@ -48,7 +48,7 @@ public class AttendanceDocumentService {
 
     @Transactional(rollbackFor = IOException.class)
     public AttendanceDocumentDto upload(Integer attendanceId, MultipartFile file, AttendanceDocumentStage stage, String email) throws IOException {
-        return upload(attendanceId,file,stage,null,email);
+        return upload(attendanceId, file, stage, null, email);
     }
 
     @Transactional(rollbackFor = IOException.class)
@@ -57,12 +57,14 @@ public class AttendanceDocumentService {
         CrmAttendance scope = attendances.authorizedAttendance(attendanceId, email);
         CrmAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
         if (attendance == null) throw new ResourcesNotFoundException("Atendimento não encontrado.");
-        if (attendance.getStatus() == AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
+        if (attendance.getStatus() == AttendanceStatus.COMPLETED)
+            throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
         if (attendance.getStatus() == AttendanceStatus.CANCELLED)
             throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
         if (stage != AttendanceDocumentStage.PAYMENT && stage != AttendanceDocumentStage.INVOICING && documents.findFirstByAttendanceIdAndStage(attendanceId, stage).isPresent())
             throw new BusinessException("Esta etapa permite apenas um documento. Remova o arquivo atual antes de adicionar outro.");
-        if (stage == AttendanceDocumentStage.PAYMENT || stage == AttendanceDocumentStage.INVOICING) validateReceiptAmount(receiptAmount);
+        if (stage == AttendanceDocumentStage.PAYMENT || stage == AttendanceDocumentStage.INVOICING)
+            validateReceiptAmount(receiptAmount);
         if (file.isEmpty() || file.getSize() > 5L * 1024 * 1024)
             throw new BusinessException("Selecione um arquivo de até 5 MB.");
         byte[] content = file.getBytes();
@@ -71,14 +73,15 @@ public class AttendanceDocumentService {
         String name = raw.substring(raw.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}]", "").trim();
         if (name.isEmpty() || name.length() > 255) throw new BusinessException("Nome de arquivo inválido.");
         String extension = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "";
-        if(stage != AttendanceDocumentStage.PAYMENT && stage != AttendanceDocumentStage.DELIVERY && (!mime.equals("application/pdf") || !extension.equals("pdf")))
+        if (stage != AttendanceDocumentStage.PAYMENT && stage != AttendanceDocumentStage.DELIVERY && (!mime.equals("application/pdf") || !extension.equals("pdf")))
             throw new BusinessException("Esta etapa aceita apenas arquivos PDF.");
         boolean valid = (mime.equals("application/pdf") && extension.equals("pdf")) || (mime.equals("image/png") && extension.equals("png")) || (mime.equals("image/jpeg") && (extension.equals("jpg") || extension.equals("jpeg"))) || (mime.equals("image/webp") && extension.equals("webp"));
         if (!valid) throw new BusinessException("Envie um PDF ou uma imagem JPG, PNG ou WebP válida.");
         AttendanceDocument document = new AttendanceDocument();
         if (stage == AttendanceDocumentStage.PAYMENT || stage == AttendanceDocumentStage.INVOICING) {
             var uploader = users.filterEmail(scope.getCompanyId(), scope.getResaleId(), email);
-            if (uploader == null || uploader.getId() == null) throw new BusinessException("Usuario autenticado nao encontrado.");
+            if (uploader == null || uploader.getId() == null)
+                throw new BusinessException("Usuario autenticado nao encontrado.");
             document.setUploadedByUserId(uploader.getId());
             document.setUploadedByUserName(uploader.getName());
             document.setUpdatedByUserId(uploader.getId());
@@ -87,7 +90,8 @@ public class AttendanceDocumentService {
         }
         document.setAttendanceId(attendanceId);
         document.setStage(stage);
-        if(stage == AttendanceDocumentStage.PAYMENT || stage == AttendanceDocumentStage.INVOICING) document.setReceiptAmount(receiptAmount.setScale(2));
+        if (stage == AttendanceDocumentStage.PAYMENT || stage == AttendanceDocumentStage.INVOICING)
+            document.setReceiptAmount(receiptAmount.setScale(2));
         document.setFileName(name);
         document.setContentType(mime);
         document.setSize((long) content.length);
@@ -122,31 +126,39 @@ public class AttendanceDocumentService {
 
 
     private void validateReceiptAmount(java.math.BigDecimal amount) {
-        if(amount == null || amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2 || amount.compareTo(new java.math.BigDecimal("999999999999.99")) > 0)
+        if (amount == null || amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2 || amount.compareTo(new java.math.BigDecimal("999999999999.99")) > 0)
             throw new BusinessException("Informe um valor positivo para o documento, com ate duas casas decimais.");
     }
+
     private AttendanceDocumentDto metadata(AttendanceDocument document) {
-        return new AttendanceDocumentDto(document.getId(),document.getFileName(),document.getContentType(),document.getSize(),document.getCreatedAt(),document.getStage(),document.getProposalApprovedAt(),document.getSignedFileName(),document.getSignedUploadedAt(),document.getOrderApprovedAt(),document.getReceiptAmount(),document.getUploadedByUserId(),document.getUploadedByUserName(),document.getUpdatedByUserId(),document.getUpdatedByUserName(),document.getUpdatedAt());
+        return new AttendanceDocumentDto(document.getId(), document.getFileName(), document.getContentType(), document.getSize(), document.getCreatedAt(), document.getStage(), document.getProposalApprovedAt(), document.getSignedFileName(), document.getSignedUploadedAt(), document.getOrderApprovedAt(), document.getReceiptAmount(), document.getUploadedByUserId(), document.getUploadedByUserName(), document.getUpdatedByUserId(), document.getUpdatedByUserName(), document.getUpdatedAt());
     }
+
     @Transactional
-    public AttendanceDocumentDto updateReceiptAmount(Integer attendanceId,Integer documentId,java.math.BigDecimal amount,String email) {
+    public AttendanceDocumentDto updateReceiptAmount(Integer attendanceId, Integer documentId, java.math.BigDecimal amount, String email) {
         return updateDocumentAmount(attendanceId, documentId, amount, AttendanceDocumentStage.PAYMENT, email);
     }
+
     @Transactional
-    public AttendanceDocumentDto updateInvoiceAmount(Integer attendanceId,Integer documentId,java.math.BigDecimal amount,String email) {
+    public AttendanceDocumentDto updateInvoiceAmount(Integer attendanceId, Integer documentId, java.math.BigDecimal amount, String email) {
         return updateDocumentAmount(attendanceId, documentId, amount, AttendanceDocumentStage.INVOICING, email);
     }
-    private AttendanceDocumentDto updateDocumentAmount(Integer attendanceId,Integer documentId,java.math.BigDecimal amount,AttendanceDocumentStage stage,String email) {
-        CrmAttendance scope=attendances.authorizedAttendance(attendanceId,email);
-        CrmAttendance attendance=attendanceRepository.findForQuote(scope.getCompanyId(),scope.getResaleId(),attendanceId);
-        if(attendance==null) throw new ResourcesNotFoundException("Atendimento nao encontrado.");
-        if(attendance.getStatus()==AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
-        if(attendance.getStatus()==AttendanceStatus.CANCELLED) throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
+
+    private AttendanceDocumentDto updateDocumentAmount(Integer attendanceId, Integer documentId, java.math.BigDecimal amount, AttendanceDocumentStage stage, String email) {
+        CrmAttendance scope = attendances.authorizedAttendance(attendanceId, email);
+        CrmAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
+        if (attendance == null) throw new ResourcesNotFoundException("Atendimento nao encontrado.");
+        if (attendance.getStatus() == AttendanceStatus.COMPLETED)
+            throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
+        if (attendance.getStatus() == AttendanceStatus.CANCELLED)
+            throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
         validateReceiptAmount(amount);
-        AttendanceDocument document=documents.findByAttendanceIdAndId(attendanceId,documentId).orElseThrow(()->new ResourcesNotFoundException("Comprovante nao encontrado neste atendimento."));
-        if(document.getStage()!=stage) throw new BusinessException("O documento nao pertence a esta etapa do atendimento.");
+        AttendanceDocument document = documents.findByAttendanceIdAndId(attendanceId, documentId).orElseThrow(() -> new ResourcesNotFoundException("Comprovante nao encontrado neste atendimento."));
+        if (document.getStage() != stage)
+            throw new BusinessException("O documento nao pertence a esta etapa do atendimento.");
         var editor = users.filterEmail(scope.getCompanyId(), scope.getResaleId(), email);
-        if (editor == null || editor.getId() == null) throw new BusinessException("Usuario autenticado nao encontrado.");
+        if (editor == null || editor.getId() == null)
+            throw new BusinessException("Usuario autenticado nao encontrado.");
         java.math.BigDecimal previousAmount = document.getReceiptAmount();
         if (previousAmount != null && previousAmount.compareTo(amount) == 0) return metadata(document);
         document.setReceiptAmount(amount.setScale(2));
@@ -197,19 +209,26 @@ public class AttendanceDocumentService {
         CrmAttendance scope = attendances.authorizedAttendance(attendanceId, email);
         CrmAttendance attendance = attendanceRepository.findForQuote(scope.getCompanyId(), scope.getResaleId(), attendanceId);
         if (attendance == null) throw new ResourcesNotFoundException("Atendimento nao encontrado.");
-        if (attendance.getStatus() == AttendanceStatus.COMPLETED) throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
-        if (attendance.getStatus() == AttendanceStatus.CANCELLED) throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
+        if (attendance.getStatus() == AttendanceStatus.COMPLETED)
+            throw new BusinessException("O atendimento concluído está disponível apenas para consulta.");
+        if (attendance.getStatus() == AttendanceStatus.CANCELLED)
+            throw new BusinessException("O atendimento cancelado permite apenas consultar documentos.");
         AttendanceDocument document = documents.findByAttendanceIdAndId(attendanceId, documentId).orElseThrow(() -> new ResourcesNotFoundException("Documento nao encontrado neste atendimento."));
-        if (document.getStage() != stage) throw new BusinessException("O documento nao pertence a esta etapa do atendimento.");
+        if (document.getStage() != stage)
+            throw new BusinessException("O documento nao pertence a esta etapa do atendimento.");
         logDocumentAction(scope, document, AttendanceLogAction.DOCUMENT_REMOVED, email);
         documents.delete(document);
         documents.flush();
         // Remove bytes only after metadata commits, preserving downloads if the transaction rolls back.
         org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization() {
-            @Override public void afterCommit() {
+            @Override
+            public void afterCommit() {
                 for (String path : java.util.stream.Stream.of(document.getFilePath(), document.getSignedFilePath()).filter(java.util.Objects::nonNull).distinct().toList()) {
-                    try { storage.delete(path); }
-                    catch (IOException error) { org.slf4j.LoggerFactory.getLogger(AttendanceDocumentService.class).error("Could not remove deleted proposal attachment {}", documentId, error); }
+                    try {
+                        storage.delete(path);
+                    } catch (IOException error) {
+                        org.slf4j.LoggerFactory.getLogger(AttendanceDocumentService.class).error("Could not remove deleted proposal attachment {}", documentId, error);
+                    }
                 }
             }
         });
@@ -217,8 +236,8 @@ public class AttendanceDocumentService {
 
     private void logDocumentAction(CrmAttendance scope, AttendanceDocument document, AttendanceLogAction action, String email) {
         logDocumentAction(scope, document, action, email,
-            action == AttendanceLogAction.DOCUMENT_REMOVED ? document.getReceiptAmount() : null,
-            action == AttendanceLogAction.DOCUMENT_ADDED ? document.getReceiptAmount() : null);
+                action == AttendanceLogAction.DOCUMENT_REMOVED ? document.getReceiptAmount() : null,
+                action == AttendanceLogAction.DOCUMENT_ADDED ? document.getReceiptAmount() : null);
     }
 
     private void logDocumentAction(CrmAttendance scope, AttendanceDocument document, AttendanceLogAction action, String email, java.math.BigDecimal previousAmount, java.math.BigDecimal newAmount) {

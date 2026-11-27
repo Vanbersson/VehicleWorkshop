@@ -133,11 +133,10 @@ export default class VehicleModelComponent implements OnInit {
         if (!valid) {
             return;
         }
-
         this.model.companyId = this.storageService.companyId;
         this.model.resaleId = this.storageService.resaleId;
         this.model.status = value.status!;
-        this.model.description = value.description!;
+        this.model.description = value.description!.trim().toLocaleLowerCase();
         //Fecha load
         this.loadingService.show();
         const resultSave = await this.saveModel(this.model);
@@ -158,9 +157,8 @@ export default class VehicleModelComponent implements OnInit {
         if (!valid) {
             return;
         }
-
         this.model.status = value.status!;
-        this.model.description = value.description!;
+        this.model.description = value.description!.trim().toLocaleLowerCase();
         //Fecha load
         this.loadingService.show();
         const resultSave = await this.updateModel(this.model);

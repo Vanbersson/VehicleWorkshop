@@ -24,7 +24,7 @@ import { StatusRoleFuncEnum } from '@/app/models/status-role-func-enum';
 })
 export class AppMenu {
     model: MenuItem[] = [];
-    constructor(private storageService: StorageService) {}
+    constructor(private storageService: StorageService) { }
 
     ngOnInit() {
         this.model = [
@@ -126,8 +126,8 @@ export class AppMenu {
                         label: 'Cadastro',
                         path: '/register',
                         items: [
-                            { key: '3_99_0', visible: false, label: 'Mecânico', routerLink: ['workshop/register/mechanic'] },
-                            { key: '3_99_1', visible: false, label: 'Departamentos', routerLink: ['workshop/register/mechanic/department'] }
+                            { key: '3_99_0', visible: false, label: 'Mecânicos', routerLink: ['workshop/register/mechanic'] },
+                            { key: '3_99_1', visible: false, label: 'Cargos', routerLink: ['workshop/register/mechanic/department'] }
                         ]
                     }
                 ]
@@ -162,15 +162,16 @@ export class AppMenu {
                     { key: '5_2', visible: false, label: 'Agenda de visitas', icon: 'pi pi-address-book', routerLink: ['crm/visit/schedule'] },
                     { key: '5_5', visible: false, label: 'Visitas', icon: 'pi pi-check-circle', routerLink: ['crm/visit'] },
                     { key: '5_3', visible: false, label: 'Atendimento', icon: 'pi pi-th-large', routerLink: ['crm/new/customer'] },
-                    {   key: '5_4', 
-                        visible: false, 
-                        label: 'Relatórios', 
-                        icon: 'pi pi-clipboard', 
+                    {
+                        key: '5_4',
+                        visible: false,
+                        label: 'Relatórios',
+                        icon: 'pi pi-clipboard',
                         path: '/report',
-                        items:[
+                        items: [
                             { key: '5_4_0', visible: false, label: 'Visitas', routerLink: ['crm/report/visit'] },
-                            { key: '5_4_1', visible: false, label: 'Atendimentos', routerLink: ['crm/report/attendance'] }        
-                        ] 
+                            { key: '5_4_1', visible: false, label: 'Atendimentos', routerLink: ['crm/report/attendance'] }
+                        ]
                     },
                     {
                         key: '5_99',
@@ -187,25 +188,10 @@ export class AppMenu {
                 label: 'Relatórios',
                 path: '/report',
                 items: [
+                    { key: '100_1', visible: false, label: 'Portaria', path: '/concierge', items: [{ key: '100_1_0', visible: false, label: 'Entrada de Veículo', routerLink: ['report/concierge/vehicle/entry'] }] },
+                    { key: '100_2', visible: false, label: 'Peças', path: '/part', items: [{ key: '100_2_0', visible: false, label: 'Pedidos de compra', routerLink: ['report/part/purchase/order'] }] },
                     {
-                        key: '100_1',
-                        visible: false,
-                        label: 'Portaria',
-                        path: '/concierge',
-                        items: [{ key: '100_1_0', visible: false, label: 'Entrada de Veículo', routerLink: ['report/concierge/vehicle/entry'] }]
-                    },
-                    {
-                        key: '100_2',
-                        visible: false,
-                        label: 'Peças',
-                        path: '/part',
-                        items: [{ key: '100_2_0', visible: false, label: 'Pedidos de compra', routerLink: ['report/part/purchase/order'] }]
-                    },
-                    {
-                        key: '100_3',
-                        visible: false,
-                        label: 'Oficina',
-                        path: '/workshop',
+                        key: '100_3', visible: false, label: 'Oficina', path: '/workshop',
                         items: [
                             {
                                 key: '100_3_0',

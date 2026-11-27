@@ -137,7 +137,9 @@
             </ng-template>
             <ng-template #body let-vehicle>
                 <tr>
-                    <td><p-tableCheckbox [value]="vehicle"></p-tableCheckbox></td>
+                    <td>
+                        <p-tableCheckbox [value]="vehicle"></p-tableCheckbox>
+                    </td>
                     <td>
                         <span class="vehicle-code">#{{ vehicle.id }}</span>
                     </td>
@@ -145,29 +147,29 @@
                        <a class="vehicle-plate" (click)="edit(vehicle.id)">{{ (vehicle.vehiclePlate | uppercase) || 'Sem placa' }}</a>
                     </td>
                     <td>
-                        <span class="text-500">{{ vehicle.modelDescription | uppercase }}</span>
+                        <span class="vehicle-text">{{ vehicle.modelDescription  }}</span>
                     </td>
                     <td>
-                        <span class="text-500">{{ vehicle.vehicleFleet | uppercase }}</span>
+                        {{ vehicle.vehicleFleet | uppercase }}
                     </td>
                     <td>
-                        <span class="text-500">{{ vehicle.numServiceOrder }}</span>
+                        {{ vehicle.numServiceOrder }}
                     </td>
                     <td>
-                        <span class="text-500">{{ vehicle.entryDate }}</span>
+                        {{ vehicle.entryDate }}
                     </td>
                     <td>
                         @if (vehicle.clientCompanyName == 'FALTA') {
-                            <p-tag value="FALTA" severity="danger"></p-tag>
+                            <p-tag value="Não informada" severity="warn" [rounded]="true" />
                         } @else {
-                            <span class="text-500">{{ vehicle.clientCompanyName | uppercase }}</span>
+                            <span class="vehicle-text">{{ vehicle.clientCompanyName  }}</span>
                         }
                     </td>
                     <td>
                         @if (vehicle.salespersonName == 'FALTA') {
-                            <p-tag value="FALTA" severity="danger"></p-tag>
+                            <p-tag value="Não informado" severity="warn" [rounded]="true" />
                         } @else {
-                            <span class="text-500">{{ vehicle.salespersonName | uppercase }}</span>
+                            <span class="vehicle-text">{{ vehicle.salespersonName  }}</span>
                         }
                     </td>
                     <td>

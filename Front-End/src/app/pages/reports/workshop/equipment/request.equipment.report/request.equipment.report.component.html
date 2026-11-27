@@ -8,58 +8,11 @@
                 <p>Consulte empréstimos e kits, acompanhe os status e confira os materiais de cada requisição.</p>
             </div>
         </div>
+        <p-button label="Consultar requisições" icon="pi pi-filter" [disabled]="loading()" (onClick)="filtersVisible = true" />
     </header>
-    <section class="report-panel mb-5" aria-labelledby="request-filters">
-        <div class="report-heading">
-            <div>
-                <span class="eyebrow">CONSULTA DE REQUISIÇÕES</span>
-                <h2 id="request-filters">Filtros do relatório</h2>
-            </div>
-        </div>
-        @if (mechanicError()) {
-            <div class="report-error" role="alert">{{ mechanicError() }}<p-button label="Recarregar mecânicos" icon="pi pi-refresh" [text]="true" (onClick)="loadMechanics()" /></div>
-        }
-        <form [formGroup]="form" (ngSubmit)="consult()">
-            <fieldset class="filter-fields" [disabled]="loading()">
-                <div class="filter-grid">
-                    <div class="field"><label for="req-start">Data inicial da requisição</label><p-datepicker inputId="req-start" formControlName="start" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" placeholder="dd/mm/aaaa" fluid /></div>
-                    <div class="field"><label for="req-end">Data final da requisição</label><p-datepicker inputId="req-end" formControlName="end" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" placeholder="dd/mm/aaaa" fluid /></div>
-                    <div class="field">
-                        <label for="req-mechanicId">Mecânico</label
-                        ><p-select inputId="req-mechanicId" formControlName="mechanicId" [options]="mechanics()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name" [showClear]="true" placeholder="Todos" appendTo="body" fluid />
-                    </div>
-                    <div class="field">
-                        <label for="req-status">Status</label><p-select inputId="req-status" formControlName="status" [options]="statuses" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Todos" appendTo="body" fluid />
-                    </div>
-                    <div class="field">
-                        <label for="req-type">Tipo de requisição</label><p-select inputId="req-type" formControlName="type" [options]="types" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Todos" appendTo="body" fluid />
-                    </div>
-                    <div class="field"><label for="req-category">Categoria do material</label><p-select inputId="req-category" formControlName="category" [options]="categories" [showClear]="true" placeholder="Todos" appendTo="body" fluid /></div>
-                    <div class="field"><label for="req-id">Número da requisição</label><p-inputNumber inputId="req-id" formControlName="id" [useGrouping]="false" [min]="1" [maxFractionDigits]="0" fluid /></div>
-                </div>
-            </fieldset>
-            <div class="flex flex-wrap gap-2 mt-5">
-                <p-button type="submit" label="Consultar" icon="pi pi-search" [loading]="loading()" /><p-button label="Limpar consulta" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clear()" [disabled]="loading()" />
-            </div>
-        </form>
-    </section>
-    @if (error()) {
+    @if (error() && !filtersVisible) {
         <div class="report-error" role="alert">{{ error() }}</div>
     }
-    <div class="summary-grid" aria-label="Resumo dos resultados">
-        <div>
-            <span>Total de requisições</span><strong>{{ summary().total }}</strong>
-        </div>
-        <div>
-            <span>Abertas</span><strong>{{ summary().open }}</strong>
-        </div>
-        <div>
-            <span>Entregues / concluídas</span><strong>{{ summary().delivered }}</strong>
-        </div>
-        <div>
-            <span>Devolvidas</span><strong>{{ summary().returned }}</strong>
-        </div>
-    </div>
     <section class="report-panel" aria-labelledby="request-results">
         <div class="report-heading">
             <div>
@@ -82,7 +35,7 @@
         <div class="result-search mb-4">
             <input #searchInput pInputText type="search" [value]="search()" (input)="search.set(searchInput.value)" placeholder="Buscar requisição, mecânico ou solicitante" aria-label="Pesquisar nos resultados" class="w-full" /><span
                 class="text-muted-color text-sm"
-                >Resumo, CSV e impressão incluem todos os resultados da busca, em todas as páginas.</span
+                >CSV e impressão incluem todos os resultados da busca, em todas as páginas.</span
             >
         </div>
         <p-table
@@ -128,7 +81,7 @@
                         <div class="report-empty">
                             <span class="report-icon"><i class="pi pi-search" aria-hidden="true"></i></span>
                             <h3>{{ error() ? 'Consulta indisponível' : searched() ? 'Nenhuma requisição encontrada' : 'Seu relatório começa aqui' }}</h3>
-                            <p>{{ error() ? 'Tente consultar novamente.' : searched() ? 'Ajuste os filtros ou o termo de busca.' : 'Selecione os filtros e clique em Consultar.' }}</p>
+                            <p>{{ error() ? 'Tente consultar novamente.' : searched() ? 'Ajuste os filtros ou o termo de busca.' : 'Abra os filtros para consultar as requisições.' }}</p>
                         </div>
                     </td>
                 </tr></ng-template
@@ -136,6 +89,47 @@
         >
     </section>
 </div>
+<p-dialog
+    [(visible)]="filtersVisible"
+    header="Filtros do relatório"
+    [modal]="true"
+    [draggable]="false"
+    [closable]="!loading()"
+    [closeOnEscape]="!loading()"
+    [style]="{ width: '64rem', maxHeight: '92vh' }"
+    [breakpoints]="{ '1199px': '90vw', '575px': '96vw' }"
+>
+    @if (mechanicError()) {
+        <div class="report-error" role="alert">{{ mechanicError() }}<p-button label="Recarregar mecânicos" icon="pi pi-refresh" [text]="true" (onClick)="loadMechanics()" /></div>
+    }
+    <form [formGroup]="form" (ngSubmit)="consult()">
+        <fieldset class="filter-fields" [disabled]="loading()">
+            <div class="filter-grid">
+                <div class="field"><label for="req-start">Data inicial da requisição</label><p-datepicker inputId="req-start" formControlName="start" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" placeholder="dd/mm/aaaa" fluid /></div>
+                <div class="field"><label for="req-end">Data final da requisição</label><p-datepicker inputId="req-end" formControlName="end" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" placeholder="dd/mm/aaaa" fluid /></div>
+                <div class="field">
+                    <label for="req-mechanicId">Mecânico</label
+                    ><p-select inputId="req-mechanicId" formControlName="mechanicId" [options]="mechanics()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name" [showClear]="true" placeholder="Todos" appendTo="body" fluid />
+                </div>
+                <div class="field">
+                    <label for="req-status">Status</label><p-select inputId="req-status" formControlName="status" [options]="statuses" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Todos" appendTo="body" fluid />
+                </div>
+                <div class="field">
+                    <label for="req-type">Tipo de requisição</label><p-select inputId="req-type" formControlName="type" [options]="types" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Todos" appendTo="body" fluid />
+                </div>
+                <div class="field"><label for="req-category">Categoria do material</label><p-select inputId="req-category" formControlName="category" [options]="categories" [showClear]="true" placeholder="Todos" appendTo="body" fluid /></div>
+                <div class="field"><label for="req-id">Número da requisição</label><p-inputNumber inputId="req-id" formControlName="id" [useGrouping]="false" [min]="1" [maxFractionDigits]="0" fluid /></div>
+            </div>
+        </fieldset>
+        @if (error()) {
+            <div class="report-error" role="alert">{{ error() }}</div>
+        }
+        <div class="flex flex-wrap gap-2 mt-5">
+            <p-button type="submit" label="Consultar" icon="pi pi-search" [loading]="loading()" /><p-button label="Limpar consulta" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clear()" [disabled]="loading()" />
+            <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="loading()" (onClick)="filtersVisible = false" />
+        </div>
+    </form>
+</p-dialog>
 <p-dialog [(visible)]="detailVisible" [header]="'Requisição #' + selected()?.id" [modal]="true" [draggable]="false" [style]="{ width: '76rem', maxWidth: '96vw' }" [breakpoints]="{ '960px': '94vw' }"
     ><div class="detail-summary">
         <div>

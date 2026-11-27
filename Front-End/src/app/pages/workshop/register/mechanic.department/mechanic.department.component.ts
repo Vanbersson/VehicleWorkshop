@@ -138,7 +138,7 @@ export default class MechanicDepartmentComponent implements OnInit {
         this.depatment.companyId = this.storageService.companyId;
         this.depatment.resaleId = this.storageService.resaleId;
         this.depatment.status = value.status!;
-        this.depatment.description = value.description!;
+        this.depatment.description = value.description!.trim().toLocaleLowerCase();
 
         //open Load
         this.loadingService.show();
@@ -162,7 +162,7 @@ export default class MechanicDepartmentComponent implements OnInit {
             return;
         }
         this.depatment.status = value.status!;
-        this.depatment.description = value.description!;
+        this.depatment.description = value.description!.trim().toLocaleLowerCase();
         //open Load
         this.loadingService.show();
         const resultSave = await this.updateDep(this.depatment);

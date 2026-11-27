@@ -41,8 +41,7 @@
             [sortOrder]="-1"
             dataKey="id"
             size="small"
-            [tableStyle]="{ 'min-width': '40rem' }"
-        >
+            [tableStyle]="{ 'min-width': '40rem' }">
             <ng-template #caption
                 ><div class="list-toolbar">
                     <p-iconfield iconPosition="left" class="model-search"
@@ -77,9 +76,7 @@
                     <td>
                         <span class="model-code">#{{ model.id }}</span>
                     </td>
-                    <td>
-                        <span class="model-name">{{ model.description | uppercase }}</span>
-                    </td>
+                    <td class="model-name">{{ model.description }}</td>
                     <td><p-tag [value]="model.status" [severity]="model.status === enabled ? 'success' : 'secondary'" [icon]="model.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" /></td>
                     <td class="text-right">
                         <p-button icon="pi pi-pencil" label="Editar" severity="secondary" [text]="true" size="small" [ariaLabel]="'Editar modelo ' + model.description" (onClick)="edit(model)" />
@@ -124,6 +121,7 @@
             <input
                 pInputText
                 id="model-name"
+                [style]="{ 'text-transform': 'uppercase' }"
                 formControlName="description"
                 placeholder="Digite a descrição do modelo"
                 [attr.aria-invalid]="formModel.controls.description.touched && formModel.controls.description.invalid"
@@ -138,13 +136,18 @@
             <legend>Status do cadastro</legend>
             <div class="choices">
                 <div>
-                    <p-radioButton inputId="model-enabled" name="status" [value]="enabled" formControlName="status" /><label for="model-enabled">{{ enabled }}</label>
+                    <p-radioButton inputId="model-enabled" name="status" [value]="enabled" formControlName="status" />
+                    <label for="model-enabled">{{ enabled }}</label>
                 </div>
                 <div>
-                    <p-radioButton inputId="model-disabled" name="status" [value]="disabled" formControlName="status" /><label for="model-disabled">{{ disabled }}</label>
+                    <p-radioButton inputId="model-disabled" name="status" [value]="disabled" formControlName="status" />
+                    <label for="model-disabled">{{ disabled }}</label>
                 </div>
             </div>
         </fieldset>
     </form>
-    <ng-template #footer><p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="model-form" label="Salvar modelo" icon="pi pi-check"></button></ng-template>
+    <ng-template #footer>
+        <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+        <button pButton type="submit" form="model-form" label="Salvar modelo" icon="pi pi-check"></button>
+    </ng-template>
 </p-dialog>

@@ -235,7 +235,7 @@ export default class VehicleExitComponent implements OnInit {
                         const resultImg4 = await this.savePhoto(exit, this.photoVehicle4(), 4);
                         exit.exitPhoto4Url = resultImg4;
                     }
-                    exit.exitInformation = this.valueInfoVehicle;
+                    exit.exitInformation = this.valueInfoVehicle.trim().toLocaleLowerCase();
                     const result = await this.exit(exit);
                     //Fecha load
                     this.loadingService.hide();

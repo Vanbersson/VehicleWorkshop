@@ -112,7 +112,8 @@ export default class VehicleComponent implements OnInit {
         this.loadingVehicles.set(true);
         this.loadError.set('');
         try {
-            const result = await lastValueFrom(this.vehicleService.listAll());
+            const result = await this.listAll();
+
             this.listVehicleEntry.set(result.map((vehicle) => this.preList(vehicle)));
             this.selectedItems = [];
         } catch {
@@ -129,13 +130,13 @@ export default class VehicleComponent implements OnInit {
         if (input) input.value = '';
     }
 
-    private async listAll(): Promise<VehicleEntry[]> {
+     private async listAll(): Promise<VehicleEntry[]> {
         try {
             return await lastValueFrom(this.vehicleService.listAll());
         } catch (error) {
             return [];
         }
-    }
+    } 
 
     private preList(vehicle: VehicleEntry): VehicleEntry {
         //Format Date
@@ -144,10 +145,10 @@ export default class VehicleComponent implements OnInit {
         if (vehicle.vehicleNew == YesNotEnum.YES) {
             vehicle.vehiclePlate = 'Sem Placa';
         }
-        if (vehicle.salespersonName == '') {
+        if (vehicle.salespersonName === '' || vehicle.salespersonName === null) {
             vehicle.salespersonName = 'FALTA';
         }
-        if (vehicle.clientCompanyName == '') {
+        if (vehicle.clientCompanyName === '' || vehicle.clientCompanyName === null) {
             vehicle.clientCompanyName = 'FALTA';
         } else {
             var nome = vehicle.clientCompanyName.split(' ');

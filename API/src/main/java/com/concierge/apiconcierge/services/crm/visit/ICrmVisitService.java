@@ -7,6 +7,7 @@ import com.concierge.apiconcierge.dtos.crm.attendance.AttendanceResponseDto;
 import com.concierge.apiconcierge.dtos.crm.visit.CrmVisitReportDto;
 import com.concierge.apiconcierge.dtos.crm.visit.CrmVisitResponseDto;
 import com.concierge.apiconcierge.dtos.crm.visit.VisitSalespersonOptionDto;
+import com.concierge.apiconcierge.dtos.crm.visit.VisitfiltersReportDto;
 import com.concierge.apiconcierge.models.crm.visit.CrmVisit;
 import com.concierge.apiconcierge.models.message.MessageResponse;
 
@@ -30,7 +31,7 @@ public interface ICrmVisitService {
 
     List<CrmVisitResponseDto> listAll(String emailUser);
 
-    List<CrmVisitReportDto> report(String emailUser);
+    List<CrmVisitReportDto> report(VisitfiltersReportDto data,String emailUser);
 
     List<SalespersonVisitAgendaResponseDto> listAllAgenda(String day, String emailUser);
 

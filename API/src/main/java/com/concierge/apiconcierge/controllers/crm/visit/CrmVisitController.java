@@ -61,6 +61,7 @@ public class CrmVisitController {
     public ResponseEntity<List<SalespersonVisitAgendaResponseDto>> listOverdueAgenda(HttpServletRequest request) {
         return ResponseEntity.ok(this.service.listOverdueAgenda(this.getEmail(request)));
     }
+
     //Visit
     @GetMapping("/register")
     public ResponseEntity<List<VisitSalespersonOptionDto>> register(HttpServletRequest request) {
@@ -100,9 +101,9 @@ public class CrmVisitController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/report")
-    public ResponseEntity<List<CrmVisitReportDto>> report(HttpServletRequest request) {
-        return ResponseEntity.ok(this.service.report(this.getEmail(request)));
+    @PostMapping("/report")
+    public ResponseEntity<List<CrmVisitReportDto>> report(@RequestBody VisitfiltersReportDto data, HttpServletRequest request) {
+        return ResponseEntity.ok(this.service.report(data, this.getEmail(request)));
     }
 
     @GetMapping("/all")

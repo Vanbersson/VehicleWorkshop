@@ -104,8 +104,10 @@
                         </small>
                     </td>
                     <td>
-                        <strong class="client-name">{{ item.clientCompanyName }}</strong
-                        ><small class="cell-detail"><i class="pi pi-user" aria-hidden="true"></i> {{ item.salespersonUserName || 'Sem atendente informado' }}</small>
+                        <strong class="client-name">{{ item.clientCompanyName }}</strong>
+                        <small class="cell-detail salesperson-name">
+                            <i class="pi pi-user" aria-hidden="true"></i> {{ item.salespersonUserName }}
+                        </small>
                     </td>
                     <td>
                         <p-tag [value]="statuses[item.status] || item.status" [severity]="severity(item.status)" [rounded]="true" />

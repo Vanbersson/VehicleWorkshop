@@ -103,8 +103,8 @@ VALUES
 ('3_2_1_1','Material'),
 ('3_3','Orçamentos'),
 ('3_99','Cadastros'),
-('3_99_0','Mecânico'),
-('3_99_1','Departamentos'),
+('3_99_0','Mecânicos'),
+('3_99_1','Cargos'),
 
 ('4_0','Faturamento'),
 ('4_1','Manutenção Clientes'),
@@ -171,9 +171,9 @@ VALUES
 (1,1,0,'Recursos Humanos');
 
 INSERT INTO `tb_user`
-(`company_id`, `resale_id`,`status`, `name`, `email`, `password`, `cellphone`, `limit_discount`, `role_id`, `role_desc`, `role_func`, `photo_url`)
+(`company_id`, `resale_id`,  `status`, `name`, `nickname`, `email`, `password`, `cellphone`, `role_id`, `role_desc`, `role_func`)
 VALUES
-(1,1,0,'Administrador','vambersson@gmail.com','$2a$10$9EKoKdyZdu.iFS8QnBykoOCW1Gix0PB/k6PN5L5t7URoddZ.wsu9i','81982158862',10,1,'TI',0,'');
+(1,1,0,'Administrador','Admin','vambersson@gmail.com','$2a$10$9EKoKdyZdu.iFS8QnBykoOCW1Gix0PB/k6PN5L5t7URoddZ.wsu9i','81982158862',1,'TI',0);
 
 INSERT INTO tb_vehicle_model
 (company_id, resale_id, status, description)

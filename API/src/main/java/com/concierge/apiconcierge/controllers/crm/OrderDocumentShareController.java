@@ -1,23 +1,27 @@
 package com.concierge.apiconcierge.controllers.crm;
 
+import com.concierge.apiconcierge.services.crm.attendance.AttendanceDocumentService;
 import com.concierge.apiconcierge.services.crm.attendance.OrderDocumentShareService;
 import com.concierge.apiconcierge.services.auth.TokenService;
+import com.concierge.apiconcierge.services.crm.attendance.PublicDocumentClientAccess;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 
 @RestController
 public class OrderDocumentShareController {
-    private final com.concierge.apiconcierge.services.crm.attendance.PublicDocumentClientAccess access;
+    private final PublicDocumentClientAccess access;
     @org.springframework.beans.factory.annotation.Value("${app.public-url:http://localhost:4200}")
     private String publicUrl = "http://localhost:4200";
     private final OrderDocumentShareService service;
     private final TokenService tokens;
 
-    public OrderDocumentShareController(OrderDocumentShareService service, TokenService tokens, com.concierge.apiconcierge.services.crm.attendance.PublicDocumentClientAccess access) {
+    public OrderDocumentShareController(OrderDocumentShareService service, TokenService tokens, PublicDocumentClientAccess access) {
         this.service = service;
         this.tokens = tokens;
         this.access = access;
@@ -44,7 +48,7 @@ public class OrderDocumentShareController {
     }
 
     @PostMapping(value = "/public/orders/{token}/signed", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> uploadSigned(@PathVariable String token, @RequestParam("file") org.springframework.web.multipart.MultipartFile file, HttpServletRequest request) throws IOException {
+    public ResponseEntity<Void> uploadSigned(@PathVariable String token, @RequestParam("file") MultipartFile file, HttpServletRequest request) throws IOException {
         access.require(token, service.page(token), request);
         service.uploadSigned(token, file);
         return ResponseEntity.status(HttpStatus.SEE_OTHER).header(HttpHeaders.LOCATION, "../" + token).header(HttpHeaders.CACHE_CONTROL, "no-store").build();
@@ -61,7 +65,7 @@ public class OrderDocumentShareController {
         return signedResponse(service.signed(attendanceId, documentId, tokens.validToken(request.getHeader("Authorization").replace("Bearer ", ""))));
     }
 
-    private ResponseEntity<byte[]> signedResponse(com.concierge.apiconcierge.services.crm.attendance.AttendanceDocumentService.Download result) {
+    private ResponseEntity<byte[]> signedResponse(AttendanceDocumentService.Download result) {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).contentLength(result.content().length)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(result.document().getFileName(), StandardCharsets.UTF_8).build().toString())
                 .header(HttpHeaders.CACHE_CONTROL, "no-store").header("Referrer-Policy", "no-referrer").header("X-Content-Type-Options", "nosniff").body(result.content());
@@ -84,8 +88,8 @@ public class OrderDocumentShareController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).contentType(new MediaType("text", "html", StandardCharsets.UTF_8)).header(HttpHeaders.CACHE_CONTROL, "no-store").header("Referrer-Policy", "no-referrer").header("X-Robots-Tag", "noindex, nofollow").header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'").body(PublicDocumentAccessPage.render(path, true, true));
     }
 
-    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
-    public ResponseEntity<String> unavailable(org.springframework.web.server.ResponseStatusException error) {
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<String> unavailable(ResponseStatusException error) {
         String message = error.getStatusCode().value() == 400 || error.getStatusCode().value() == 409 || error.getStatusCode().value() == 403 || error.getStatusCode().value() == 429 ? org.springframework.web.util.HtmlUtils.htmlEscape(error.getReason() == null ? "Revise os dados enviados." : error.getReason()) : "Este link esta indisponivel ou expirou. Solicite um novo link ao vendedor.";
         return ResponseEntity.status(error.getStatusCode()).contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store").header("Referrer-Policy", "no-referrer").header("X-Robots-Tag", "noindex, nofollow")

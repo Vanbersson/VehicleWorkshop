@@ -1,7 +1,10 @@
 package com.concierge.apiconcierge.controllers.vehicle;
 
+import com.concierge.apiconcierge.dtos.vehicle.budget.BudgetConciergeCancel;
 import com.concierge.apiconcierge.dtos.vehicle.budget.BudgetConciergeCreate;
+import com.concierge.apiconcierge.models.budget.enums.StatusBudgetEnum;
 import com.concierge.apiconcierge.models.vehicle.budget.BudgetConcierge;
+import com.concierge.apiconcierge.services.vehicle.budget.BudgetConciergeApprovalService;
 import com.concierge.apiconcierge.services.vehicle.budget.BudgetConciergeService;
 import com.concierge.apiconcierge.services.auth.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,9 +20,9 @@ import java.util.List;
 public class BudgetConciergeController {
     private final BudgetConciergeService service;
     private final TokenService tokens;
-    private final com.concierge.apiconcierge.services.vehicle.budget.BudgetConciergeApprovalService approvals;
+    private final BudgetConciergeApprovalService approvals;
 
-    public BudgetConciergeController(BudgetConciergeService service, TokenService tokens, com.concierge.apiconcierge.services.vehicle.budget.BudgetConciergeApprovalService approvals) {
+    public BudgetConciergeController(BudgetConciergeService service, TokenService tokens, BudgetConciergeApprovalService approvals) {
         this.service = service;
         this.tokens = tokens;
         this.approvals = approvals;
@@ -30,13 +33,16 @@ public class BudgetConciergeController {
     }
 
     @GetMapping
-    public ResponseEntity<List<BudgetConcierge>> list(@RequestParam(defaultValue = "OpenBudget") com.concierge.apiconcierge.models.budget.enums.StatusBudgetEnum status, HttpServletRequest request) {
+    public ResponseEntity<List<BudgetConcierge>> list(@RequestParam(defaultValue = "OpenBudget") StatusBudgetEnum status, HttpServletRequest request) {
         List<BudgetConcierge> response = service.list(email(request), status);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PostMapping("/{id}/share")
-    public com.concierge.apiconcierge.services.vehicle.budget.BudgetConciergeApprovalService.Share share(@PathVariable Integer companyId, @PathVariable Integer resaleId, @PathVariable Integer id, HttpServletRequest request) {
+    public BudgetConciergeApprovalService.Share share(@PathVariable Integer companyId,
+                                                      @PathVariable Integer resaleId,
+                                                      @PathVariable Integer id,
+                                                      HttpServletRequest request) {
         return approvals.create(companyId, resaleId, id, email(request));
     }
 
@@ -56,7 +62,7 @@ public class BudgetConciergeController {
     }
 
     @PostMapping("/{id}/cancel")
-    public BudgetConcierge cancel(@PathVariable Integer companyId, @PathVariable Integer resaleId, @PathVariable Integer id, @Valid @RequestBody com.concierge.apiconcierge.dtos.vehicle.budget.BudgetConciergeCancel data, HttpServletRequest request) {
+    public BudgetConcierge cancel(@PathVariable Integer companyId, @PathVariable Integer resaleId, @PathVariable Integer id, @Valid @RequestBody BudgetConciergeCancel data, HttpServletRequest request) {
         return service.cancel(companyId, resaleId, id, data.reason(), email(request));
     }
 

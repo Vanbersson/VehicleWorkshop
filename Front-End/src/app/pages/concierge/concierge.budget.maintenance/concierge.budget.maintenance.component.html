@@ -25,7 +25,7 @@
             </div>
             <div class="flex-1 min-w-0">
                 <span class="block text-sm text-muted-color mb-1">Modelo do veículo</span>
-                <strong class="block text-xl md:text-2xl font-semibold break-words">{{ vehicle.modelDescription || 'Modelo não informado' }}</strong>
+                <strong class="block text-xl md:text-2xl font-semibold break-words budget-text">{{ (vehicle.modelDescription ) || 'Modelo não informado' }}</strong>
                 <span class="block text-sm text-muted-color mt-2">Entrada #{{ vehicle.id }}</span>
             </div>
             <i class="pi pi-car text-3xl text-primary-500 hidden sm:block" aria-hidden="true"></i>
@@ -45,39 +45,48 @@
                     <span class="section-icon flex items-center justify-center shrink-0 size-11 rounded-xl bg-emphasis text-primary"><i class="pi pi-car" aria-hidden="true"></i></span>
                     <div>
                         <h2 class="text-lg font-semibold m-0" id="budgetDataTitle">Dados do orçamento</h2>
-                        <p>Vincule o veículo e defina as condições comerciais.</p>
+                        <p *ngIf="!editId">Vincule o veículo e defina as condições comerciais.</p>
                     </div>
                     <span class="status-pill rounded-full px-3 py-1 text-xs font-semibold bg-emphasis text-muted-color">{{ editing() ? statuses[editing()!.status] : 'Em aberto' }}</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    @if(!editId){
                     <div class="md:col-span-2">
-                        <label for="budgetVehicle" class="block font-semibold mb-2">Entrada do veículo *</label
-                        ><p-select
+                        <label for="budgetVehicle" class="block font-semibold mb-2">Entrada do veículo *</label>
+                        <p-select
                             inputId="budgetVehicle"
                             formControlName="vehicleId"
+                            [style]="{ 'text-transform': 'uppercase' }"
                             [options]="vehicles()"
                             optionLabel="label"
                             optionValue="id"
                             [filter]="true"
                             filterBy="label"
-                            placeholder="Selecione o veículo"
                             [showClear]="true"
                             (onChange)="selectVehicle($event.value)"
                             [loading]="loading()"
-                            fluid
-                        />
+                            fluid/>
                         @if (form.controls.vehicleId.touched && form.controls.vehicleId.invalid) {
                             <small class="text-red-500">Selecione uma entrada de veículo.</small>
                         }
                     </div>
-                    <div>
+                    }
+                    <div class="flex flex-col">
                         <span class="block font-semibold mb-2">Cliente / empresa</span>
-                        <strong class="block">{{ clientName() || (selectedVehicle() ? 'Cliente não informado na entrada' : 'Selecione uma entrada de veículo') }}</strong>
+                        @if(selectedVehicle()){
+                            <strong class="budget-text">{{ clientName()}}</strong>
+                        }@else {
+                            <strong>Selecione uma entrada de veículo</strong>
+                        }
                         <small class="text-muted-color">Preenchido automaticamente a partir da entrada. O vendedor deve estar cadastrado na entrada para salvar o orçamento.</small>
                     </div>
-                    <div>
+                    <div class="flex flex-col">
                         <span class="block font-semibold mb-2">Vendedor *</span>
-                        <strong class="block">{{ attendantName() || (selectedVehicle() ? 'Não informado na entrada' : 'Selecione uma entrada de veículo') }}</strong>
+                        @if(selectedVehicle()){
+                            <strong class="budget-text">{{ attendantName() }}</strong>
+                        }@else {
+                            <strong class="budget-text">Selecione uma entrada de veículo</strong>
+                        }
                         <small class="text-muted-color">Preenchido automaticamente a partir da entrada.</small>
                     </div>
                     <div>
@@ -85,8 +94,13 @@
                         ><p-datepicker inputId="budgetValidity" formControlName="dateValidation" dateFormat="dd/mm/yy" [showIcon]="true" [showClear]="true" appendTo="body" fluid />
                     </div>
                     <div>
-                        <label for="budgetPayment" class="block font-semibold mb-2">Forma de pagamento</label
-                        ><p-select inputId="budgetPayment" formControlName="paymentTypeId" [options]="payments()" optionLabel="description" optionValue="id" [showClear]="true" placeholder="Selecione (opcional)" fluid />
+                        <label for="budgetPayment" class="block font-semibold mb-2">Forma de pagamento</label>
+                        <p-select inputId="budgetPayment" 
+                        [style]="{ 'text-transform': 'uppercase' }"
+                        formControlName="paymentTypeId" 
+                        [options]="payments()" 
+                        optionLabel="description" 
+                        optionValue="id" [showClear]="true" placeholder="Selecione (opcional)" fluid />
                         @if (paymentWarning()) {
                             <p class="text-sm text-orange-600" role="status">{{ paymentWarning() }}</p>
                             <p-button styleClass="min-h-[44px]" type="button" label="Recarregar opções" icon="pi pi-refresh" severity="secondary" [text]="true" (onClick)="loadOptions()" [disabled]="loading() || saving()" />
@@ -129,7 +143,7 @@
                                 @let i = items.length - displayIndex - 1;
                                 <tr class="item-row" [formGroupName]="i" role="row" [class.invalid-item]="item.touched && item.invalid">
                                     <td class="item-kind" role="cell">
-                                        <span class="line-type inline-flex items-center gap-2 font-semibold text-primary">
+                                        <span class="line-type inline-flex items-center gap-2 font-semibold">
                                             <span class="text-muted-color">#{{ i + 1 }}</span>
                                             <i class="pi" [class.pi-wrench]="item.controls.type.value === 1" [class.pi-box]="item.controls.type.value === 0" aria-hidden="true"></i>
                                             {{ item.controls.type.value === 1 ? 'Serviço' : 'Peça' }}
@@ -139,7 +153,7 @@
                                         <label class="sr-only item-field-label" [for]="'itemDescription' + i">
                                             Descrição <span class="sr-only">da linha {{ i + 1 }}</span>
                                         </label>
-                                        <input pInputText [id]="'itemDescription' + i" formControlName="description" maxlength="100" class="w-full text-[16px]" placeholder="Descrição" />
+                                        <input pInputText [id]="'itemDescription' + i" formControlName="description" maxlength="100" class="w-full" placeholder="Descrição" />
                                         @if (item.touched && item.invalid) {
                                             <small class="text-red-600 block mt-2" role="alert">Revise a linha {{ i + 1 }}: descrição, quantidade, horas, preço e desconto.</small>
                                         }
@@ -149,7 +163,7 @@
                                             <label class="sr-only item-field-label" [for]="'itemQuantity' + i">
                                                 Quantidade <span class="sr-only">da linha {{ i + 1 }}</span>
                                             </label>
-                                            <p-inputnumber inputStyleClass="min-h-[44px] text-[16px]" [inputId]="'itemQuantity' + i" formControlName="quantity" locale="pt-BR" [min]="0.01" [max]="999999999.99" [maxFractionDigits]="2" fluid />
+                                            <p-inputnumber  [inputId]="'itemQuantity' + i" formControlName="quantity" locale="pt-BR" [min]="0.01" [max]="999999999.99" [maxFractionDigits]="2" fluid />
                                         } @else {
                                             <span class="text-muted-color" aria-label="Não se aplica">—</span>
                                         }
@@ -159,16 +173,17 @@
                                             <label class="sr-only item-field-label" [for]="'itemHours' + i">
                                                 Horas <span class="sr-only">da linha {{ i + 1 }}</span>
                                             </label>
-                                            <p-inputnumber inputStyleClass="min-h-[44px] text-[16px]" [inputId]="'itemHours' + i" formControlName="hourService" locale="pt-BR" [min]="0.01" [max]="999999999.99" [maxFractionDigits]="2" fluid />
+                                            <p-inputnumber [inputId]="'itemHours' + i" formControlName="hourService" locale="pt-BR" [min]="0.01" [max]="999999999.99" [maxFractionDigits]="2" fluid />
                                         } @else {
                                             <span class="text-muted-color" aria-label="Não se aplica">—</span>
                                         }
                                     </td>
                                     <td role="cell">
-                                        <label class="sr-only item-field-label" [for]="'itemPrice' + i"
-                                            >{{ item.controls.type.value === 1 ? 'Valor/hora' : 'Valor unitário' }} <span class="sr-only">da linha {{ i + 1 }}</span></label
-                                        ><p-inputnumber
-                                            inputStyleClass="min-h-[44px] text-[16px]"
+                                        <label class="sr-only item-field-label" [for]="'itemPrice' + i">
+                                            {{ item.controls.type.value === 1 ? 'Valor/hora' : 'Valor unitário' }} 
+                                            <span class="sr-only">da linha {{ i + 1 }}</span>
+                                        </label>
+                                        <p-inputnumber
                                             [inputId]="'itemPrice' + i"
                                             formControlName="price"
                                             mode="currency"
@@ -178,15 +193,13 @@
                                             [max]="99999999.999"
                                             [minFractionDigits]="2"
                                             [maxFractionDigits]="3"
-                                            fluid
-                                        />
+                                            fluid/>
                                     </td>
                                     <td>
-                                        <label class="sr-only item-field-label" [for]="'itemDiscount' + i"
-                                            >Desconto <span class="sr-only">da linha {{ i + 1 }}</span></label
-                                        >
+                                        <label class="sr-only item-field-label" [for]="'itemDiscount' + i">
+                                            Desconto <span class="sr-only">da linha {{ i + 1 }}</span>
+                                        </label>
                                         <p-inputnumber
-                                            inputStyleClass="min-h-[44px] text-[16px]"
                                             [inputId]="'itemDiscount' + i"
                                             formControlName="discount"
                                             mode="currency"
@@ -196,8 +209,7 @@
                                             [max]="99999999.999"
                                             [minFractionDigits]="2"
                                             [maxFractionDigits]="3"
-                                            fluid
-                                        />
+                                            fluid/>
                                     </td>
                                     <td class="item-total" role="cell">
                                         <span class="item-total-label">Total da linha</span>
@@ -205,7 +217,7 @@
                                     </td>
                                     <td class="item-actions" role="cell">
                                         @if (!readOnly) {
-                                            <p-button styleClass="min-h-[44px]" type="button" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'Remover linha ' + (i + 1)" (onClick)="removeItem(i)" [disabled]="saving()" />
+                                            <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'Remover linha ' + (i + 1)" (onClick)="removeItem(i)" [disabled]="saving()" />
                                         }
                                     </td>
                                 </tr>
@@ -213,7 +225,9 @@
                                 <tr>
                                     <td colspan="8">
                                         <div class="empty-items grid justify-items-center gap-3 p-6 border border-dashed border-surface rounded-xl text-muted-color text-center">
-                                            <i class="pi pi-shopping-bag" aria-hidden="true"></i><strong>Nenhum item ou serviço adicionado</strong><span>Use os botões acima para incluir as linhas do orçamento.</span>
+                                            <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+                                            <strong>Nenhum item ou serviço adicionado</strong>
+                                            <span>Use os botões acima para incluir as linhas do orçamento.</span>
                                         </div>
                                     </td>
                                 </tr>
@@ -246,14 +260,16 @@
             <dl>
                 <div>
                     <dt>Aprovação do cliente</dt>
-                    <dd><p-tag [value]="hasApproval(editing()) ? 'Aprovado' : 'Não aprovado'" [severity]="hasApproval(editing()) ? 'success' : 'warn'" [icon]="hasApproval(editing()) ? 'pi pi-check-circle' : 'pi pi-clock'" /></dd>
+                    <dd>
+                        <p-tag [value]="hasApproval(editing()) ? 'Aprovado' : 'Não aprovado'" [severity]="hasApproval(editing()) ? 'success' : 'warn'" [icon]="hasApproval(editing()) ? 'pi pi-check-circle' : 'pi pi-clock'" />
+                    </dd>
                     @if (editing()?.dateAuthorization) {
                         <small class="text-muted-color block mt-2">Aprovado em {{ editing()!.dateAuthorization | date: 'dd/MM/yyyy HH:mm' }}</small>
                     }
                 </div>
                 <div>
                     <dt>Cliente</dt>
-                    <dd>{{ clientName() || '—' }}</dd>
+                    <dd class="budget-text">{{ clientName() || '—' }}</dd>
                 </div>
                 <div>
                     <dt>Validade</dt>
@@ -261,8 +277,9 @@
                 </div>
             </dl>
             <div class="summary-total">
-                <span>Total do orçamento</span><strong>{{ items.valid || items.disabled ? (total | currency: 'BRL' : 'symbol' : '1.2-3') : 'Revise os itens' }}</strong
-                ><small>Descontos das linhas já aplicados.</small>
+                <span>Total do orçamento</span>
+                <strong>{{ items.valid || items.disabled ? (total | currency: 'BRL' : 'symbol' : '1.2-3') : 'Revise os itens' }}</strong>
+                <small>Descontos das linhas já aplicados.</small>
             </div>
             @if (loadError()) {
                 <p class="text-red-600 text-sm" role="status">As entradas de veículos não foram carregadas. Use “Tentar novamente” para continuar.</p>

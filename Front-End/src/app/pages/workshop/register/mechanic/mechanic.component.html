@@ -43,12 +43,14 @@
             size="small"
             [tableStyle]="{ 'min-width': '40rem' }"
         >
-            <ng-template #caption
-                ><div class="list-toolbar">
-                    <p-iconfield iconPosition="left" class="mechanic-search"
-                        ><p-inputicon><i class="pi pi-search" aria-hidden="true"></i></p-inputicon
-                        ><input #searchInput pInputText type="search" aria-label="Pesquisar mecânicos por nome ou código" (input)="mechanicTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar mecânico ou código" class="w-full"
-                    /></p-iconfield>
+            <ng-template #caption>
+                <div class="list-toolbar">
+                    <p-iconfield iconPosition="left" class="mechanic-search">
+                        <p-inputicon>
+                            <i class="pi pi-search" aria-hidden="true"></i>
+                        </p-inputicon>
+                        <input #searchInput pInputText type="search" aria-label="Pesquisar mecânicos por nome ou código" (input)="mechanicTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar mecânico ou código" class="w-full" />
+                    </p-iconfield>
                     <div class="list-filters">
                         <p-select
                             [(ngModel)]="selectedStatus"
@@ -61,35 +63,44 @@
                             (onChange)="mechanicTable.filter(selectedStatus, 'status', 'equals')"
                             appendTo="body"
                             class="status-filter"
-                        /><p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(mechanicTable, searchInput)" />
-                    </div></div
-            ></ng-template>
-            <ng-template #header
-                ><tr>
+                        />
+                        <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(mechanicTable, searchInput)" />
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template #header>
+                <tr>
                     <th pSortableColumn="id">Código <p-sortIcon field="id" /></th>
                     <th pSortableColumn="name">Nome <p-sortIcon field="name" /></th>
+                    <th pSortableColumn="name">Cargo <p-sortIcon field="name" /></th>
                     <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
                     <th class="text-right">Ação</th>
-                </tr></ng-template
-            >
-            <ng-template #body let-mechanic
-                ><tr>
+                </tr>
+            </ng-template>
+            <ng-template #body let-mechanic>
+                <tr>
                     <td>
                         <span class="mechanic-code">#{{ mechanic.id }}</span>
                     </td>
                     <td>
-                        <span class="mechanic-name">{{ mechanic.name | uppercase }}</span>
+                        <span class="mechanic-name">{{ mechanic.name }}</span>
+                    </td>
+                    <td class="text-sm">
+                        {{ getDepartment(mechanic.id) | uppercase }}
                     </td>
                     <td><p-tag [value]="mechanic.status" [severity]="mechanic.status === enabled ? 'success' : 'secondary'" [icon]="mechanic.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" /></td>
                     <td class="text-right">
                         <p-button icon="pi pi-pencil" label="Editar" severity="secondary" [text]="true" size="small" [ariaLabel]="'Editar mecânico ' + mechanic.name" (onClick)="editMecchanic(mechanic.id)" />
-                    </td></tr
-            ></ng-template>
-            <ng-template #emptymessage
-                ><tr>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
                     <td colspan="4">
                         <div class="list-empty">
-                            <span class="mechanics-icon"><i class="pi" [ngClass]="loadError() ? 'pi-exclamation-circle' : mechanics().length ? 'pi-search' : 'pi-users'" aria-hidden="true"></i></span>
+                            <span class="mechanics-icon">
+                                <i class="pi" [ngClass]="loadError() ? 'pi-exclamation-circle' : mechanics().length ? 'pi-search' : 'pi-users'" aria-hidden="true"></i>
+                            </span>
                             <h3>{{ loadError() ? 'Não foi possível carregar os mecânicos' : mechanics().length ? 'Nenhum mecânico encontrado' : 'Seu catálogo começa aqui' }}</h3>
                             <p class="text-muted-color">
                                 {{
@@ -116,7 +127,7 @@
             <i class="pi pi-user" aria-hidden="true"></i>
             <div>
                 <h2>Dados do mecânico</h2>
-                <p>Informe a foto, os dados de identificação e o status do cadastro.</p>
+                <p>Informe os dados de identificação e o status do cadastro.</p>
             </div>
         </div>
         <section class="mechanic-photo" aria-label="Foto do mecânico">
@@ -128,14 +139,19 @@
                 }
             </div>
             <div>
-                <h3>Foto do mecânico *</h3>
-                <p class="text-muted-color text-sm">Adicione uma foto para identificar o profissional.</p>
-                <p-button type="button" [label]="photoMec() ? 'Alterar foto' : 'Selecionar foto'" icon="pi pi-upload" severity="secondary" [outlined]="true" (onClick)="onSelectFile()" />
+                <h3>Foto do mecânico</h3>
+                <p class="text-muted-color text-sm">Opcional. Adicione uma foto para identificar o profissional.</p>
+                <div class="flex flex-wrap gap-2">
+                    <p-button type="button" [label]="photoMec() ? 'Alterar foto' : 'Selecionar foto'" icon="pi pi-upload" severity="secondary" [outlined]="true" (onClick)="onSelectFile()" />
+                    @if (photoMec()) {
+                        <p-button type="button" label="Remover foto" icon="pi pi-trash" severity="danger" [outlined]="true" (onClick)="removePhoto()" />
+                    }
+                </div>
             </div>
         </section>
         <div class="field">
-            <label for="mechanic-name">Nome do mecânico *</label
-            ><input pInputText id="mechanic-name" formControlName="name" placeholder="Digite o nome do mecânico" [attr.aria-invalid]="formMec.controls.name.touched && formMec.controls.name.invalid" aria-describedby="mechanic-name-error" />
+            <label for="mechanic-name">Nome do mecânico *</label>
+            <input pInputText id="mechanic-name" formControlName="name" [style]="{ 'text-transform': 'uppercase' }" [attr.aria-invalid]="formMec.controls.name.touched && formMec.controls.name.invalid" aria-describedby="mechanic-name-error" />
             @if (formMec.controls.name.touched && formMec.controls.name.invalid) {
                 <small id="mechanic-name-error" class="field-error">Informe o nome do mecânico.</small>
             }
@@ -148,12 +164,12 @@
                 }
             </div>
             <div class="field">
-                <label for="mechanic-department">Departamento *</label
+                <label for="mechanic-department">Cargo *</label
                 ><p-select
                     inputId="mechanic-department"
                     [options]="departments()"
                     optionLabel="description"
-                    placeholder="Selecione o departamento"
+                    [style]="{ 'text-transform': 'uppercase' }"
                     formControlName="department"
                     appendTo="body"
                     class="uppercase"
@@ -177,5 +193,8 @@
             </div>
         </fieldset>
     </form>
-    <ng-template #footer><p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="mechanic-form" label="Salvar mecânico" icon="pi pi-check"></button></ng-template
-></p-dialog>
+    <ng-template #footer>
+        <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+        <button pButton type="submit" form="mechanic-form" label="Salvar mecânico" icon="pi pi-check"></button>
+    </ng-template>
+</p-dialog>

@@ -146,7 +146,7 @@ export default class ClientComponent implements OnInit, DoCheck {
         private messageService: MessageService,
         private clientService: ClientCompanyService,
         private regionService: ClientCompanyRegionService
-    ) {}
+    ) { }
     ngDoCheck(): void {
         //Client
         if (this.importClientCompanyApollo().id != null) {
@@ -307,39 +307,39 @@ export default class ClientComponent implements OnInit, DoCheck {
         }
         this.client.companyId = this.storageService.companyId;
         this.client.resaleId = this.storageService.resaleId;
+
         this.client.status = value.status!;
-        this.client.name = value.name!;
-        this.client.fantasia = value.fantasia!;
-        this.client.categoryId = value.category!.id;
+        this.client.name = value.name?.trim().toLocaleLowerCase() ?? '';
+        this.client.fantasia = value.fantasia?.trim().toLocaleLowerCase() ?? '';
+        this.client.categoryId = value.category?.id ?? null;
         this.client.clifor = this.getCliFor(value.clifor!.value);
-        this.client.fisjur = this.getFisJur(value.fisjur!);
-        this.client.dddPhone = value.dddPhone != null ? value.dddPhone : '';
-        this.client.phone = value.phone != null ? value.phone : '';
-        this.client.dddCellphone = value.dddCellphone != null ? value.dddCellphone : '';
-        this.client.cellphone = value.cellphone != null ? value.cellphone : '';
-        this.client.emailHome = value.emailHome!;
-        this.client.emailWork = value.emailWork!;
+        this.client.dddPhone = value?.dddPhone ?? '';
+        this.client.phone = value?.phone ?? '';
+        this.client.dddCellphone = value?.dddCellphone ?? '';
+        this.client.cellphone = value?.cellphone ?? '';
+        this.client.emailHome = value.emailHome?.trim().toLocaleLowerCase() ?? '';
+        this.client.emailWork = value.emailWork?.trim().toLocaleLowerCase() ?? '';
         this.client.zipCode = value.zipCode!;
-        this.client.regionId = value.region?.id!;
-        this.client.address = value.address!;
-        this.client.addressNumber = value.addressNumber != null ? value.addressNumber : '';
-        this.client.city = value.city!;
-        this.client.state = value.state!;
-        this.client.neighborhood = value.neighborhood!;
-        this.client.addressComplement = value.addressComplement!;
-        this.client.cnpj = value.cnpj!;
-        this.client.ie = value.ie!;
-        this.client.im = value.im!;
-        this.client.cpf = value.cpf!;
-        this.client.rg = value.rg != null ? value.rg : '';
-        this.client.rgExpedidor = value.rgExpedidor!;
-        this.client.dateBirth = value.dateBirth!;
-        this.client.contactName = value.contactName!;
-        this.client.contactEmail = value.contactEmail!;
-        this.client.contactDDDPhone = value.contactDDDPhone != null ? value.contactDDDPhone : '';
-        this.client.contactPhone = value.contactPhone != null ? value.contactPhone : '';
-        this.client.contactDDDCellphone = value.contactDDDCellphone != null ? value.contactDDDCellphone : '';
-        this.client.contactCellphone = value.contactCellphone != null ? value.contactCellphone : '';
+        this.client.regionId = value.region?.id ?? null;
+        this.client.address = value.address!.trim().toLocaleLowerCase();
+        this.client.addressNumber = value?.addressNumber ?? '';
+        this.client.city = value.city!.trim().toLocaleLowerCase();
+        this.client.state = value.state!.trim().toLocaleLowerCase();
+        this.client.neighborhood = value.neighborhood?.trim().toLocaleLowerCase() ?? '';
+        this.client.addressComplement = value.addressComplement?.trim().toLocaleLowerCase() ?? '';
+        this.client.cnpj = value?.cnpj ?? '';
+        this.client.ie = value?.ie ?? '';
+        this.client.im = value?.im ?? '';
+        this.client.cpf = value?.cpf ?? '';
+        this.client.rg = value?.rg ?? '';
+        this.client.rgExpedidor = value?.rgExpedidor?.trim().toLocaleLowerCase() ?? '';
+        this.client.dateBirth = value?.dateBirth ?? '';
+        this.client.contactName = value.contactName?.trim().toLocaleLowerCase() ?? '';
+        this.client.contactEmail = value.contactEmail?.trim().toLocaleLowerCase() ?? '';
+        this.client.contactDDDPhone = value?.contactDDDPhone ?? '';
+        this.client.contactPhone = value?.contactPhone ?? '';
+        this.client.contactDDDCellphone = value?.contactDDDCellphone ?? '';
+        this.client.contactCellphone = value?.contactCellphone ?? '';
 
         const result = await this.saveClient(this.client);
         if (result.status == 201 && result.body?.status == StatusSuccessError.succes) {
@@ -515,37 +515,37 @@ export default class ClientComponent implements OnInit, DoCheck {
         }
 
         this.client.status = value.status!;
-        this.client.name = value.name!;
-        this.client.fantasia = value.fantasia!;
-        this.client.categoryId = value.category!.id;
+        this.client.name = value.name?.trim().toLocaleLowerCase() ?? '';
+        this.client.fantasia = value.fantasia?.trim().toLocaleLowerCase() ?? '';
+        this.client.categoryId = value.category?.id ?? null;
         this.client.clifor = this.getCliFor(value.clifor!.value);
-        this.client.dddPhone = value.dddPhone != null ? value.dddPhone : '';
-        this.client.phone = value.phone != null ? value.phone : '';
-        this.client.dddCellphone = value.dddCellphone != null ? value.dddCellphone : '';
-        this.client.cellphone = value.cellphone != null ? value.cellphone : '';
-        this.client.emailHome = value.emailHome!;
-        this.client.emailWork = value.emailWork!;
+        this.client.dddPhone = value?.dddPhone ?? '';
+        this.client.phone = value?.phone ?? '';
+        this.client.dddCellphone = value?.dddCellphone ?? '';
+        this.client.cellphone = value?.cellphone ?? '';
+        this.client.emailHome = value.emailHome?.trim().toLocaleLowerCase() ?? '';
+        this.client.emailWork = value.emailWork?.trim().toLocaleLowerCase() ?? '';
         this.client.zipCode = value.zipCode!;
-        this.client.regionId = value.region?.id!;
-        this.client.address = value.address!;
-        this.client.addressNumber = value.addressNumber != null ? value.addressNumber : '';
-        this.client.city = value.city!;
-        this.client.state = value.state!;
-        this.client.neighborhood = value.neighborhood!;
-        this.client.addressComplement = value.addressComplement!;
-        this.client.cnpj = value.cnpj!;
-        this.client.ie = value.ie!;
-        this.client.im = value.im!;
-        this.client.cpf = value.cpf!;
-        this.client.rg = value.rg != null ? value.rg : '';
-        this.client.rgExpedidor = value.rgExpedidor!;
-        this.client.dateBirth = value.dateBirth!;
-        this.client.contactName = value.contactName!;
-        this.client.contactEmail = value.contactEmail!;
-        this.client.contactDDDPhone = value.contactDDDPhone != null ? value.contactDDDPhone : '';
-        this.client.contactPhone = value.contactPhone != null ? value.contactPhone : '';
-        this.client.contactDDDCellphone = value.contactDDDCellphone != null ? value.contactDDDCellphone : '';
-        this.client.contactCellphone = value.contactCellphone != null ? value.contactCellphone : '';
+        this.client.regionId = value.region?.id ?? null;
+        this.client.address = value.address!.trim().toLocaleLowerCase();
+        this.client.addressNumber = value?.addressNumber ?? '';
+        this.client.city = value.city!.trim().toLocaleLowerCase();
+        this.client.state = value.state!.trim().toLocaleLowerCase();
+        this.client.neighborhood = value.neighborhood?.trim().toLocaleLowerCase() ?? '';
+        this.client.addressComplement = value.addressComplement?.trim().toLocaleLowerCase() ?? '';
+        this.client.cnpj = value?.cnpj ?? '';
+        this.client.ie = value?.ie ?? '';
+        this.client.im = value?.im ?? '';
+        this.client.cpf = value?.cpf ?? '';
+        this.client.rg = value?.rg ?? '';
+        this.client.rgExpedidor = value?.rgExpedidor?.trim().toLocaleLowerCase() ?? '';
+        this.client.dateBirth = value?.dateBirth ?? '';
+        this.client.contactName = value.contactName?.trim().toLocaleLowerCase() ?? '';
+        this.client.contactEmail = value.contactEmail?.trim().toLocaleLowerCase() ?? '';
+        this.client.contactDDDPhone = value?.contactDDDPhone ?? '';
+        this.client.contactPhone = value?.contactPhone ?? '';
+        this.client.contactDDDCellphone = value?.contactDDDCellphone ?? '';
+        this.client.contactCellphone = value?.contactCellphone ?? '';
         //Show load
         this.loadingService.show();
         const resultClient = await this.updateClient(this.client);
@@ -633,10 +633,6 @@ export default class ClientComponent implements OnInit, DoCheck {
     }
 
     confirm(value: string) {
-        //Só pode alterar se for PF ou PJ
-        if (this.formClient.get('fisjur')?.value == FisJurEnum.OUTRAS) {
-            return;
-        }
         this.confirmationService.confirm({
             header: 'Alterar ' + value + '?',
             message: 'Por favor comfirme para alterar.',
@@ -648,6 +644,7 @@ export default class ClientComponent implements OnInit, DoCheck {
                 if (value == 'CPF') {
                     this.enableClientCpf();
                 }
+                this.enableClientCpf();
                 this.editCNPJCPF.set(true);
             }
         });

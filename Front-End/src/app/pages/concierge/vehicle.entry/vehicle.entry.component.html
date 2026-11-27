@@ -57,7 +57,11 @@
                             <span class="inline-flex items-center justify-center shrink-0 w-14 h-14 rounded-xl bg-primary text-primary-contrast text-2xl"><i class="pi pi-building" aria-hidden="true"></i></span>
                             <div class="min-w-0">
                                 <span class="entry-eyebrow">VINCULAR PROPRIETÁRIO</span>
-                                <h3 class="!text-lg !mt-1 !mb-1">{{ formClientCompany.controls.clientCompanyName.value || 'Selecione o proprietário' }}</h3>
+                                @if(formClientCompany.controls.clientCompanyName.value){
+                                    <h3 class="!text-lg !mt-1 !mb-1 client-name">{{ formClientCompany.controls.clientCompanyName.value }}</h3>
+                                }@else {
+                                    <h3 class="!text-lg !mt-1 !mb-1">Selecione o proprietário</h3>
+                                }
                                 <p class="text-sm text-muted-color m-0">Pesquise por nome, código ou documento para selecionar o cadastro.</p>
                             </div>
                         </div>
@@ -71,14 +75,32 @@
                         <p-checkbox inputId="entry-client-not" [binary]="true" formControlName="clientCompanyNot" (onChange)="validationClientCompany()" /><label for="entry-client-not" class="text-sm">Empresa sem cadastro</label>
                     </div>
                     <div class="fields-grid">
-                        <div class="field"><label for="entry-client-code">Código</label><p-inputNumber inputId="entry-client-code" [useGrouping]="false" formControlName="clientCompanyId" fluid /></div>
-                        <div class="field"><label for="entry-client-name">Nome / Razão social</label><input pInputText id="entry-client-name" formControlName="clientCompanyName" class="w-full" /></div>
-                        <div class="field"><label for="entry-client-cnpj">CNPJ</label><p-inputMask inputId="entry-client-cnpj" mask="99.999.999/9999-99" formControlName="clientCompanyCnpj" fluid /></div>
-                        <div class="field"><label for="entry-client-cpf">CPF</label><p-inputMask inputId="entry-client-cpf" mask="999.999.999-99" formControlName="clientCompanyCpf" fluid /></div>
-                        <div class="field"><label for="entry-client-rg">RG</label><p-inputNumber inputId="entry-client-rg" [useGrouping]="false" formControlName="clientCompanyRg" fluid /></div>
+                        <div class="field">
+                            <label for="entry-client-code">Código</label>
+                            <p-inputNumber inputId="entry-client-code" [useGrouping]="false" formControlName="clientCompanyId" fluid />
+                        </div>
+                        <div class="field">
+                            <label for="entry-client-name">Nome / Razão social</label>
+                            <input pInputText id="entry-client-name" formControlName="clientCompanyName" class="uppercase w-full" />
+                        </div>
+                        <div class="field">
+                            <label for="entry-client-cnpj">CNPJ</label>
+                            <p-inputMask inputId="entry-client-cnpj" mask="99.999.999/9999-99" formControlName="clientCompanyCnpj" fluid />
+                        </div>
+                        <div class="field">
+                            <label for="entry-client-cpf">CPF</label>
+                            <p-inputMask inputId="entry-client-cpf" mask="999.999.999-99" formControlName="clientCompanyCpf" fluid />
+                        </div>
+                        <div class="field">
+                            <label for="entry-client-rg">RG</label>
+                            <p-inputNumber inputId="entry-client-rg" [useGrouping]="false" formControlName="clientCompanyRg" fluid />
+                        </div>
                     </div>
                 </form>
-                <footer class="step-actions"><span>Etapa 1 de 3</span><p-button label="Avançar" icon="pi pi-arrow-right" iconPos="right" [disabled]="saving()" (onClick)="nextStepperClientCompany()" /></footer>
+                <footer class="step-actions">
+                    <span>Etapa 1 de 3</span>
+                    <p-button label="Avançar" icon="pi pi-arrow-right" iconPos="right" [disabled]="saving()" (onClick)="nextStepperClientCompany()" />
+                </footer>
             } @else if (activeStepper === 2) {
                 <form [formGroup]="formDriver">
                     <div class="section-heading">
@@ -93,7 +115,12 @@
                             <span class="inline-flex items-center justify-center shrink-0 w-14 h-14 rounded-xl bg-primary text-primary-contrast text-2xl"><i class="pi pi-id-card" aria-hidden="true"></i></span>
                             <div class="min-w-0">
                                 <span class="entry-eyebrow">VINCULAR MOTORISTA</span>
-                                <h3 class="!text-lg !mt-1 !mb-1">{{ formDriver.controls.driverEntryName.value || 'Selecione o motorista' }}</h3>
+                                @if(formDriver.controls.driverEntryName.value){
+                                    <h3 class="!text-lg !mt-1 !mb-1 driver-name ">{{ formDriver.controls.driverEntryName.value }}</h3>
+                                }@else {
+                                    <h3 class="!text-lg !mt-1 !mb-1">Selecione o motorista</h3>
+                                }
+                                
                                 <p class="text-sm text-muted-color m-0">Pesquise por nome, código ou documento para selecionar o cadastro.</p>
                             </div>
                         </div>
@@ -104,10 +131,22 @@
                             (outputDriver)="selectedDriver($event)"/>
                     </section>
                     <div class="fields-grid">
-                        <div class="field"><label for="entry-driver-code">Código</label><p-inputNumber inputId="entry-driver-code" [useGrouping]="false" formControlName="driverEntryId" fluid /></div>
-                        <div class="field"><label for="entry-driver-name">Nome completo</label><input pInputText id="entry-driver-name" formControlName="driverEntryName" class="w-full" /></div>
-                        <div class="field"><label for="entry-driver-cpf">CPF</label><p-inputMask inputId="entry-driver-cpf" mask="999.999.999-99" formControlName="driverEntryCpf" fluid /></div>
-                        <div class="field"><label for="entry-driver-rg">RG</label><p-inputNumber inputId="entry-driver-rg" [useGrouping]="false" formControlName="driverEntryRg" fluid /></div>
+                        <div class="field">
+                            <label for="entry-driver-code">Código</label>
+                            <p-inputNumber inputId="entry-driver-code" [useGrouping]="false" formControlName="driverEntryId" fluid />
+                        </div>
+                        <div class="field">
+                            <label for="entry-driver-name">Nome completo</label>
+                            <input pInputText id="entry-driver-name" formControlName="driverEntryName" class="uppercase w-full" />
+                        </div>
+                        <div class="field">
+                            <label for="entry-driver-cpf">CPF</label>
+                            <p-inputMask inputId="entry-driver-cpf" mask="999.999.999-99" formControlName="driverEntryCpf" fluid />
+                        </div>
+                        <div class="field">
+                            <label for="entry-driver-rg">RG</label>
+                            <p-inputNumber inputId="entry-driver-rg" [useGrouping]="false" formControlName="driverEntryRg" fluid />
+                        </div>
                     </div>
                     <div class="driver-media">
                         <div class="photo-card">
@@ -159,15 +198,15 @@
                     </div>
                     <div class="fields-grid">
                         <div class="field">
-                            <label for="entry-date">Data de entrada *</label
-                            ><p-datepicker inputId="entry-date" formControlName="entryDate" [showTime]="true" hourFormat="24" [showIcon]="true" [showOnFocus]="false" dateFormat="dd/mm/yy" appendTo="body" (onInput)="applyDateTimeMask($event)" fluid />
+                            <label for="entry-date">Data de entrada *</label>
+                            <p-datepicker inputId="entry-date" formControlName="entryDate" [showTime]="true" hourFormat="24" [showIcon]="true" [showOnFocus]="false" dateFormat="dd/mm/yy" appendTo="body" (onInput)="applyDateTimeMask($event)" fluid />
                             @if (formVehicle.controls.entryDate.invalid && formVehicle.controls.entryDate.touched) {
                                 <small class="field-error">Campo obrigatório</small>
                             }
                         </div>
                         <div class="field">
-                            <label for="entry-exit-date">Previsão de saída</label
-                            ><p-datepicker
+                            <label for="entry-exit-date">Previsão de saída</label>
+                            <p-datepicker
                                 inputId="entry-exit-date"
                                 formControlName="exitDatePrevision"
                                 [showTime]="true"
@@ -177,29 +216,46 @@
                                 dateFormat="dd/mm/yy"
                                 appendTo="body"
                                 (onInput)="applyDateTimeMask($event)"
-                                fluid
-                            />
+                                fluid/>
                         </div>
-                        <div class="field"><label for="entry-fleet">Frota</label><input pInputText id="entry-fleet" formControlName="vehicleFleet" class="w-full" /></div>
-                        <div class="field"><label for="entry-km">Quilometragem de entrada</label><p-inputNumber inputId="entry-km" [useGrouping]="false" formControlName="vehicleKmEntry" fluid /></div>
                         <div class="field">
-                            <label for="entry-plate">Placa {{ formVehicle.controls.vehicleNew.value === not ? '*' : '' }}</label
-                            ><p-inputMask inputId="entry-plate" mask="***-****" [unmask]="true" formControlName="vehiclePlate" class="uppercase" placeholder="ABC-1234" fluid />
+                            <label for="entry-fleet">Frota</label>
+                            <input pInputText id="entry-fleet" [style]="{ 'text-transform': 'uppercase' }" formControlName="vehicleFleet" class="w-full" />
+                        </div>
+                        <div class="field">
+                            <label for="entry-km">Quilometragem de entrada</label>
+                            <p-inputNumber inputId="entry-km" [useGrouping]="false" formControlName="vehicleKmEntry" fluid />
+                        </div>
+                        <div class="field">
+                            <label for="entry-plate">Placa {{ formVehicle.controls.vehicleNew.value === not ? '*' : '' }}</label>
+                            <p-inputMask inputId="entry-plate" mask="***-****" [style]="{ 'text-transform': 'uppercase' }" [unmask]="true" formControlName="vehiclePlate" class="uppercase" placeholder="ABC-1234" fluid />
                             @if (formVehicle.controls.vehiclePlate.invalid && formVehicle.controls.vehiclePlate.touched) {
                                 <small class="field-error">Campo obrigatório</small>
                             }
                         </div>
                         <div class="field">
-                            <label for="entry-model">Modelo *</label
-                            ><p-select inputId="entry-model" formControlName="modelVehicle" [options]="vehicleModels()" optionLabel="description" [filter]="true" filterBy="description" placeholder="Selecione o modelo" appendTo="body" fluid />
+                            <label for="entry-model">Modelo *</label>
+                            <p-select inputId="entry-model"
+                             [style]="{ 'text-transform': 'uppercase' }"
+                             formControlName="modelVehicle" [options]="vehicleModels()" optionLabel="description" [filter]="true" filterBy="description" placeholder="Selecione o modelo" appendTo="body" fluid />
                             @if (formVehicle.controls.modelVehicle.invalid && formVehicle.controls.modelVehicle.touched) {
                                 <small class="field-error">Campo obrigatório</small>
                             }
                         </div>
-                        <div class="field"><label for="entry-color">Cor</label><p-select inputId="entry-color" formControlName="vehicleColor" [options]="colors" optionLabel="color" [showClear]="true" appendTo="body" fluid /></div>
                         <div class="field">
-                            <label for="entry-attendant">Consultor</label
-                            ><p-select inputId="entry-attendant" formControlName="attendant" [options]="attendants()" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true" appendTo="body" fluid />
+                            <label for="entry-color">Cor</label>
+                            <p-select inputId="entry-color" 
+                            [style]="{ 'text-transform': 'uppercase' }"
+                            formControlName="vehicleColor" [options]="colors" optionLabel="color" [showClear]="true" appendTo="body" fluid /></div>
+                        <div class="field">
+                            <label for="entry-attendant">Consultor</label>
+                            <p-select inputId="entry-attendant"
+                            [style]="{ 'text-transform': 'uppercase' }" 
+                            formControlName="attendant" 
+                            [options]="attendants()" 
+                            optionLabel="name" 
+                            [filter]="true" 
+                            filterBy="name" [showClear]="true" appendTo="body" fluid />
                         </div>
                         <fieldset class="choice-box">
                             <legend>Veículo sem placa</legend>
@@ -483,9 +539,9 @@
         </div></ng-template
     >
     <p class="text-muted-color mt-0 mb-4">Confira os dados antes de finalizar. Veículos salvos com fotos pendentes permanecem nesta lista para nova tentativa.</p>
-    <p-table [value]="listVehicleEntry" [scrollable]="true" [tableStyle]="{ 'min-width': '60rem' }" size="small" [rowHover]="true"
-        ><ng-template #header
-            ><tr>
+    <p-table [value]="listVehicleEntry" [scrollable]="true" [tableStyle]="{ 'min-width': '60rem' }" size="small" [rowHover]="true">
+        <ng-template #header>
+            <tr>
                 <th>Placa</th>
                 <th>Frota</th>
                 <th>Modelo</th>
@@ -493,9 +549,10 @@
                 <th>Proprietário</th>
                 <th>Status</th>
                 <th>Ação</th>
-            </tr></ng-template
-        ><ng-template #body let-vehicle let-index="rowIndex"
-            ><tr>
+            </tr>
+        </ng-template>
+        <ng-template #body let-vehicle let-index="rowIndex">
+            <tr>
                 <td>
                     @if (vehicle.vehicleNew === yes) {
                         <p-tag value="Sem placa" severity="info" [rounded]="true" />
@@ -504,27 +561,36 @@
                     }
                 </td>
                 <td>{{ vehicle.vehicleFleet || '—' }}</td>
-                <td>{{ vehicle.modelDescription | uppercase }}</td>
+                <td>{{ vehicle.modelDescription }}</td>
                 <td>{{ vehicle.salespersonName || 'Não informado' }}</td>
                 <td>{{ vehicle.clientCompanyName || 'Sem cadastro' }}</td>
-                <td><p-tag [value]="vehicle.id ? 'Fotos pendentes' : 'A registrar'" [severity]="vehicle.id ? 'warn' : 'secondary'" [rounded]="true" /></td>
-                <td><p-button type="button" icon="pi pi-trash" label="Remover" severity="danger" [text]="true" size="small" [disabled]="saving() || vehicle.id != null" (onClick)="deleteVehicleEntry(index)" /></td></tr></ng-template
-        ><ng-template #emptymessage
-            ><tr>
+                <td>
+                    <p-tag [value]="vehicle.id ? 'Fotos pendentes' : 'A registrar'" [severity]="vehicle.id ? 'warn' : 'secondary'" [rounded]="true" />
+                </td>
+                <td>
+                    <p-button type="button" icon="pi pi-trash" label="Remover" severity="danger" [text]="true" size="small" [disabled]="saving() || vehicle.id != null" (onClick)="deleteVehicleEntry(index)" />
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
                 <td colspan="7">
                     <div class="entry-state">
                         <i class="pi pi-car" aria-hidden="true"></i>
                         <p>Nenhum veículo adicionado. Preencha os dados e clique em Adicionar veículo.</p>
                     </div>
                 </td>
-            </tr></ng-template
-        ></p-table
-    ><ng-template #footer
-        ><p-button type="button" label="Continuar preenchendo" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="dialogVehicleVisible = false" /><p-button
+            </tr>
+        </ng-template>
+    </p-table>
+    <ng-template #footer>
+        <p-button type="button" label="Continuar preenchendo" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="dialogVehicleVisible = false" />
+        <p-button
             type="button"
             label="Finalizar entrada"
             icon="pi pi-check"
             [loading]="saving()"
             [disabled]="!listVehicleEntry.length || adding()"
-            (onClick)="save()" /></ng-template
-></p-dialog>
+            (onClick)="save()" />
+    </ng-template>
+</p-dialog>

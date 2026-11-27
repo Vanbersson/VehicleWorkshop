@@ -46,16 +46,6 @@ public interface IVehicleEntryRepository extends JpaRepository<VehicleEntry, Int
     @Query(value = "SELECT COUNT(*) AS Vehicle, COALESCE(COUNT(CASE WHEN auth_exit_status = 2 THEN 1 END), 0) AS Authorized FROM tb_vehicle_entry WHERE company_id=?1 AND resale_id=?2 AND status=?3;", nativeQuery = true)
     IDashCountVehiclePenAuthBud countVehicles(Integer companyId, Integer resaleId, StatusVehicleEnum status);
 
-//    @Query(value = "SELECT  \n" +
-//            "(SELECT COALESCE(SUM((hour_service * price)-discount) ,0) AS sevicos FROM tb_budget_service WHERE budget_id=tbu.id) AS Service,\n" +
-//            "(SELECT COALESCE(SUM((quantity * price)-discount) ,0)  AS item FROM tb_budget_item WHERE budget_id=tbu.id) AS Part\n" +
-//            "FROM tb_vehicle_entry AS tbe\n" +
-//            "INNER JOIN tb_budget AS tbu ON(tbe.company_id=tbu.company_id) AND tbe.resale_id = tbu.resale_id AND tbe.id=tbu.vehicle_entry_id\n" +
-//            "WHERE tbe.company_id = ?1 \n" +
-//            "AND tbe.resale_id = ?2 \n" +
-//            "AND tbe.status = 0;", nativeQuery = true)
-//    List<IDashValueTotalBudget> valueTotalBudget(Integer companyId, Integer resaleId);
-
     @Query(value = "SELECT COALESCE(COUNT(CASE WHEN MONTH(exit_date) = 1  THEN 1 END), 0) AS january,\n" +
             "             COALESCE(COUNT(CASE WHEN MONTH(exit_date) = 2  THEN 1 END), 0) AS february,\n" +
             "             COALESCE(COUNT(CASE WHEN MONTH(exit_date) = 3  THEN 1 END), 0) AS march,\n" +

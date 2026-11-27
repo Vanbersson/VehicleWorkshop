@@ -82,7 +82,6 @@ export default class MechanicComponent implements OnInit {
     visibleDialog: boolean = false;
     photoMec = signal<string>('');
     isNewPhoto: boolean = false;
-    //isDeletePhoto: boolean = false;
 
     formMec = new FormGroup({
         status: new FormControl<StatusEnabDisabEnum>(StatusEnabDisabEnum.ENABLED, Validators.required),
@@ -131,6 +130,15 @@ export default class MechanicComponent implements OnInit {
     hideDialog() {
         this.visibleDialog = false;
     }
+
+    getDepartment(id: number): string {
+        try {
+            return this.departments().find((d) => d.id === id)!.description;
+        } catch (error) {
+            return '';
+        }
+    }
+
     async onSelectFile() {
         const photo: IPhotoResult = await this.photoService.takePicture();
         if (photo.status == StatusPhotoResult.SUCCESS) {
@@ -144,6 +152,11 @@ export default class MechanicComponent implements OnInit {
             // this.messageService.add({ severity: 'error', summary: 'Erro', detail: "Ocorreu um problema.", icon: 'pi pi-times', life: 3000 });
         }
     }
+    removePhoto() {
+        this.photoMec.set('');
+        this.isNewPhoto = false;
+    }
+
     cleanForm() {
         this.formMec.reset({
             name: '',
@@ -164,7 +177,7 @@ export default class MechanicComponent implements OnInit {
 
             this.isNewMechanic = false;
             this.mechanic = result.body.data;
-            this.photoMec.set(this.mechanic.photoUrl);
+            this.photoMec.set(this.mechanic.photoUrl ?? '');
             this.formMec.patchValue({
                 name: this.mechanic.name,
                 codePassword: this.mechanic.codePassword,
@@ -191,15 +204,11 @@ export default class MechanicComponent implements OnInit {
         if (!valid) {
             return;
         }
-        if (!this.isNewPhoto) {
-            this.messageService.add({ severity: 'info', summary: 'Foto', detail: 'Não informado.', icon: 'pi pi-info-circle' });
-            return;
-        }
         //Save
         this.mechanic = new Mechanic();
         this.mechanic.companyId = this.storageService.companyId;
         this.mechanic.resaleId = this.storageService.resaleId;
-        this.mechanic.name = value.name!;
+        this.mechanic.name = value.name!.trim().toLocaleLowerCase();
         this.mechanic.status = value.status!;
         this.mechanic.codePassword = value.codePassword!;
         this.mechanic.departmentId = value.department?.id!;
@@ -209,8 +218,11 @@ export default class MechanicComponent implements OnInit {
             this.mechanic.id = resultMec.body.data?.id!;
             if (this.isNewPhoto) {
                 this.isNewPhoto = false;
-                this.mechanic.photoUrl = await this.savePhoto(this.mechanic.id!, this.photoMec());
-                const resultMec = await this.updateMec(this.mechanic);
+                const photoUrl = await this.savePhoto(this.mechanic.id!, this.photoMec());
+                if (photoUrl) {
+                    this.mechanic.photoUrl = photoUrl;
+                    await this.updateMec(this.mechanic);
+                }
             }
             this.messageService.add({ severity: 'success', summary: resultMec.body.header, detail: resultMec.body.message, icon: 'pi pi-check' });
             //Lista todos mecânicos
@@ -223,25 +235,27 @@ export default class MechanicComponent implements OnInit {
         if (!valid) {
             return;
         }
-        if (this.photoMec() == '') {
-            this.messageService.add({ severity: 'info', summary: 'Foto', detail: 'Não informado.', icon: 'pi pi-info-circle' });
-            return;
-        }
-        this.mechanic.name = value.name!;
+        this.mechanic.name = value.name!.trim().toLocaleLowerCase();
         this.mechanic.status = value.status!;
         this.mechanic.codePassword = value.codePassword!;
         this.mechanic.departmentId = value.department?.id!;
 
         if (this.isNewPhoto) {
-            this.isNewPhoto = false;
             this.loadingService.show();
-            this.mechanic.photoUrl = await this.savePhoto(this.mechanic.id!, this.photoMec());
+            const photoUrl = await this.savePhoto(this.mechanic.id!, this.photoMec());
             this.loadingService.hide();
+            if (!photoUrl) {
+                return;
+            }
+            this.mechanic.photoUrl = photoUrl;
+            this.isNewPhoto = false;
         }
         this.loadingService.show();
-        const resultMec = await this.updateMec(this.mechanic);
+        const photoUrl = this.photoMec() ? this.mechanic.photoUrl : '';
+        const resultMec = await this.updateMec({ ...this.mechanic, photoUrl });
         this.loadingService.hide();
         if (resultMec.status == 200 && resultMec.body?.status == StatusSuccessError.succes) {
+            this.mechanic.photoUrl = photoUrl;
             this.messageService.add({ severity: 'success', summary: resultMec.body.header, detail: resultMec.body.message, icon: 'pi pi-check' });
             //Lista todos os mecânicos
             this.mechanics.set(await this.listAllMec());

@@ -34,7 +34,6 @@ describe('Equipment request report', () => {
         component.form.patchValue({ mechanicId: 2, start: new Date(2026, 10, 1), end: new Date(2026, 10, 1) });
         await component.consult();
         expect(component.visibleRows().map((row) => row.id)).toEqual([7]);
-        expect(component.summary().returned).toBe(1);
         expect(list).toHaveBeenCalledWith(Status.RETURNED);
     });
     it('reports a failed query rather than a successful empty report', async () => {
@@ -44,11 +43,10 @@ describe('Equipment request report', () => {
         expect(component.loading()).toBeFalse();
         expect(component.rows()).toEqual([]);
     });
-    it('applies an accent-insensitive search to the summary and export dataset', () => {
+    it('applies an accent-insensitive search to the results', () => {
         component.rows.set([Object.assign(new ToolControlRequest(), { id: 1, mechanicName: 'João' }), Object.assign(new ToolControlRequest(), { id: 2, mechanicName: 'Pedro' })]);
         component.search.set('JOAO');
         expect(component.visibleRows().map((row) => row.id)).toEqual([1]);
-        expect(component.summary().total).toBe(1);
     });
     it('quotes CSV cells and neutralizes spreadsheet formulas', () => {
         expect(csvCell('Texto; "teste"')).toBe('"Texto; ""teste"""');

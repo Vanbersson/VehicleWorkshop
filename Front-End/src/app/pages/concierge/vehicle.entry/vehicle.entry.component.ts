@@ -568,7 +568,7 @@ export default class VehicleEntryComponent implements OnInit {
         this.vehicleEntry.companyId = this.storageService.companyId;
         this.vehicleEntry.resaleId = this.storageService.resaleId;
         this.vehicleEntry.entryUserId = this.storageService.id;
-        this.vehicleEntry.entryUserName = this.storageService.name;
+        this.vehicleEntry.entryUserName = this.storageService.name.trim().toLocaleLowerCase();
         this.vehicleEntry.entryDate = this.formatDateTime(vehicleValue.entryDate!);
 
         this.vehicleEntry.entryPhoto1Url = this.photoVehicle1();
@@ -577,18 +577,18 @@ export default class VehicleEntryComponent implements OnInit {
         this.vehicleEntry.entryPhoto4Url = this.photoVehicle4();
 
         this.vehicleEntry.exitDatePrevision = vehicleValue.exitDatePrevision == null ? '' : this.formatDateTime(vehicleValue.exitDatePrevision);
-        this.vehicleEntry.entryInformation = vehicleValue?.entryInformation ?? '';
+        this.vehicleEntry.entryInformation = vehicleValue?.entryInformation?.trim().toLocaleLowerCase() ?? '';
         if (!this.formClientCompany.controls.clientCompanyNot.value) {
             this.vehicleEntry.clientCompanyId = this.clientCompany.id;
-            this.vehicleEntry.clientCompanyName = this.clientCompany.name;
+            this.vehicleEntry.clientCompanyName = this.clientCompany.name.trim().toLocaleLowerCase();
         }
         this.vehicleEntry.driverEntryId = this.driver.id;
-        this.vehicleEntry.driverEntryName = this.driver.name;
+        this.vehicleEntry.driverEntryName = this.driver.name.trim().toLocaleLowerCase();
         this.vehicleEntry.salespersonId = vehicleValue.attendant?.id ?? null;
-        this.vehicleEntry.salespersonName = vehicleValue.attendant?.name ?? '';
+        this.vehicleEntry.salespersonName = vehicleValue.attendant?.name.trim().toLocaleLowerCase() ?? '';
         this.vehicleEntry.modelId = vehicleValue.modelVehicle!.id;
-        this.vehicleEntry.modelDescription = vehicleValue.modelVehicle!.description;
-        this.vehicleEntry.vehiclePlate = vehicleValue?.vehiclePlate ?? '';
+        this.vehicleEntry.modelDescription = vehicleValue.modelVehicle!.description.trim().toLocaleLowerCase();
+        this.vehicleEntry.vehiclePlate = vehicleValue?.vehiclePlate?.trim().toLocaleLowerCase() ?? '';
         this.vehicleEntry.vehicleFleet = vehicleValue.vehicleFleet != null ? vehicleValue.vehicleFleet : '';
         this.vehicleEntry.vehicleNew = vehicleValue.vehicleNew!;
         this.vehicleEntry.vehicleServiceOrder = vehicleValue.vehicleServiceOrder!;

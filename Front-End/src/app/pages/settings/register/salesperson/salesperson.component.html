@@ -175,7 +175,7 @@
             </div>
             <div class="col-span-12 sm:col-span-9">
                 <label for="salesperson-name">Nome *</label>
-                <input type="text" pInputText class="w-full" id="salesperson-name" formControlName="name" />
+                <input type="text" [style]="{ 'text-transform': 'uppercase' }"  pInputText class="w-full" id="salesperson-name" formControlName="name" />
                 <small class="block text-sm text-red-500" *ngIf="formPerson.get('name')?.invalid && formPerson.get('name')?.touched">Campo obrigatório</small>
             </div>
             <div class="col-span-12 sm:col-span-6">
@@ -217,5 +217,8 @@
             </div>
         </div>
     </form>
-    <ng-template #footer><p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="salesperson-form" label="Salvar vendedor" icon="pi pi-check"></button></ng-template>
+    <ng-template #footer>
+        <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+        <button pButton type="submit" form="salesperson-form" label="Salvar vendedor" icon="pi pi-check"></button>
+    </ng-template>
 </p-dialog>

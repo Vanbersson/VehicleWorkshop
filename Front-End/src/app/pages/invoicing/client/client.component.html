@@ -41,21 +41,22 @@
             [sortOrder]="-1"
             dataKey="id"
             size="small"
-            [tableStyle]="{ 'min-width': '58rem' }"
-        >
+            [tableStyle]="{ 'min-width': '58rem' }">
             <ng-template #caption>
                 <div class="list-toolbar">
-                    <p-iconfield iconPosition="left" class="client-search"
-                        ><p-inputicon><i class="pi pi-search" aria-hidden="true"></i></p-inputicon
-                        ><input
+                    <p-iconfield iconPosition="left" class="client-search">
+                        <p-inputicon>
+                            <i class="pi pi-search" aria-hidden="true"></i>
+                        </p-inputicon>
+                        <input
                             #searchInput
                             pInputText
                             type="search"
                             aria-label="Pesquisar clientes por nome, código, CPF ou CNPJ"
                             (input)="clientTable.filterGlobal(searchInput.value, 'contains')"
                             placeholder="Buscar nome, código, CPF ou CNPJ"
-                            class="w-full"
-                    /></p-iconfield>
+                            class="w-full"/>
+                    </p-iconfield>
                     <div class="list-filters">
                         <p-select
                             [(ngModel)]="selectedStatus"
@@ -67,8 +68,8 @@
                             [showClear]="true"
                             (onChange)="clientTable.filter(selectedStatus, 'status', 'equals')"
                             appendTo="body"
-                            class="status-filter"
-                        /><p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(clientTable, searchInput)" />
+                            class="status-filter"/>
+                        <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(clientTable, searchInput)" />
                     </div>
                 </div>
             </ng-template>
@@ -88,12 +89,17 @@
                         <span class="client-code">#{{ client.id }}</span>
                     </td>
                     <td>
-                        <div class="client-cell">
-                            <span class="client-avatar"><i [class]="client.fisjur === juridica ? 'pi pi-building' : 'pi pi-user'" aria-hidden="true"></i></span><strong>{{ client.name }}</strong>
+                        <div class="client-name">
+                            <span class="client-avatar">
+                                <i [class]="client.fisjur === juridica ? 'pi pi-building' : 'pi pi-user'" aria-hidden="true"></i>
+                            </span>
+                          {{ client.name }}  
                         </div>
                     </td>
-                    <td>{{ client.fantasia || 'Não informado' }}</td>
-                    <td><p-tag [value]="client.status" [severity]="client.status === enabled ? 'success' : 'secondary'" [icon]="client.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" /></td>
+                    <td class="client-fantasia ">{{ client.fantasia }}</td>
+                    <td>
+                        <p-tag [value]="client.status" [severity]="client.status === enabled ? 'success' : 'secondary'" [icon]="client.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" />
+                    </td>
                     <td>{{ client.cnpj ? maskCNPJ(client.cnpj) : client.cpf ? maskCPF(client.cpf) : 'Não informado' }}</td>
                     <td class="text-right">
                         <p-button icon="pi pi-pencil" label="Editar" [text]="true" severity="secondary" size="small" (onClick)="editClient(client)" [ariaLabel]="'Editar cliente ' + client.name" />
@@ -106,20 +112,14 @@
                         <div class="list-empty">
                             <span class="clients-icon"><i class="pi" [ngClass]="loadError() ? 'pi-exclamation-circle' : clients().length ? 'pi-search' : 'pi-address-book'" aria-hidden="true"></i></span>
                             <h3>
-                                {{
-                                    loadError()
-                                        ? 'Não foi possível carregar os clientes'
-                                        : clients().length
-                                          ? 'Nenhum
-                                cliente encontrado'
+                                {{ loadError() ? 'Não foi possível carregar os clientes' : clients().length
+                                          ? 'Nenhum cliente encontrado'
                                           : 'Organize sua base de clientes'
                                 }}
                             </h3>
                             <p class="text-muted-color">
                                 {{
-                                    loadError()
-                                        ? 'Clique em Atualizar para tentar novamente.'
-                                        : clients().length
+                                    loadError() ? 'Clique em Atualizar para tentar novamente.' : clients().length
                                           ? 'Experimente outro termo ou limpe os filtros para visualizar os registros.'
                                           : 'Cadastre um cliente para organizar sua base de clientes.'
                                 }}
@@ -179,8 +179,12 @@
             <p-tablist>
                 <p-tab [value]="0">Dados</p-tab>
                 <p-tab [value]="1">Contato</p-tab>
-                <p-tab [value]="2" *ngIf="showJuridica()">Jurídica</p-tab>
-                <p-tab [value]="3" *ngIf="showFisica()">Física</p-tab>
+                @if(showJuridica()){
+                    <p-tab [value]="2">Jurídica</p-tab>
+                }
+                @if(showFisica()){
+                    <p-tab [value]="3">Física</p-tab>
+                } 
             </p-tablist>
             <p-tabpanels>
                 <p-tabpanel [value]="0">
@@ -331,68 +335,72 @@
                         </div>
                     </div>
                 </p-tabpanel>
-                <p-tabpanel [value]="2" *ngIf="showJuridica()">
-                    <div class="tab-content">
-                        <div class="section-heading">
-                            <h2>Documentos da pessoa jurídica</h2>
-                            <p>Dados fiscais e inscrições da empresa.</p>
-                        </div>
-                        <div class="grid grid-cols-12 gap-4">
-                            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                                <label for="ClientCnpj">CNPJ *</label>
-                                @if (editCNPJCPF()) {
-                                    <p-inputMask mask="99.999.999/9999-99" [unmask]="true" inputId="ClientCnpj" formControlName="cnpj" fluid />
-                                }
-                                @if (!editCNPJCPF()) {
-                                    <p-inputGroup>
+                @if(showJuridica()){
+                    <p-tabpanel [value]="2">
+                        <div class="tab-content">
+                            <div class="section-heading">
+                                <h2>Documentos da pessoa jurídica</h2>
+                                <p>Dados fiscais e inscrições da empresa.</p>
+                            </div>
+                            <div class="grid grid-cols-12 gap-4">
+                                <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                                    <label for="ClientCnpj">CNPJ *</label>
+                                    @if (editCNPJCPF()) {
                                         <p-inputMask mask="99.999.999/9999-99" [unmask]="true" inputId="ClientCnpj" formControlName="cnpj" fluid />
-                                        <button type="button" pButton icon="pi pi-lock" class="p-button-secondary" aria-label="Permitir alteração do CNPJ" (click)="confirm('CNPJ')"></button>
+                                    }
+                                    @if (!editCNPJCPF()) {
+                                        <p-inputGroup>
+                                            <p-inputMask mask="99.999.999/9999-99" [unmask]="true" inputId="ClientCnpj" formControlName="cnpj" fluid />
+                                            <button type="button" pButton icon="pi pi-lock" class="p-button-secondary" aria-label="Permitir alteração do CNPJ" (click)="confirm('CNPJ')"></button>
+                                        </p-inputGroup>
+                                    }
+                                    <small class="block text-sm text-red-500" *ngIf="formClient.get('cnpj')?.invalid && formClient.get('cnpj')?.touched">Campo obrigatório</small>
+                                </div>
+                                <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                                    <label for="client-ie">Inscrição estadual</label>
+                                    <input pInputText type="text" class="w-full" formControlName="ie" id="client-ie" />
+                                </div>
+                                <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                                    <label for="client-im">Inscrição municipal</label>
+                                    <input pInputText type="text" class="w-full" formControlName="im" id="client-im" />
+                                </div>
+                            </div>
+                        </div>
+                    </p-tabpanel>
+                }
+                @if(showFisica()){
+                    <p-tabpanel [value]="3">
+                        <div class="tab-content">
+                            <div class="section-heading">
+                                <h2>Documentos da pessoa física</h2>
+                                <p>Identificação e dados pessoais do cliente.</p>
+                            </div>
+                            <div class="grid grid-cols-12 gap-4">
+                                <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                                    <label for="ClientCpf">CPF{{ formClient.controls.fisjur.value === fisica ? ' *' : '' }}</label>
+                                    <p-inputMask *ngIf="editCNPJCPF()" mask="999.999.999-99" [unmask]="true" inputId="ClientCpf" formControlName="cpf" fluid />
+                                    <p-inputGroup *ngIf="!editCNPJCPF()">
+                                        <p-inputMask mask="999.999.999-99" [unmask]="true" inputId="ClientCpf" formControlName="cpf" fluid />
+                                        <button type="button" pButton icon="pi pi-lock" class="p-button-secondary" aria-label="Permitir alteração do CPF" (click)="confirm('CPF')"></button>
                                     </p-inputGroup>
-                                }
-                                <small class="block text-sm text-red-500" *ngIf="formClient.get('cnpj')?.invalid && formClient.get('cnpj')?.touched">Campo obrigatório</small>
-                            </div>
-                            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                                <label for="client-ie">Inscrição estadual</label>
-                                <input pInputText type="text" class="w-full" formControlName="ie" id="client-ie" />
-                            </div>
-                            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                                <label for="client-im">Inscrição municipal</label>
-                                <input pInputText type="text" class="w-full" formControlName="im" id="client-im" />
-                            </div>
-                        </div>
-                    </div>
-                </p-tabpanel>
-                <p-tabpanel [value]="3" *ngIf="showFisica()">
-                    <div class="tab-content">
-                        <div class="section-heading">
-                            <h2>Documentos da pessoa física</h2>
-                            <p>Identificação e dados pessoais do cliente.</p>
-                        </div>
-                        <div class="grid grid-cols-12 gap-4">
-                            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                                <label for="ClientCpf">CPF{{ formClient.controls.fisjur.value === fisica ? ' *' : '' }}</label>
-                                <p-inputMask *ngIf="editCNPJCPF()" mask="999.999.999-99" [unmask]="true" inputId="ClientCpf" formControlName="cpf" fluid />
-                                <p-inputGroup *ngIf="!editCNPJCPF()">
-                                    <p-inputMask mask="999.999.999-99" [unmask]="true" inputId="ClientCpf" formControlName="cpf" fluid />
-                                    <button type="button" pButton icon="pi pi-lock" class="p-button-secondary" aria-label="Permitir alteração do CPF" (click)="confirm('CPF')"></button>
-                                </p-inputGroup>
-                                <small class="block text-sm text-red-500" *ngIf="formClient.get('cpf')?.invalid && formClient.get('cpf')?.touched">Campo obrigatório</small>
-                            </div>
-                            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                                <label for="ClientRg">RG</label>
-                                <p-inputNumber inputId="ClientRg" [useGrouping]="false" formControlName="rg" fluid />
-                            </div>
-                            <div class="col-span-12 sm:col-span-4 lg:col-span-2">
-                                <label for="client-rg-issuer">Órgão expedidor</label>
-                                <input pInputText class="w-full" formControlName="rgExpedidor" id="client-rg-issuer" />
-                            </div>
-                            <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                                <label for="buttondisplay">Data de nascimento</label>
-                                <p-datepicker appendTo="body" [showOnFocus]="false" [showIcon]="true" inputId="buttondisplay" dateFormat="dd/mm/yy" (onInput)="applyDateMask($event)" formControlName="dateBirth" fluid />
+                                    <small class="block text-sm text-red-500" *ngIf="formClient.get('cpf')?.invalid && formClient.get('cpf')?.touched">Campo obrigatório</small>
+                                </div>
+                                <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                                    <label for="ClientRg">RG</label>
+                                    <p-inputNumber inputId="ClientRg" [useGrouping]="false" formControlName="rg" fluid />
+                                </div>
+                                <div class="col-span-12 sm:col-span-4 lg:col-span-2">
+                                    <label for="client-rg-issuer">Órgão expedidor</label>
+                                    <input pInputText class="w-full" formControlName="rgExpedidor" id="client-rg-issuer" />
+                                </div>
+                                <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                                    <label for="buttondisplay">Data de nascimento</label>
+                                    <p-datepicker appendTo="body" [showOnFocus]="false" [showIcon]="true" inputId="buttondisplay" dateFormat="dd/mm/yy" (onInput)="applyDateMask($event)" formControlName="dateBirth" fluid />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </p-tabpanel>
+                    </p-tabpanel>
+                }
             </p-tabpanels>
         </p-tabs>
     </form>

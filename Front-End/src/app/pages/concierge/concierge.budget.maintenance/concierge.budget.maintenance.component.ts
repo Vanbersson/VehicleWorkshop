@@ -20,6 +20,7 @@ import { TypePayment } from '@/app/models/type.payment';
 import { VehicleEntryService } from '@/app/services/vehicle/vehicle.entry.service';
 import { TypePaymentService } from '@/app/services/client/type.payment.service';
 import { ConciergeBudgetService } from '@/app/services/concierge/concierge.budget.service';
+import { YesNotEnum } from '@/app/models/yes.not.enum';
 function grossMillis(value: { type: number; quantity: number; price: number; hourService: number | null }): number {
     const hours = value.type === 1 ? (value.hourService ?? 0) : 1;
     const units = value.type === 1 ? hours : value.quantity;
@@ -71,6 +72,7 @@ export default class ConciergeBudgetMaintenanceComponent implements OnInit {
     private readonly route = inject(ActivatedRoute, { optional: true });
     editId = Number(this.route?.snapshot.queryParamMap.get('id')) || null;
     readonly editing = signal<ConciergeBudget | null>(null);
+    readonly newBudget = signal(false);
     readonly hasApproval = hasConciergeBudgetApproval;
     readonly statuses = CONCIERGE_BUDGET_STATUSES;
     get readOnly(): boolean {
@@ -159,6 +161,7 @@ export default class ConciergeBudgetMaintenanceComponent implements OnInit {
         this.loading.set(true);
         this.loadError.set('');
         this.paymentWarning.set('');
+
         forkJoin({
             vehicles: this.vehicleService.listAllPlates(),
             creationSalespeople: this.editId ? of([]) : this.service.attendants(),
@@ -177,11 +180,14 @@ export default class ConciergeBudgetMaintenanceComponent implements OnInit {
             )
             .subscribe({
                 next: ({ vehicles, payments, budget, creationSalespeople }) => {
+
                     this.vehicles.set(
                         vehicles
                             .filter((item) => this.editId || creationSalespeople.some((person) => person.id === item.salespersonId))
+                            .filter((item) => item.vehicleServiceOrder === YesNotEnum.YES)
                             .map((item) => ({ ...item, label: '#' + item.id + ' - ' + (item.vehiclePlate || item.vehicleFleet || 'Sem placa') + (item.modelDescription ? ' - ' + item.modelDescription : '') + ' - ' + item.clientCompanyName }))
                     );
+
                     this.payments.set(payments);
                     if (budget && !this.editing()) this.applyBudget(budget);
                 },

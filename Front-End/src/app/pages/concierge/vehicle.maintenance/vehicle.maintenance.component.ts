@@ -158,7 +158,7 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
         vehicleColor: new FormControl<IColor | null>(null),
         kmEntry: new FormControl<string | null>(''),
         kmExit: new FormControl<string | null>(''),
-        modelVehicle: new FormControl<VehicleModel | null>(null, Validators.required),
+        modelVehicle: new FormControl<VehicleModel>(new VehicleModel(), Validators.required),
         entryDate: new FormControl<Date | null>(null, Validators.required),
         exitDate: new FormControl<Date | null>({ value: null, disabled: true }),
         exitDatePrevision: new FormControl<Date | null>(null),
@@ -552,7 +552,7 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
             modelVehicle: this.modelVehicles().find((m) => m.id == this.vehicleEntry.modelId),
             kmEntry: this.vehicleEntry.vehicleKmEntry == '' ? null : this.vehicleEntry.vehicleKmEntry,
             kmExit: this.vehicleEntry.vehicleKmExit == '' ? null : this.vehicleEntry.vehicleKmExit,
-            attendant: this.attendants().find((a) => a.id == this.vehicleEntry.salespersonId),
+            attendant: this.vehicleEntry.salespersonId ? this.attendants().find((a) => a.id == this.vehicleEntry.salespersonId) : null,
             vehicleServiceOrder: this.vehicleEntry.vehicleServiceOrder,
             vehicleNew: this.vehicleEntry.vehicleNew,
             nameUserExitAuth1: this.vehicleEntry.auth1ExitUserName,
@@ -1165,7 +1165,7 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
     }
 
     //Budget
-    public async confirmGerarOrcamento() {
+    /* public async confirmGerarOrcamento() {
         if (this.formVehicle.value.numServiceOrder == '' || this.formVehicle.value.numServiceOrder == null) {
             this.messageService.add({ severity: 'info', summary: 'Número O.S.', detail: 'Não informado', icon: 'pi pi-info-circle' });
             return;
@@ -1197,14 +1197,14 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
                 }
             });
         }
-    }
-    private async saveBudget(budget: IBudgetNew): Promise<HttpResponse<IBudget>> {
-        try {
-            return await lastValueFrom(this.budgetService.addBudget$(this.budget));
-        } catch (error: any) {
-            return error;
-        }
-    }
+    } */
+    /*  private async saveBudget(budget: IBudgetNew): Promise<HttpResponse<IBudget>> {
+         try {
+             return await lastValueFrom(this.budgetService.addBudget$(this.budget));
+         } catch (error: any) {
+             return error;
+         }
+     } */
     //Atualizar informações do veículo
     private validInformation(): boolean {
         this.formVehicle.markAllAsTouched();
@@ -1282,14 +1282,21 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
 
         this.vehicleEntry.entryDate = this.formatDateTime(vehicleValue.entryDate!);
         this.vehicleEntry.exitDatePrevision = vehicleValue?.exitDatePrevision == null ? null! : this.formatDateTime(vehicleValue.exitDatePrevision);
-        this.vehicleEntry.vehiclePlate = vehicleValue.vehiclePlate!;
+        this.vehicleEntry.vehiclePlate = vehicleValue.vehiclePlate!.trim().toLocaleLowerCase();
 
         this.vehicleEntry.vehicleFleet = vehicleValue.vehicleFleet == null ? '' : vehicleValue.vehicleFleet;
         this.vehicleEntry.modelId = vehicleValue.modelVehicle?.id!;
-        this.vehicleEntry.modelDescription = vehicleValue.modelVehicle?.description!;
+        this.vehicleEntry.modelDescription = vehicleValue.modelVehicle!.description.toLocaleLowerCase();
         this.vehicleEntry.vehicleColor = vehicleValue.vehicleColor?.color ?? null;
-        this.vehicleEntry.salespersonId = vehicleValue.attendant?.id ?? null;
-        this.vehicleEntry.salespersonName = vehicleValue.attendant?.name ?? '';
+
+        if (vehicleValue.attendant != null) {
+            this.vehicleEntry.salespersonId = vehicleValue.attendant.id;
+            this.vehicleEntry.salespersonName = vehicleValue.attendant.name.toLocaleLowerCase();
+        } else {
+            this.vehicleEntry.salespersonId = null;
+            this.vehicleEntry.salespersonName = '';
+        }
+
         this.vehicleEntry.vehicleKmEntry = vehicleValue?.kmEntry ?? '';
         this.vehicleEntry.vehicleKmExit = vehicleValue?.kmExit ?? '';
 
@@ -1299,22 +1306,22 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
 
         this.vehicleEntry.vehicleNew = vehicleValue.vehicleNew!;
         this.vehicleEntry.vehicleServiceOrder = vehicleValue.vehicleServiceOrder!;
-        this.vehicleEntry.attendantInformation = vehicleValue.information!;
+        this.vehicleEntry.attendantInformation = vehicleValue.information!.trim().toLocaleLowerCase();
 
         if (this.clientCompany != null) {
             this.vehicleEntry.clientCompanyId = this.clientCompany.id;
-            this.vehicleEntry.clientCompanyName = this.clientCompany.name;
+            this.vehicleEntry.clientCompanyName = this.clientCompany.name.trim().toLocaleLowerCase();
         } else {
             this.vehicleEntry.clientCompanyId = null;
             this.vehicleEntry.clientCompanyName = '';
         }
 
         this.vehicleEntry.driverEntryId = this.driverEntry.id;
-        this.vehicleEntry.driverEntryName = this.driverEntry?.name;
+        this.vehicleEntry.driverEntryName = this.driverEntry?.name.trim().toLocaleLowerCase();
 
         if (this.driverExit != null) {
             this.vehicleEntry.driverExitId = this.driverExit.id;
-            this.vehicleEntry.driverExitName = this.driverExit.name;
+            this.vehicleEntry.driverExitName = this.driverExit.name.trim().toLocaleLowerCase();
         }
         //Checklist
         if (this.modChecklist.id != null) {
@@ -1377,7 +1384,7 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
                 this.formVehicle.markAsPristine();
                 this.messageService.add({ severity: 'success', summary: result.body.header, detail: result.body.message });
             } else {
-                this.messageService.add({ severity: 'error', summary: 'Salvar veículo', detail: result.body?.message || 'Não foi possível salvar. Tente novamente.' });
+                this.messageService.add({ severity: 'error', summary: result.body?.header, detail: result.body?.message || 'Não foi possível salvar. Tente novamente.' });
             }
         } catch (error: unknown) {
             this.messageService.add({ severity: 'error', summary: 'Salvar veículo', detail: error instanceof Error ? error.message : 'Não foi possível salvar. Tente novamente.' });

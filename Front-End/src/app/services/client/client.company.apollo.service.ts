@@ -11,7 +11,7 @@ export class ClientCompanyApolloService {
     private http = inject(HttpClient);
 
     filterId(id: Number): Observable<HttpResponse<ClientCompany>> {
-        return this.http.get<ClientCompany>(`${environment.apiApollo}/fatclient/filter/code/${id}`, { headers: this.myHeaders(), responseType: 'json', observe: 'response' });
+        return this.http.get<ClientCompany>(`${environment.apiApollo}/client/filter/code/${id}`, { headers: this.myHeaders(), responseType: 'json', observe: 'response' });
     }
     filterJFantasia(name: string): Observable<HttpResponse<ClientCompany[]>> {
         return this.http.get<ClientCompany[]>(`${environment.apiApollo}/client/filter/j/fantasia/${name}`, { headers: this.myHeaders(), responseType: 'json', observe: 'response' });

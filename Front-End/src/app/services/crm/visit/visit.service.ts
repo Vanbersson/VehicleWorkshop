@@ -4,11 +4,12 @@ import { inject, Injectable } from '@angular/core';
 import { StorageService } from '../../storage/storage.service';
 import { Observable } from 'rxjs';
 import { Visit } from '@/app/models/crm/visit/visit';
-import { VisitReport } from '@/app/models/crm/visit/visit.report';
 import { VisitAgenda, VisitAgendaNew, VisitAgendaUpdate } from '@/app/models/crm/visit/visit.agenda';
 import { MessageResponse } from '@/app/models/message-response';
 import { environment } from '@/environments/environment';
 import { Salesperson } from '@/app/models/crm/salesperson';
+import { IVisitfilterReport } from '@/app/interfaces/crm/i.visit.filter.report';
+import { VisitReport } from '@/app/models/crm/visit/visit.report';
 
 @Injectable({
     providedIn: 'root'
@@ -44,8 +45,8 @@ export class VisitService {
         return this.http.get<Visit[]>(`${environment.apiuUrl}/crm/visit/all`, { headers: this.myHeaders() });
     }
 
-    report(): Observable<VisitReport[]> {
-        return this.http.get<VisitReport[]>(`${environment.apiuUrl}/crm/visit/report`, { headers: this.myHeaders() });
+    report(filters: IVisitfilterReport): Observable<HttpResponse<VisitReport[]>> {
+        return this.http.post<VisitReport[]>(`${environment.apiuUrl}/crm/visit/report`, filters, { headers: this.myHeaders(), observe: 'response' });
     }
 
     //Agenda

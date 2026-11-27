@@ -3,85 +3,79 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { StatusVisitEnum } from '@/app/models/crm/visit/status.visit.enum';
-import { VisitReport } from '@/app/models/crm/visit/visit.report';
 import { VisitService } from '@/app/services/crm/visit/visit.service';
 import { ButtonModule } from 'primeng/button';
+import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import printJS from 'print-js';
 import { finalize } from 'rxjs';
+import { Salesperson } from '@/app/models/crm/salesperson';
+import { VisitReport } from '@/app/models/crm/visit/visit.report';
+import { IVisitfilterReport } from '@/app/interfaces/crm/i.visit.filter.report';
 
-interface VisitReportFilters {
-    start: string;
-    end: string;
-    clientSearch: string;
-    visitCode: string;
-    salesperson: string | null;
+interface VisitReportDraft {
+    id: number | null;
+    clientId: number | null;
+    clientName: string;
+    salespersonId: number | null;
     status: StatusVisitEnum | null;
+    start: Date | null;
+    end: Date | null;
 }
 
-const DEFAULT_FILTERS: VisitReportFilters = { start: '', end: '', clientSearch: '', visitCode: '', salesperson: null, status: null };
+const DEFAULT_FILTERS: VisitReportDraft = {
+    id: null,
+    status: null,
+    start: null,
+    end: null,
+    salespersonId: null,
+    clientId: null,
+    clientName: ''
+};
 
 @Component({
     selector: 'p-report-visit',
     standalone: true,
-    imports: [FormsModule, ButtonModule, DialogModule, InputTextModule, SelectModule, TableModule],
+    imports: [FormsModule, ButtonModule, DialogModule, InputTextModule, SelectModule, TableModule, DatePickerModule],
     templateUrl: './report.visit.component.html',
     styleUrl: './report.visit.component.scss'
 })
 export default class ReportVisitComponent implements OnInit {
     private readonly visitService = inject(VisitService);
-    private readonly destroyRef = inject(DestroyRef);
-    private readonly document = inject(DOCUMENT);
     private readonly visits = signal<VisitReport[]>([]);
+    readonly salespeople = signal<Salesperson[]>([]);
 
     readonly loading = signal(false);
     readonly error = signal('');
-    readonly printError = signal('');
-    private readonly filters = signal<VisitReportFilters>(DEFAULT_FILTERS);
-    readonly dialogVisible = signal(false);
     readonly filterError = signal('');
-    draft: VisitReportFilters = { ...DEFAULT_FILTERS };
-    readonly hasFilters = computed(() => Object.values(this.filters()).some((value) => !!value));
+
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly document = inject(DOCUMENT);
+
+    readonly printError = signal('');
+    private readonly filters = signal<VisitReportDraft>(DEFAULT_FILTERS);
+    private requestFilters: IVisitfilterReport = {};
+    readonly dialogVisible = signal(false);
+    draft: VisitReportDraft = { ...DEFAULT_FILTERS };
+    readonly hasFilters = computed(() => Object.values(this.filters()).some((value) => value !== null));
     readonly statuses = [
         { value: StatusVisitEnum.AGENDA, label: 'Agendada' },
         { value: StatusVisitEnum.OPEN, label: 'Iniciada' },
         { value: StatusVisitEnum.CLOSE, label: 'Concluída' }
     ];
     readonly columns = ['Código da visita', 'Data da visita', 'Cliente', 'Vendedor', 'Situação'];
-    readonly salespeople = computed(() =>
-        [
-            ...new Set(
-                this.visits()
-                    .map((visit) => visit.salespersonName)
-                    .filter(Boolean)
-            )
-        ].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    readonly rows = computed(() =>
+        this.visits().map((visit) => [
+            String(visit.id),
+            visit.dateVisit ? formatDate(visit.dateVisit, 'dd/MM/yyyy HH:mm', 'pt-BR') : '—',
+            visit.clientName || '—',
+            visit.salespersonName || '—',
+            this.statuses.find(({ value }) => value === visit.status)?.label ?? visit.status
+        ])
     );
-    readonly rows = computed(() => {
-        const { start, end, salesperson, status, clientSearch, visitCode } = this.filters();
-        const client = this.normalizeName(clientSearch);
-        const clientCode = /^\d+$/.test(client) ? Number(client) : null;
-        const code = visitCode.trim();
-
-        return this.visits()
-            .filter((visit) => (!salesperson || visit.salespersonName === salesperson) && (!status || visit.status === status))
-            .filter((visit) => !code || (/^\d+$/.test(code) && visit.id === Number(code)))
-            .filter((visit) => !client || (clientCode !== null && visit.clientId === clientCode) || this.normalizeName(visit.clientName).includes(client))
-            .map((visit) => {
-                const date = visit.dateVisit ? new Date(visit.dateVisit) : null;
-                const validDate = date && !Number.isNaN(date.getTime());
-                return {
-                    day: validDate ? formatDate(date, 'yyyy-MM-dd', 'pt-BR') : '',
-                    timestamp: validDate ? date.getTime() : Number.NEGATIVE_INFINITY,
-                    cells: [String(visit.id ?? '—'), validDate ? formatDate(date, 'dd/MM/yyyy HH:mm', 'pt-BR') : '—', visit.clientName || '—', visit.salespersonName || '—', this.statuses.find((item) => item.value === visit.status)?.label ?? '—']
-                };
-            })
-            .filter(({ day }) => (!start || day >= start) && (!end || (!!day && day <= end)))
-            .sort((a, b) => b.timestamp - a.timestamp);
-    });
 
     openFilters(): void {
         this.draft = { ...this.filters() };
@@ -94,22 +88,39 @@ export default class ReportVisitComponent implements OnInit {
         this.filterError.set('');
     }
 
-    applyFilters(): void {
-        const { start, end } = this.draft;
-        if (start && end && start > end) {
+    ngOnInit(): void {
+        this.visitService
+            .registerSalespersons()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (salespeople) => this.salespeople.set(salespeople),
+                error: () => this.salespeople.set([])
+            });
+    }
+
+    searchVisits(): void {
+        if (this.loading()) return;
+
+        const { start, end, id, clientId, clientName, salespersonId, status } = this.draft;
+        const dateVisitStart = start ? formatDate(start, 'yyyy-MM-dd', 'pt-BR') : undefined;
+        const dateVisitEnd = end ? formatDate(end, 'yyyy-MM-dd', 'pt-BR') : undefined;
+        if (dateVisitStart && dateVisitEnd && dateVisitStart > dateVisitEnd) {
             this.filterError.set('A data final deve ser igual ou posterior à data inicial.');
             return;
         }
 
-        this.filters.set({ ...this.draft, clientSearch: this.draft.clientSearch.trim(), visitCode: this.draft.visitCode.trim() });
+        this.requestFilters = {
+            id: id ?? undefined,
+            clientId: clientId ?? undefined,
+            clientName: clientName ?? '',
+            salespersonId: salespersonId === null ? undefined : String(salespersonId),
+            status: status ?? undefined,
+            dateVisitStart,
+            dateVisitEnd
+        };
+        this.filters.set({ ...this.draft });
+        this.filterError.set('');
         this.dialogVisible.set(false);
-    }
-
-    private normalizeName(value: string | null): string {
-        return (value ?? '').trim().normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
-    }
-
-    ngOnInit(): void {
         this.load();
     }
 
@@ -118,14 +129,15 @@ export default class ReportVisitComponent implements OnInit {
 
         this.error.set('');
         this.loading.set(true);
+
         this.visitService
-            .report()
+            .report(this.requestFilters)
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => this.loading.set(false))
             )
             .subscribe({
-                next: (visits) => this.visits.set(visits),
+                next: (visits) => this.visits.set(visits.body ?? []),
                 error: () => this.error.set('Não foi possível carregar o relatório de visitas.')
             });
     }
@@ -146,7 +158,7 @@ export default class ReportVisitComponent implements OnInit {
             header.append(cell);
         }
         const body = table.createTBody();
-        for (const { cells } of this.rows()) {
+        for (const cells of this.rows()) {
             const row = body.insertRow();
             for (const value of cells) row.insertCell().textContent = value;
         }

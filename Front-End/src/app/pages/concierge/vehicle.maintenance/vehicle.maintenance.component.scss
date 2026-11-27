@@ -1,32 +1,224 @@
-﻿:host { display: block; }
-.maintenance-page { max-width: 95rem; margin: 0 auto; }
-.maintenance-header, .maintenance-title, .vehicle-summary, .summary-tags, .maintenance-actions, .section-heading { display: flex; align-items: center; gap: 1rem; }
-.maintenance-header, .vehicle-summary, .maintenance-actions { justify-content: space-between; flex-wrap: wrap; }
-.maintenance-header { margin-bottom: 1.75rem; }
-.maintenance-icon { display: inline-flex; justify-content: center; align-items: center; width: 3.25rem; height: 3.25rem; flex-shrink: 0; border-radius: 1rem; background: color-mix(in srgb, var(--p-primary-color) 10%, transparent); color: var(--p-primary-color); font-size: 1.3rem; }
-.maintenance-eyebrow { color: var(--text-color-secondary); font-size: .65rem; font-weight: 700; letter-spacing: .1em; }
-h1 { font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 700; margin: .25rem 0 .4rem; letter-spacing: -.035em; }
-.maintenance-header p, .vehicle-summary p { color: var(--text-color-secondary); margin: 0; line-height: 1.6; }
-.vehicle-summary, .maintenance-panel { border: 1px solid var(--surface-border); border-radius: 1.25rem; background: var(--surface-card); padding: 1.5rem; }
-.vehicle-summary { margin-bottom: 1rem; }
-.vehicle-summary h2 { margin: .4rem 0; font-size: 1.4rem; font-weight: 700; }
-.summary-tags { flex-wrap: wrap; gap: .5rem; }
-.maintenance-panel { min-width: 0; }
-.section-heading { padding: .5rem 0 1rem; margin: .5rem 0; border-bottom: 1px solid var(--surface-border); }
-.section-heading > i { color: var(--p-primary-color); font-size: 1.2rem; }
-.section-heading h2 { font-size: 1rem; font-weight: 650; margin: 0; }
-.section-heading p { font-size: .85rem; color: var(--text-color-secondary); margin: .3rem 0 0; }
-form label { display: inline-block; font-size: .85rem; font-weight: 600; margin-bottom: .45rem; }
-.photo-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
-.photo-card { padding: .8rem; border: 1px solid var(--surface-border); border-radius: .85rem; text-align: center; background: var(--surface-ground); }
-.photo-card > span { font-size: .8rem; color: var(--text-color-secondary); }
-.photo-preview { display: flex; align-items: center; justify-content: center; height: 100px; font-size: 1.75rem; color: var(--text-color-secondary); }
-.layout-file, .layout-photo-person { display: flex; flex-direction: column; align-items: center; background: var(--surface-ground); border: 1px solid var(--surface-border); border-radius: .6rem; overflow: hidden; }
-.layout-file-img { display: flex; align-items: center; justify-content: center; min-width: 80px; height: 80px; }
-:host ::ng-deep .layout-file-img img, :host ::ng-deep .layout-photo-person img { width: 80px; height: 80px; object-fit: cover; }
-.maintenance-actions { margin-top: 1rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: 1rem; background: var(--surface-card); }
-.maintenance-state { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 4rem 1rem; text-align: center; }
-.readonly-note { display: flex; align-items: center; gap: .75rem; padding: 1rem; margin-bottom: 1rem; border-radius: .75rem; background: var(--surface-ground); color: var(--text-color-secondary); }
-@media (max-width: 720px) { .photo-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .maintenance-panel { padding: .75rem; } .maintenance-title > .maintenance-icon { display: none; } }
+﻿:host {
+    display: block;
+}
 
-:host ::ng-deep .vehicle-history-events .p-timeline-event-opposite { display: none; }
+.maintenance-page {
+    max-width: 95rem;
+    margin: 0 auto;
+}
+.vehicle-text {
+    text-transform: capitalize;
+}
+
+.maintenance-header,
+.maintenance-title,
+.vehicle-summary,
+.summary-tags,
+.maintenance-actions,
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.maintenance-header,
+.vehicle-summary,
+.maintenance-actions {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.maintenance-header {
+    margin-bottom: 1.75rem;
+}
+
+.maintenance-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    flex-shrink: 0;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
+    color: var(--p-primary-color);
+    font-size: 1.3rem;
+}
+
+.maintenance-eyebrow {
+    color: var(--text-color-secondary);
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+h1 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 700;
+    margin: .25rem 0 .4rem;
+    letter-spacing: -.035em;
+}
+
+.maintenance-header p,
+.vehicle-summary p {
+    color: var(--text-color-secondary);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.vehicle-summary,
+.maintenance-panel {
+    border: 1px solid var(--surface-border);
+    border-radius: 1.25rem;
+    background: var(--surface-card);
+    padding: 1.5rem;
+}
+
+.vehicle-summary {
+    margin-bottom: 1rem;
+}
+
+.vehicle-summary h2 {
+    margin: .4rem 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.summary-tags {
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.maintenance-panel {
+    min-width: 0;
+}
+
+.section-heading {
+    padding: .5rem 0 1rem;
+    margin: .5rem 0;
+    border-bottom: 1px solid var(--surface-border);
+}
+
+.section-heading>i {
+    color: var(--p-primary-color);
+    font-size: 1.2rem;
+}
+
+.section-heading h2 {
+    font-size: 1rem;
+    font-weight: 650;
+    margin: 0;
+}
+
+.section-heading p {
+    font-size: .85rem;
+    color: var(--text-color-secondary);
+    margin: .3rem 0 0;
+}
+
+form label {
+    display: inline-block;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: .45rem;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.photo-card {
+    padding: .8rem;
+    border: 1px solid var(--surface-border);
+    border-radius: .85rem;
+    text-align: center;
+    background: var(--surface-ground);
+}
+
+.photo-card>span {
+    font-size: .8rem;
+    color: var(--text-color-secondary);
+}
+
+.photo-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100px;
+    font-size: 1.75rem;
+    color: var(--text-color-secondary);
+}
+
+.layout-file,
+.layout-photo-person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--surface-ground);
+    border: 1px solid var(--surface-border);
+    border-radius: .6rem;
+    overflow: hidden;
+}
+
+.layout-file-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 80px;
+    height: 80px;
+}
+
+:host ::ng-deep .layout-file-img img,
+:host ::ng-deep .layout-photo-person img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+}
+
+.maintenance-actions {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 1rem;
+    background: var(--surface-card);
+}
+
+.maintenance-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 4rem 1rem;
+    text-align: center;
+}
+
+.readonly-note {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: .75rem;
+    background: var(--surface-ground);
+    color: var(--text-color-secondary);
+}
+
+@media (max-width: 720px) {
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .maintenance-panel {
+        padding: .75rem;
+    }
+
+    .maintenance-title>.maintenance-icon {
+        display: none;
+    }
+}
+
+:host ::ng-deep .vehicle-history-events .p-timeline-event-opposite {
+    display: none;
+}

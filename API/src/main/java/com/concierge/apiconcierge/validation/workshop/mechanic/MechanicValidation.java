@@ -85,12 +85,6 @@ public class MechanicValidation implements IMechanicValidation {
             response.setMessage(ConstantsMessage.NOT_INFORMED);
             return response;
         }
-        if (mec.getPhotoUrl().isBlank()) {
-            response.setStatus(ConstantsMessage.ERROR);
-            response.setHeader("Foto");
-            response.setMessage(ConstantsMessage.NOT_INFORMED);
-            return response;
-        }
         response.setStatus(ConstantsMessage.SUCCESS);
         response.setHeader("Mecânico");
         response.setMessage("Atualizado com sucesso.");

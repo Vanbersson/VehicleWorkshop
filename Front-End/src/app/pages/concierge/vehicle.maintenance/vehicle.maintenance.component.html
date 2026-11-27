@@ -75,7 +75,7 @@
                                                 Veículo sem placa.
                                             </div>
                                         } @else {
-                                            <p-inputMask inputId="vehiclePlateId" mask="***-****" [unmask]="true" class="uppercase" formControlName="vehiclePlate" placeholder="ABC-1234" fluid />
+                                            <p-inputMask inputId="vehiclePlateId" mask="***-****" [style]="{ 'text-transform': 'uppercase' }" [unmask]="true" class="uppercase" formControlName="vehiclePlate" placeholder="ABC-1234" fluid />
                                         }
                                         @if (formVehicle.controls.vehiclePlate.invalid && formVehicle.controls.vehiclePlate.touched) {
                                             <small class="block text-sm text-red-500 mt-1" role="alert">Campo obrigatório</small>
@@ -83,7 +83,7 @@
                                     </div>
                                     <div class="sm:col-span-4">
                                         <label for="vehicleFleetId">Frota</label>
-                                        <input pInputText id="vehicleFleetId" formControlName="vehicleFleet" class="w-full" maxlength="10" placeholder="Número da frota" />
+                                        <input pInputText id="vehicleFleetId" [style]="{ 'text-transform': 'uppercase' }" formControlName="vehicleFleet" class="w-full" maxlength="10" placeholder="Número da frota" />
                                     </div>
                                     <div class="sm:col-span-6">
                                         <fieldset class="border border-surface rounded-lg p-3 m-0">
@@ -99,39 +99,43 @@
                                         </fieldset>
                                     </div>
                                     <div class="sm:col-span-6">
-                                        <label for="vehiclemodelid">Modelo *</label
-                                        ><p-select
+                                        <label for="vehiclemodelid">Modelo *</label>
+                                        <p-select
                                             [disabled]="vehicleExit || saving() || authorizing()"
+                                            [style]="{ 'text-transform': 'uppercase' }"
                                             inputId="vehiclemodelid"
                                             formControlName="modelVehicle"
                                             [options]="modelVehicles()"
                                             optionLabel="description"
                                             [filter]="true"
                                             filterBy="description"
-                                            placeholder="Selecione o modelo"
                                             appendTo="body"
-                                            fluid
-                                        />
+                                            fluid/>
                                         @if (formVehicle.controls.modelVehicle.invalid && formVehicle.controls.modelVehicle.touched) {
                                             <small class="block text-sm text-red-500 mt-1" role="alert">Campo obrigatório</small>
                                         }
                                     </div>
                                     <div class="sm:col-span-6">
-                                        <label for="vehiclecolorid">Cor</label
-                                        ><p-select
+                                        <label for="vehiclecolorid">Cor</label>
+                                        <p-select
                                             [disabled]="vehicleExit || saving() || authorizing()"
+                                            [style]="{ 'text-transform': 'uppercase' }"
                                             inputId="vehiclecolorid"
                                             formControlName="vehicleColor"
                                             [options]="colors"
                                             optionLabel="color"
                                             [showClear]="true"
-                                            placeholder="Selecione a cor"
                                             appendTo="body"
-                                            fluid
-                                        />
+                                            fluid/>
                                     </div>
-                                    <div class="sm:col-span-3"><label for="kmEntry">Quilometragem de entrada</label><p-inputNumber inputId="kmEntry" [useGrouping]="false" formControlName="kmEntry" fluid /></div>
-                                    <div class="sm:col-span-3"><label for="kmExit">Quilometragem de saída</label><p-inputNumber inputId="kmExit" [useGrouping]="false" formControlName="kmExit" fluid /></div>
+                                    <div class="sm:col-span-3">
+                                        <label for="kmEntry">Quilometragem de entrada</label>
+                                        <p-inputNumber inputId="kmEntry" [useGrouping]="false" formControlName="kmEntry" fluid />
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label for="kmExit">Quilometragem de saída</label>
+                                        <p-inputNumber inputId="kmExit" [useGrouping]="false" formControlName="kmExit" fluid />
+                                    </div>
                                 </div>
                             </section>
                             <section class="border border-surface rounded-xl p-4 sm:p-5" aria-labelledby="vehicle-dates">
@@ -144,8 +148,8 @@
                                 </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div class="">
-                                        <label for="dateEntry">Data e hora de entrada *</label
-                                        ><p-datepicker
+                                        <label for="dateEntry">Data e hora de entrada *</label>
+                                        <p-datepicker
                                             inputId="dateEntry"
                                             formControlName="entryDate"
                                             [showOnFocus]="false"
@@ -156,15 +160,14 @@
                                             placeholder="dd/mm/aaaa hh:mm"
                                             (onInput)="applyDateTimeMask($event)"
                                             appendTo="body"
-                                            fluid
-                                        />
+                                            fluid/>
                                         @if (formVehicle.controls.entryDate.invalid && formVehicle.controls.entryDate.touched) {
                                             <small class="block text-sm text-red-500 mt-1" role="alert">Campo obrigatório</small>
                                         }
                                     </div>
                                     <div class="">
-                                        <label for="exitDatePrevision">Previsão de saída</label
-                                        ><p-datepicker
+                                        <label for="exitDatePrevision">Previsão de saída</label>
+                                        <p-datepicker
                                             inputId="exitDatePrevision"
                                             formControlName="exitDatePrevision"
                                             [showOnFocus]="false"
@@ -175,12 +178,11 @@
                                             placeholder="dd/mm/aaaa hh:mm"
                                             (onInput)="applyDateTimeMask($event)"
                                             appendTo="body"
-                                            fluid
-                                        />
+                                            fluid/>
                                     </div>
                                     <div class="">
-                                        <label for="exitDateId">Saída registrada</label
-                                        ><p-datepicker
+                                        <label for="exitDateId">Saída registrada</label>
+                                        <p-datepicker
                                             inputId="exitDateId"
                                             formControlName="exitDate"
                                             [showOnFocus]="false"
@@ -191,8 +193,8 @@
                                             placeholder="dd/mm/aaaa hh:mm"
                                             (onInput)="applyDateTimeMask($event)"
                                             appendTo="body"
-                                            fluid
-                                        /><small class="block text-xs text-muted-color mt-2">Preenchida ao registrar a saída na portaria.</small>
+                                            fluid/>
+                                        <small class="block text-xs text-muted-color mt-2">Preenchida ao registrar a saída na portaria.</small>
                                     </div>
                                 </div>
                             </section>
@@ -221,27 +223,35 @@
                                         </fieldset>
                                     </div>
                                     <div class="sm:col-span-6">
-                                        <label for="consultorid">Consultor</label
-                                        ><p-select
+                                        <label for="consultorid">Consultor</label>
+                                        <p-select
                                             [disabled]="vehicleExit || saving() || authorizing()"
                                             inputId="consultorid"
+                                            [style]="{ 'text-transform': 'uppercase' }"
                                             formControlName="attendant"
                                             [options]="attendants()"
                                             optionLabel="name"
                                             [filter]="true"
                                             filterBy="name"
                                             [showClear]="true"
-                                            placeholder="Selecione o consultor"
                                             appendTo="body"
-                                            fluid
-                                        />
+                                            fluid/>
                                         @if (formVehicle.controls.attendant.invalid && formVehicle.controls.attendant.touched) {
                                             <small class="block text-sm text-red-500 mt-1" role="alert">Campo obrigatório</small>
                                         }
                                     </div>
-                                    <div class="sm:col-span-4"><label for="numServiceOrder">Número da O.S.</label><p-inputNumber inputId="numServiceOrder" [useGrouping]="false" formControlName="numServiceOrder" fluid /></div>
-                                    <div class="sm:col-span-4"><label for="numNfe">NF-e</label><p-inputNumber inputId="numNfe" [useGrouping]="false" formControlName="numNfe" fluid /></div>
-                                    <div class="sm:col-span-4"><label for="numNfse">NFS-e</label><p-inputNumber inputId="numNfse" [useGrouping]="false" formControlName="numNfse" fluid /></div>
+                                    <div class="sm:col-span-4">
+                                        <label for="numServiceOrder">Número da O.S.</label>
+                                        <p-inputNumber inputId="numServiceOrder" [useGrouping]="false" formControlName="numServiceOrder" fluid />
+                                    </div>
+                                    <div class="sm:col-span-4">
+                                        <label for="numNfe">NF-e</label>
+                                        <p-inputNumber inputId="numNfe" [useGrouping]="false" formControlName="numNfe" fluid />
+                                    </div>
+                                    <div class="sm:col-span-4">
+                                        <label for="numNfse">NFS-e</label>
+                                        <p-inputNumber inputId="numNfse" [useGrouping]="false" formControlName="numNfse" fluid />
+                                    </div>
                                 </div>
                             </section>
                             <section class="border border-surface rounded-xl p-4 sm:p-5" aria-labelledby="vehicle-authorizations">
@@ -255,20 +265,21 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div class="rounded-lg bg-surface-50 dark:bg-surface-900 border border-surface p-4">
                                         <div class="flex items-center justify-between gap-2 mb-3">
-                                            <label for="nameUserExitAuth1" class="!mb-0">1ª autorização</label
-                                            ><p-tag [value]="formVehicle.controls.nameUserExitAuth1.value ? 'Registrada' : 'Pendente'" [severity]="formVehicle.controls.nameUserExitAuth1.value ? 'success' : 'secondary'" [rounded]="true" />
+                                            <label for="nameUserExitAuth1" class="!mb-0">1ª autorização</label>
+                                            <p-tag [value]="formVehicle.controls.nameUserExitAuth1.value ? 'Registrada' : 'Pendente'" [severity]="formVehicle.controls.nameUserExitAuth1.value ? 'success' : 'secondary'" [rounded]="true" />
                                         </div>
-                                        <p-inputGroup
-                                            ><input pInputText id="nameUserExitAuth1" formControlName="nameUserExitAuth1" class="w-full" placeholder="Ainda não autorizada" /><button
+                                        <p-inputGroup>
+                                            <input pInputText id="nameUserExitAuth1" formControlName="nameUserExitAuth1" class="w-full" placeholder="Ainda não autorizada" />
+                                            <button
                                                 pButton
                                                 type="button"
                                                 icon="pi pi-trash"
                                                 severity="danger"
                                                 [disabled]="vehicleExit || saving() || authorizing() || !formVehicle.controls.nameUserExitAuth1.value"
                                                 aria-label="Remover 1ª autorização"
-                                                (click)="deleteAuth1()"
-                                            ></button
-                                        ></p-inputGroup>
+                                                (click)="deleteAuth1()">
+                                            </button>
+                                        </p-inputGroup>
                                         <p class="text-xs text-muted-color mb-0 mt-2">{{ dateExitAuth1() ? (dateExitAuth1() | date: 'dd/MM/yyyy HH:mm') : 'Aguardando autorização de saída' }}</p>
                                     </div>
                                     <div class="rounded-lg bg-surface-50 dark:bg-surface-900 border border-surface p-4">
@@ -942,8 +953,7 @@
             [rowsPerPageOptions]="[5, 10, 25]"
             [showCurrentPageReport]="true"
             currentPageReportTemplate="{first}–{last} de {totalRecords} veículos"
-            [globalFilterFields]="['id', 'vehiclePlate', 'modelDescription', 'vehicleFleet', 'numServiceOrder', 'clientCompanyName', 'salespersonName', 'entryDate', 'exitDate']"
-        >
+            [globalFilterFields]="['id', 'vehiclePlate', 'modelDescription', 'vehicleFleet', 'numServiceOrder', 'clientCompanyName', 'salespersonName', 'entryDate', 'exitDate']">
             <ng-template #caption>
                 <div class="flex items-center justify-between flex-wrap gap-3">
                     <p-iconfield iconPosition="left" class="w-full sm:max-w-md">
@@ -957,8 +967,7 @@
                             class="w-full"
                             placeholder="Buscar placa, modelo, frota ou empresa"
                             aria-label="Pesquisar veículos da mesma entrada"
-                            (input)="togetherTable.filterGlobal(togetherSearch.value, 'contains')"
-                        />
+                            (input)="togetherTable.filterGlobal(togetherSearch.value, 'contains')"/>
                     </p-iconfield>
                     <p-button type="button" icon="pi pi-filter-slash" label="Limpar filtros" [text]="true" severity="secondary" (onClick)="togetherTable.clear(); togetherSearch.value = ''" />
                 </div>
@@ -969,11 +978,10 @@
                     <th pSortableColumn="vehiclePlate" class="whitespace-nowrap">Placa <p-sortIcon field="vehiclePlate" /></th>
                     <th pSortableColumn="modelDescription" class="whitespace-nowrap">Modelo <p-sortIcon field="modelDescription" /></th>
                     <th pSortableColumn="vehicleFleet" class="whitespace-nowrap">Frota <p-sortIcon field="vehicleFleet" /></th>
-                    <th pSortableColumn="numServiceOrder" class="whitespace-nowrap">Número O.S. <p-sortIcon field="numServiceOrder" /></th>
+                    <th pSortableColumn="numServiceOrder" class="whitespace-nowrap">Nro. O.S. <p-sortIcon field="numServiceOrder" /></th>
                     <th pSortableColumn="entryDate" class="whitespace-nowrap">Entrada <p-sortIcon field="entryDate" /></th>
                     <th pSortableColumn="exitDate" class="whitespace-nowrap">Saída <p-sortIcon field="exitDate" /></th>
                     <th pSortableColumn="clientCompanyName" class="whitespace-nowrap">Empresa <p-sortIcon field="clientCompanyName" /></th>
-                    <th pSortableColumn="salespersonName" class="whitespace-nowrap">Consultor <p-sortIcon field="salespersonName" /></th>
                     <th>Ação</th>
                 </tr>
             </ng-template>
@@ -992,8 +1000,8 @@
                             }
                         </div>
                     </td>
-                    <td class="font-medium">{{ vehicle.modelDescription | uppercase }}</td>
-                    <td>{{ (vehicle.vehicleFleet | uppercase) || '—' }}</td>
+                    <td class="vehicle-text">{{ vehicle.modelDescription  }}</td>
+                    <td>{{ (vehicle.vehicleFleet | uppercase)  || '—' }}</td>
                     <td>{{ vehicle.numServiceOrder || '—' }}</td>
                     <td class="whitespace-nowrap">{{ vehicle.entryDate }}</td>
                     <td class="whitespace-nowrap">{{ vehicle.exitDate || '—' }}</td>
@@ -1001,14 +1009,7 @@
                         @if (vehicle.clientCompanyName === 'FALTA') {
                             <p-tag value="Não informada" severity="warn" [rounded]="true" />
                         } @else {
-                            {{ vehicle.clientCompanyName | uppercase }}
-                        }
-                    </td>
-                    <td>
-                        @if (vehicle.salespersonName === 'FALTA') {
-                            <p-tag value="Não informado" severity="warn" [rounded]="true" />
-                        } @else {
-                            {{ vehicle.salespersonName | uppercase }}
+                           <span class="vehicle-text">{{ vehicle.clientCompanyName  }}</span> 
                         }
                     </td>
                     <td>
@@ -1020,10 +1021,10 @@
                             size="small"
                             [disabled]="vehicle.id === formVehicle.controls.id.value"
                             [ariaLabel]="'Ver atendimento do veículo ' + vehicle.vehiclePlate"
-                            (onClick)="changerVehicle(vehicle.id)"
-                        />
-                    </td></tr
-            ></ng-template>
+                            (onClick)="changerVehicle(vehicle.id)"/>
+                    </td>
+                </tr>
+            </ng-template>
             <ng-template #emptymessage>
                 <tr>
                     <td colspan="10">

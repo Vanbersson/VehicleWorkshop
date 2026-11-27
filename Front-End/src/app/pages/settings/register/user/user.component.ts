@@ -226,8 +226,8 @@ export default class UserComponent implements OnInit {
                         key: '3_99',
                         label: 'Cadastros',
                         children: [
-                            { key: '3_99_0', label: 'Mecânico' },
-                            { key: '3_99_1', label: 'Departamentos' }
+                            { key: '3_99_0', label: 'Mecânicos' },
+                            { key: '3_99_1', label: 'Cargos' }
                         ]
                     }
                 ]

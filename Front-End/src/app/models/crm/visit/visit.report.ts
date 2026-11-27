@@ -1,3 +1,9 @@
-import { Visit } from '@/app/models/crm/visit/visit';
+import { StatusVisitEnum } from './status.visit.enum';
 
-export type VisitReport = Pick<Visit, 'id' | 'clientId' | 'clientName' | 'salespersonName' | 'status' | 'dateVisit'>;
+export interface VisitReport {
+    id: number;
+    dateVisit: string | null;
+    clientName: string | null;
+    salespersonName: string | null;
+    status: StatusVisitEnum;
+}

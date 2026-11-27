@@ -6,7 +6,6 @@ import java.util.Date;
 
 public record CrmVisitReportDto(
         Integer id,
-        Integer clientId,
         String clientName,
         String salespersonName,
         StatusVisitEnum status,

@@ -2,28 +2,33 @@
     <p-toast />
     <header class="departments-header">
         <div class="departments-title">
-            <span class="departments-icon"><i class="pi pi-sitemap" aria-hidden="true"></i></span>
+            <span class="departments-icon">
+                <i class="pi pi-sitemap" aria-hidden="true"></i>
+            </span>
             <div>
                 <span class="departments-eyebrow">OFICINA · CADASTROS</span>
-                <h1>Departamentos de mecânicos</h1>
-                <p class="text-muted-color">Organize os departamentos utilizados nos cadastros e nas operações da oficina.</p>
+                <h1>Cargos dos mecânicos</h1>
+                <p class="text-muted-color">Organize os cargos utilizados nos cadastros e nas operações da oficina.</p>
             </div>
         </div>
-        <div class="header-actions"><p-button icon="pi pi-plus" label="Novo departamento" (onClick)="showNewPay()" /></div>
+        <div class="header-actions">
+            <p-button icon="pi pi-plus" label="Novo Cargo" (onClick)="showNewPay()" />
+        </div>
     </header>
     <section class="departments-panel" aria-labelledby="departmentsListTitle">
         <div class="list-heading">
             <div>
-                <span class="departments-eyebrow">CATÁLOGO DE DEPARTAMENTOS</span>
+                <span class="departments-eyebrow">CATÁLOGO DE CARGOS</span>
                 <h2 id="departmentsListTitle">
-                    Departamentos cadastrados <span class="record-count">{{ loadingDepartments() ? '…' : departments().length }}</span>
+                    Cargos cadastrados <span class="record-count">{{ loadingDepartments() ? '…' : departments().length }}</span>
                 </h2>
             </div>
             <p-button icon="pi pi-refresh" label="Atualizar" [text]="true" severity="secondary" (onClick)="init()" [loading]="loadingDepartments()" />
         </div>
         @if (loadError()) {
             <div class="list-error" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ loadError() }}</span>
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <span>{{ loadError() }}</span>
             </div>
         }
         <p-table
@@ -41,21 +46,22 @@
             [sortOrder]="-1"
             dataKey="id"
             size="small"
-            [tableStyle]="{ 'min-width': '40rem' }"
-        >
-            <ng-template #caption
-                ><div class="list-toolbar">
-                    <p-iconfield iconPosition="left" class="department-search"
-                        ><p-inputicon><i class="pi pi-search" aria-hidden="true"></i></p-inputicon
-                        ><input
+            [tableStyle]="{ 'min-width': '40rem' }">
+            <ng-template #caption>
+                <div class="list-toolbar">
+                    <p-iconfield iconPosition="left" class="department-search">
+                        <p-inputicon>
+                            <i class="pi pi-search" aria-hidden="true"></i>
+                        </p-inputicon>
+                        <input
                             #searchInput
                             pInputText
                             type="search"
-                            aria-label="Pesquisar departamentos por descrição ou código"
+                            aria-label="Pesquisar cargos por descrição ou código"
                             (input)="departmentTable.filterGlobal(searchInput.value, 'contains')"
-                            placeholder="Buscar departamento ou código"
-                            class="w-full"
-                    /></p-iconfield>
+                            placeholder="Buscar cargo ou código"
+                            class="w-full"/>
+                    </p-iconfield>
                     <div class="list-filters">
                         <p-select
                             [(ngModel)]="selectedStatus"
@@ -67,14 +73,15 @@
                             [showClear]="true"
                             (onChange)="departmentTable.filter(selectedStatus, 'status', 'equals')"
                             appendTo="body"
-                            class="status-filter"
-                        /><p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(departmentTable, searchInput)" />
-                    </div></div
-            ></ng-template>
+                            class="status-filter"/>
+                        <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(departmentTable, searchInput)" />
+                    </div>
+                </div>
+            </ng-template>
             <ng-template #header
                 ><tr>
                     <th pSortableColumn="id">Código <p-sortIcon field="id" /></th>
-                    <th pSortableColumn="description">Departamento <p-sortIcon field="description" /></th>
+                    <th pSortableColumn="description">Cargo <p-sortIcon field="description" /></th>
                     <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
                     <th class="text-right">Ação</th>
                 </tr></ng-template
@@ -85,7 +92,7 @@
                         <span class="department-code">#{{ department.id }}</span>
                     </td>
                     <td>
-                        <span class="department-name">{{ department.description | uppercase }}</span>
+                        <span class="department-name">{{ department.description }}</span>
                     </td>
                     <td><p-tag [value]="department.status" [severity]="department.status === enabled ? 'success' : 'secondary'" [icon]="department.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" /></td>
                     <td class="text-right">
@@ -117,27 +124,29 @@
     </section>
 </div>
 
-<p-dialog [header]="isNewDep ? 'Novo departamento' : 'Editar departamento'" [(visible)]="visibleDialog" [modal]="true" [draggable]="false" [style]="{ width: '32rem', maxWidth: '96vw' }" [breakpoints]="{ '640px': '96vw' }">
+<p-dialog [header]="isNewDep ? 'Novo cargo' : 'Editar cargo'" [(visible)]="visibleDialog" [modal]="true" [draggable]="false" [style]="{ width: '32rem', maxWidth: '96vw' }" [breakpoints]="{ '640px': '96vw' }">
     <form id="department-form" [formGroup]="formDep" (ngSubmit)="save()">
         <div class="dialog-intro">
             <i class="pi pi-sitemap" aria-hidden="true"></i>
             <div>
-                <h2>Dados do departamento</h2>
+                <h2>Dados do cargo</h2>
                 <p>Informe a descrição e o status do cadastro.</p>
             </div>
         </div>
-        <div class="field"><label for="department-id">Código</label><p-inputNumber inputId="department-id" [useGrouping]="false" formControlName="id" placeholder="Gerado ao salvar" fluid /></div>
         <div class="field">
-            <label for="department-name">Descrição do departamento *</label>
+            <label for="department-id">Código</label>
+            <p-inputNumber inputId="department-id" [useGrouping]="false" formControlName="id" placeholder="Gerado ao salvar" fluid />
+        </div>
+        <div class="field">
+            <label for="department-name">Descrição do cargo *</label>
             <input
                 pInputText
                 id="department-name"
+                [style]="{ 'text-transform': 'uppercase' }"
                 formControlName="description"
-                placeholder="Digite a descrição do departamento"
                 [attr.aria-invalid]="formDep.controls.description.touched && formDep.controls.description.invalid"
                 aria-describedby="department-name-hint department-name-error"
             />
-            <small id="department-name-hint" class="text-muted-color">Informe a descrição do departamento.</small>
             @if (formDep.controls.description.touched && formDep.controls.description.invalid) {
                 <small id="department-name-error" class="field-error">Informe a descrição do departamento.</small>
             }

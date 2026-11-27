@@ -16,56 +16,46 @@
             <div>
                 <span class="drivers-eyebrow">MOTORISTAS</span>
                 <h2 id="driversListTitle">
-                    Motoristas cadastrados <span class="record-count">{{ loadingDrivers() ? '…' : listDriver().length }}</span>
+                    Motoristas cadastrados <span class="record-count">{{ loadingDrivers() ? '…' : listDriver().length
+                        }}</span>
                 </h2>
             </div>
-            <p-button icon="pi pi-refresh" label="Atualizar" [text]="true" severity="secondary" (onClick)="listDrivers()" [loading]="loadingDrivers()" />
+            <p-button icon="pi pi-refresh" label="Atualizar" [text]="true" severity="secondary"
+                (onClick)="listDrivers()" [loading]="loadingDrivers()" />
         </div>
         @if (loadError()) {
-            <div class="list-error" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ loadError() }}</span>
-            </div>
+        <div class="list-error" role="alert">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ loadError() }}</span>
+        </div>
         }
-        <p-table
-            #driverTable
-            [value]="listDriver()"
-            [loading]="loadingDrivers()"
-            [rowHover]="true"
-            [paginator]="true"
-            [rows]="10"
-            [rowsPerPageOptions]="[10, 25, 50]"
-            [showCurrentPageReport]="true"
+        <p-table #driverTable [value]="listDriver()" [loading]="loadingDrivers()" [rowHover]="true" [paginator]="true"
+            [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [showCurrentPageReport]="true"
             currentPageReportTemplate="{first}–{last} de {totalRecords} motoristas"
-            [globalFilterFields]="['id', 'name', 'status', 'cpf', 'rg', 'cnhCategory']"
-            sortField="id"
-            [sortOrder]="-1"
-            dataKey="id"
-            size="small"
-            [tableStyle]="{ 'min-width': '64rem' }"
-        >
-            <ng-template #caption
-                ><div class="list-toolbar">
-                    <p-iconfield iconPosition="left" class="driver-search"
-                        ><p-inputicon><i class="pi pi-search" aria-hidden="true"></i></p-inputicon
-                        ><input #searchInput pInputText type="search" aria-label="Pesquisar motoristas por nome ou código" (input)="driverTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar motorista ou código" class="w-full"
-                    /></p-iconfield>
+            [globalFilterFields]="['id', 'name', 'status', 'cpf', 'rg', 'cnhCategory']" sortField="id" [sortOrder]="-1"
+            dataKey="id" size="small" [tableStyle]="{ 'min-width': '64rem' }">
+            <ng-template #caption>
+                <div class="list-toolbar">
+                    <p-iconfield iconPosition="left" class="driver-search">
+                        <p-inputicon>
+                            <i class="pi pi-search" aria-hidden="true"></i>
+                        </p-inputicon>
+                        <input #searchInput pInputText type="search"
+                            aria-label="Pesquisar motoristas por nome ou código"
+                            (input)="driverTable.filterGlobal(searchInput.value, 'contains')"
+                            placeholder="Buscar motorista ou código" class="w-full" />
+                    </p-iconfield>
                     <div class="list-filters">
-                        <p-select
-                            [(ngModel)]="selectedStatus"
-                            [options]="statusOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Todos os status"
-                            ariaLabel="Filtrar motoristas por status"
-                            [showClear]="true"
-                            (onChange)="driverTable.filter(selectedStatus, 'status', 'equals')"
-                            appendTo="body"
-                            class="status-filter"
-                        /><p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(driverTable, searchInput)" />
-                    </div></div
-            ></ng-template>
-            <ng-template #header
-                ><tr>
+                        <p-select [(ngModel)]="selectedStatus" [options]="statusOptions" optionLabel="label"
+                            optionValue="value" placeholder="Todos os status" ariaLabel="Filtrar motoristas por status"
+                            [showClear]="true" (onChange)="driverTable.filter(selectedStatus, 'status', 'equals')"
+                            appendTo="body" class="status-filter" />
+                        <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true"
+                            (onClick)="clearFilters(driverTable, searchInput)" />
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template #header>
+                <tr>
                     <th pSortableColumn="id">Código <p-sortIcon field="id" /></th>
                     <th pSortableColumn="name">Motorista <p-sortIcon field="name" /></th>
                     <th pSortableColumn="cpf">CPF <p-sortIcon field="cpf" /></th>
@@ -73,74 +63,76 @@
                     <th pSortableColumn="cnhCategory">CNH <p-sortIcon field="cnhCategory" /></th>
                     <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
                     <th class="text-right">Ação</th>
-                </tr></ng-template
-            >
-            <ng-template #body let-person
-                ><tr>
-                    <td>
-                        <span class="driver-code">#{{ person.id }}</span>
-                    </td>
-                    <td>
-                        <span class="driver-name">{{ person.name | uppercase }}</span>
-                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #body let-person>
+                <tr>
+                    <td class="driver-code">#{{ person.id }}</td>
+                    <td class="driver-name">{{ person.name }}</td>
                     <td>{{ maskCPF(person.cpf) }}</td>
                     <td>{{ person.rg }}</td>
                     <td>{{ person.cnhCategory | uppercase }}</td>
-                    <td><p-tag [value]="person.status" [severity]="person.status === enabled ? 'success' : 'secondary'" [icon]="person.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" /></td>
+                    <td><p-tag [value]="person.status" [severity]="person.status === enabled ? 'success' : 'secondary'"
+                            [icon]="person.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'"
+                            [rounded]="true" /></td>
                     <td class="text-right">
-                        <p-button icon="pi pi-pencil" label="Editar" severity="secondary" [text]="true" size="small" [ariaLabel]="'Editar motorista ' + person.name" (onClick)="edit(person.id)" />
-                        </td>
-                        </tr
-            ></ng-template>
-            <ng-template #emptymessage
-                ><tr>
+                        <p-button icon="pi pi-pencil" label="Editar" severity="secondary" [text]="true" size="small"
+                            [ariaLabel]="'Editar motorista ' + person.name" (onClick)="edit(person.id)" />
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
                     <td colspan="7">
                         <div class="list-empty">
-                            <span class="drivers-icon"><i class="pi" [ngClass]="loadError() ? 'pi-exclamation-circle' : listDriver().length ? 'pi-search' : 'pi-users'" aria-hidden="true"></i></span>
-                            <h3>{{ loadError() ? 'Não foi possível carregar os motoristas' : listDriver().length ? 'Nenhum motorista encontrado' : 'Cadastre seus motoristas' }}</h3>
+                            <span class="drivers-icon"><i class="pi"
+                                    [ngClass]="loadError() ? 'pi-exclamation-circle' : listDriver().length ? 'pi-search' : 'pi-users'"
+                                    aria-hidden="true"></i></span>
+                            <h3>{{ loadError() ? 'Não foi possível carregar os motoristas' : listDriver().length ?
+                                'Nenhum motorista encontrado' : 'Cadastre seus motoristas' }}</h3>
                             <p class="text-muted-color">
                                 {{
-                                    loadError()
-                                        ? 'Clique em Atualizar para tentar novamente.'
-                                        : listDriver().length
-                                          ? 'Experimente outro termo ou limpe os filtros para visualizar os registros.'
-                                          : 'Adicione um motorista para vincular aos atendimentos de veículos.'
+                                loadError()
+                                ? 'Clique em Atualizar para tentar novamente.'
+                                : listDriver().length
+                                ? 'Experimente outro termo ou limpe os filtros para visualizar os registros.'
+                                : 'Adicione um motorista para vincular aos atendimentos de veículos.'
                                 }}
                             </p>
                             @if (!listDriver().length && !loadError()) {
-                                <p-button label="Cadastrar primeiro motorista"  icon="pi pi-plus" [outlined]="true" (onClick)="newDriver()" />
+                            <p-button label="Cadastrar primeiro motorista" icon="pi pi-plus" [outlined]="true"
+                                (onClick)="newDriver()" />
                             }
                         </div>
-                    </td></tr
-            ></ng-template>
+                    </td>
+                </tr>
+            </ng-template>
         </p-table>
     </section>
 </div>
 
-<p-dialog
-    [(visible)]="visibleDialogNew"
-    [header]="formDriver.controls.id.value ? 'Editar motorista' : 'Novo motorista'"
-    [modal]="true"
-    [draggable]="false"
-    [maximizable]="true"
-    [style]="{ width: '70rem', maxWidth: '96vw' }"
-    [breakpoints]="{ '640px': '96vw' }"
-    ><form id="driver-form" [formGroup]="formDriver" (ngSubmit)="save()">
+<p-dialog [(visible)]="visibleDialogNew" [header]="formDriver.controls.id.value ? 'Editar motorista' : 'Novo motorista'"
+    [modal]="true" [draggable]="false" [maximizable]="true" [style]="{ width: '70rem', maxWidth: '96vw' }"
+    [breakpoints]="{ '640px': '96vw' }">
+    <form id="driver-form" [formGroup]="formDriver" (ngSubmit)="save()">
         <div class="grid grid-cols-12 gap-4">
             <section class="col-span-12 driver-media" aria-label="Fotos do motorista e documentos">
                 <div class="media-card">
                     <h3>Foto do motorista</h3>
                     <div class="media-preview">
                         @if (driverPhotoUrl()) {
-                            <p-image [src]="driverPhotoUrl()" alt="Foto do motorista" [preview]="true" [imageStyle]="{ width: '96px', height: '80px', objectFit: 'cover', borderRadius: '.5rem' }" />
+                        <p-image [src]="driverPhotoUrl()" alt="Foto do motorista" [preview]="true"
+                            [imageStyle]="{ width: '96px', height: '80px', objectFit: 'cover', borderRadius: '.5rem' }" />
                         } @else {
-                            <i class="pi pi-user" aria-hidden="true"></i>
+                        <i class="pi pi-user" aria-hidden="true"></i>
                         }
                     </div>
                     <div class="media-actions">
-                        <p-button type="button" icon="pi pi-camera" label="Selecionar" size="small" [text]="true" (onClick)="selectPhoto()" [ariaLabel]="'Selecionar Foto do motorista'" />
+                        <p-button type="button" icon="pi pi-camera" label="Selecionar" size="small" [text]="true"
+                            (onClick)="selectPhoto()" [ariaLabel]="'Selecionar Foto do motorista'" />
                         @if (driverPhotoUrl()) {
-                            <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="deletePhoto()" ariaLabel="Remover Foto do motorista" />
+                        <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+                            (onClick)="deletePhoto()" ariaLabel="Remover Foto do motorista" />
                         }
                     </div>
                 </div>
@@ -148,15 +140,18 @@
                     <h3>CNH · Frente</h3>
                     <div class="media-preview">
                         @if (driverPhotoDoc1Url()) {
-                            <p-image [src]="driverPhotoDoc1Url()" alt="CNH · Frente" [preview]="true" [imageStyle]="{ width: '96px', height: '80px', objectFit: 'cover', borderRadius: '.5rem' }" />
+                        <p-image [src]="driverPhotoDoc1Url()" alt="CNH · Frente" [preview]="true"
+                            [imageStyle]="{ width: '96px', height: '80px', objectFit: 'cover', borderRadius: '.5rem' }" />
                         } @else {
-                            <i class="pi pi-id-card" aria-hidden="true"></i>
+                        <i class="pi pi-id-card" aria-hidden="true"></i>
                         }
                     </div>
                     <div class="media-actions">
-                        <p-button type="button" icon="pi pi-camera" label="Selecionar" size="small" [text]="true" (onClick)="photoFile1Driver()" [ariaLabel]="'Selecionar CNH · Frente'" />
+                        <p-button type="button" icon="pi pi-camera" label="Selecionar" size="small" [text]="true"
+                            (onClick)="photoFile1Driver()" [ariaLabel]="'Selecionar CNH · Frente'" />
                         @if (driverPhotoDoc1Url()) {
-                            <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="deleteEntryFileDriver1()" ariaLabel="Remover CNH · Frente" />
+                        <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+                            (onClick)="deleteEntryFileDriver1()" ariaLabel="Remover CNH · Frente" />
                         }
                     </div>
                 </div>
@@ -164,15 +159,18 @@
                     <h3>CNH · Verso</h3>
                     <div class="media-preview">
                         @if (driverPhotoDoc2Url()) {
-                            <p-image [src]="driverPhotoDoc2Url()" alt="CNH · Verso" [preview]="true" [imageStyle]="{ width: '96px', height: '80px', objectFit: 'cover', borderRadius: '.5rem' }" />
+                        <p-image [src]="driverPhotoDoc2Url()" alt="CNH · Verso" [preview]="true"
+                            [imageStyle]="{ width: '96px', height: '80px', objectFit: 'cover', borderRadius: '.5rem' }" />
                         } @else {
-                            <i class="pi pi-id-card" aria-hidden="true"></i>
+                        <i class="pi pi-id-card" aria-hidden="true"></i>
                         }
                     </div>
                     <div class="media-actions">
-                        <p-button type="button" icon="pi pi-camera" label="Selecionar" size="small" [text]="true" (onClick)="photoFile2Driver()" [ariaLabel]="'Selecionar CNH · Verso'" />
+                        <p-button type="button" icon="pi pi-camera" label="Selecionar" size="small" [text]="true"
+                            (onClick)="photoFile2Driver()" [ariaLabel]="'Selecionar CNH · Verso'" />
                         @if (driverPhotoDoc2Url()) {
-                            <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="deleteEntryFileDriver2()" ariaLabel="Remover CNH · Verso" />
+                        <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+                            (onClick)="deleteEntryFileDriver2()" ariaLabel="Remover CNH · Verso" />
                         }
                     </div>
                 </div>
@@ -188,31 +186,40 @@
             <div class="col-span-12 md:col-span-10">
                 <label for="" class="block mb-1">Nome</label>
                 <input pInputText maxlength="100" class="uppercase w-full" formControlName="name" />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('name')?.invalid && formDriver.get('name')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('name')?.invalid && formDriver.get('name')?.touched"> Campo obrigatório
+                </small>
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">Data Nascimento</label>
-                <p-datepicker [showOnFocus]="false" [showIcon]="true" inputId="driver-birth" dateFormat="dd/mm/yy" (onInput)="applyDateMask($event)" formControlName="dateBirth" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('dateBirth')?.invalid && formDriver.get('dateBirth')?.touched"> Campo obrigatório </small>
+                <p-datepicker [showOnFocus]="false" [showIcon]="true" inputId="driver-birth" dateFormat="dd/mm/yy"
+                    (onInput)="applyDateMask($event)" formControlName="dateBirth" fluid />
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('dateBirth')?.invalid && formDriver.get('dateBirth')?.touched"> Campo
+                    obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">CPF</label>
                 <p-inputMask mask="999.999.999-99" [unmask]="true" formControlName="cpf" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('cpf')?.invalid && formDriver.get('cpf')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('cpf')?.invalid && formDriver.get('cpf')?.touched"> Campo obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">RG</label>
                 <p-inputNumber mode="decimal" [useGrouping]="false" formControlName="rg" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('rg')?.invalid && formDriver.get('rg')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('rg')?.invalid && formDriver.get('rg')?.touched"> Campo obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">Sexo</label>
                 <p-select [options]="sexos" optionLabel="type" formControlName="maleFemale" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('maleFemale')?.invalid && formDriver.get('maleFemale')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('maleFemale')?.invalid && formDriver.get('maleFemale')?.touched"> Campo
+                    obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-6">
@@ -223,19 +230,26 @@
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">Nº Registro CNH</label>
                 <p-inputNumber mode="decimal" [useGrouping]="false" formControlName="cnhRegister" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('cnhRegister')?.invalid && formDriver.get('cnhRegister')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('cnhRegister')?.invalid && formDriver.get('cnhRegister')?.touched"> Campo
+                    obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">Categoria CNH</label>
                 <input pInputText maxlength="10" class="uppercase w-full" formControlName="cnhCategory" />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('cnhCategory')?.invalid && formDriver.get('cnhCategory')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('cnhCategory')?.invalid && formDriver.get('cnhCategory')?.touched"> Campo
+                    obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-3">
                 <label for="" class="block mb-1">Validade CNH</label>
-                <p-datepicker [showOnFocus]="false" [showIcon]="true" inputId="driver-cnh-validity" dateFormat="dd/mm/yy" (onInput)="applyDateMask($event)" formControlName="cnhValidation" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('cnhValidation')?.invalid && formDriver.get('cnhValidation')?.touched"> Campo obrigatório </small>
+                <p-datepicker [showOnFocus]="false" [showIcon]="true" inputId="driver-cnh-validity"
+                    dateFormat="dd/mm/yy" (onInput)="applyDateMask($event)" formControlName="cnhValidation" fluid />
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('cnhValidation')?.invalid && formDriver.get('cnhValidation')?.touched"> Campo
+                    obrigatório </small>
             </div>
             <div class="col-span-12 md:col-span-1">
                 <label for="DDDPhoneId" class="block mb-1">DDD</label>
@@ -263,13 +277,18 @@
                     <p-inputMask id="ClientzipCode" mask="99999-999" [unmask]="true" formControlName="zipCode" fluid />
                     <button pButton type="button" icon="pi pi-search" severity="warn" (click)="searchCEP()"></button>
                 </p-inputGroup>
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('zipCode')?.invalid && formDriver.get('zipCode')?.touched"> Campo obrigatório </small>
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('zipCode')?.invalid && formDriver.get('zipCode')?.touched"> Campo obrigatório
+                </small>
             </div>
 
             <div class="col-span-12 md:col-span-9">
                 <label for="Clientaddress" class="block mb-1">Logradouro</label>
-                <input id="Clientaddress" pInputText type="text" maxlength="100" class="uppercase w-full" formControlName="address" />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('address')?.invalid && formDriver.get('address')?.touched"> Campo obrigatório </small>
+                <input id="Clientaddress" pInputText type="text" maxlength="100" class="uppercase w-full"
+                    formControlName="address" />
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('address')?.invalid && formDriver.get('address')?.touched"> Campo obrigatório
+                </small>
             </div>
             <div class="col-span-12 md:col-span-1">
                 <label for="ClientAddressNumber" class="block mb-1">Nº</label>
@@ -278,24 +297,34 @@
 
             <div class="col-span-12 md:col-span-1">
                 <label for="ClientState" class="block mb-1">UF</label>
-                <p-inputMask id="ClientState" mask="aa" [unmask]="true" class="uppercase" formControlName="state" fluid />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('state')?.invalid && formDriver.get('state')?.touched"> Campo obrigatório </small>
+                <p-inputMask id="ClientState" mask="aa" [unmask]="true" class="uppercase" formControlName="state"
+                    fluid />
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('state')?.invalid && formDriver.get('state')?.touched"> Campo obrigatório
+                </small>
             </div>
             <div class="col-span-12 md:col-span-5">
                 <label for="ClientCity" class="block mb-1">Cidade</label>
-                <input id="ClientCity" pInputText type="text" maxlength="100" class="uppercase w-full" formControlName="city" />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('city')?.invalid && formDriver.get('city')?.touched"> Campo obrigatório </small>
+                <input id="ClientCity" pInputText type="text" maxlength="100" class="uppercase w-full"
+                    formControlName="city" />
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('city')?.invalid && formDriver.get('city')?.touched"> Campo obrigatório
+                </small>
             </div>
 
             <div class="col-span-12 md:col-span-6">
                 <label for="ClientNeighborhood" class="block mb-1">Bairro</label>
-                <input id="ClientNeighborhood" pInputText type="text" maxlength="100" class="uppercase w-full" formControlName="neighborhood" />
-                <small class="text-red-500 text-sm" *ngIf="formDriver.get('neighborhood')?.invalid && formDriver.get('neighborhood')?.touched"> Campo obrigatório </small>
+                <input id="ClientNeighborhood" pInputText type="text" maxlength="100" class="uppercase w-full"
+                    formControlName="neighborhood" />
+                <small class="text-red-500 text-sm"
+                    *ngIf="formDriver.get('neighborhood')?.invalid && formDriver.get('neighborhood')?.touched"> Campo
+                    obrigatório </small>
             </div>
 
             <div class="col-span-12 md:col-span-8">
                 <label for="ClientAddressComplement" class="block mb-1">Complemento</label>
-                <input id="ClientAddressComplement" pInputText type="text" maxlength="100" class="uppercase w-full" formControlName="addressComplement" />
+                <input id="ClientAddressComplement" pInputText type="text" maxlength="100" class="uppercase w-full"
+                    formControlName="addressComplement" />
             </div>
             <div class="col-span-12 md:col-span-4">
                 <label class="block mb-1">Status</label>
@@ -320,7 +349,10 @@
             </div>
         </div>
     </form>
-    <ng-template #footer
-        ><div class="flex justify-end gap-2">
-            <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="driver-form" label="Salvar" icon="pi pi-check"></button></div></ng-template
-></p-dialog>
+    <ng-template #footer>
+        <div class="flex justify-end gap-2">
+            <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button
+                pButton type="submit" form="driver-form" label="Salvar" icon="pi pi-check"></button>
+        </div>
+    </ng-template>
+</p-dialog>

@@ -1,4 +1,5 @@
-import { registerLocaleData } from '@angular/common';
+﻿import { registerLocaleData } from '@angular/common';
+import { HttpResponse } from '@angular/common/http';
 import localePt from '@angular/common/locales/pt';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -9,16 +10,17 @@ import { of } from 'rxjs';
 import ReportVisitComponent from './report.visit.component';
 
 describe('ReportVisitComponent', () => {
-    const completed: VisitReport = { id: 12, clientId: 40, clientName: 'São José', salespersonName: 'Ana', status: StatusVisitEnum.CLOSE, dateVisit: new Date(2026, 10, 19, 12) };
-    const open: VisitReport = { id: 13, clientId: null, clientName: 'São Paulo', salespersonName: 'Bruno', status: StatusVisitEnum.OPEN, dateVisit: null };
-    let component: ReportVisitComponent;
+    const completed: VisitReport = { id: 12, clientName: 'São José', salespersonName: 'Ana', status: StatusVisitEnum.CLOSE, dateVisit: null };
     let fixture: ComponentFixture<ReportVisitComponent>;
+    let component: ReportVisitComponent;
+    let report: jasmine.Spy<VisitService['report']>;
 
     beforeEach(async () => {
         registerLocaleData(localePt);
+        report = jasmine.createSpy<VisitService['report']>('report').and.returnValue(of(new HttpResponse({ body: [completed] })));
         await TestBed.configureTestingModule({
             imports: [ReportVisitComponent],
-            providers: [{ provide: VisitService, useValue: { report: () => of([completed, open]) } }]
+            providers: [{ provide: VisitService, useValue: { report, registerSalespersons: () => of([]) } }]
         }).compileComponents();
 
         fixture = TestBed.createComponent(ReportVisitComponent);
@@ -26,50 +28,50 @@ describe('ReportVisitComponent', () => {
         await fixture.whenStable();
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
-    it('combines the visit date and client name or code with the other filters', () => {
+    it('sends the selected filters when the form is submitted and displays the returned visit', () => {
+        expect(report).not.toHaveBeenCalled();
         component.openFilters();
-        component.draft.clientSearch = 'sao';
-        component.applyFilters();
-        expect(component.rows().length).toBe(2);
+        Object.assign(component.draft, {
+            start: new Date(2026, 10, 19),
+            end: new Date(2026, 10, 20),
+            id: 12,
+            clientId: 40,
+            salespersonId: 7,
+            status: StatusVisitEnum.CLOSE
+        });
+        fixture.detectChanges();
+        const submit = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[type="submit"]');
+        expect(submit).not.toBeNull();
+        submit?.click();
 
-        component.openFilters();
-        component.draft.end = '2026-11-19';
-        component.applyFilters();
-        expect(component.rows().map(({ cells }) => cells[0])).toEqual(['12']);
-
-        component.openFilters();
-        Object.assign(component.draft, { start: '2026-11-19', clientSearch: '40', salesperson: 'Ana', status: StatusVisitEnum.CLOSE, visitCode: '12' });
-        component.applyFilters();
-        expect(component.rows().map(({ cells }) => cells[0])).toEqual(['12']);
-
-        component.openFilters();
-        component.draft.visitCode = '13';
-        component.applyFilters();
-        expect(component.rows()).toEqual([]);
-    });
-
-    it('keeps the current results while editing, canceling or submitting an invalid period', () => {
-        component.openFilters();
-        component.draft.visitCode = '12';
-        expect(component.rows().length).toBe(2);
-        component.applyFilters();
+        expect(report).toHaveBeenCalledOnceWith({
+            dateVisitStart: '2026-11-19',
+            dateVisitEnd: '2026-11-20',
+            id: 12,
+            clientId: 40,
+            salespersonId: '7',
+            status: StatusVisitEnum.CLOSE
+        });
+        expect(component.rows()).toEqual([['12', '—', 'São José', 'Ana', 'Concluída']]);
         expect(component.dialogVisible()).toBeFalse();
+    });
+
+    it('keeps the previous results and filters when an invalid period is submitted', () => {
+        component.openFilters();
+        component.draft.id = 12;
+        component.searchVisits();
 
         component.openFilters();
         component.clearDraft();
-        Object.assign(component.draft, { start: '2026-11-20', end: '2026-11-19' });
-        component.applyFilters();
+        Object.assign(component.draft, { start: new Date(2026, 10, 20), end: new Date(2026, 10, 19) });
+        component.searchVisits();
+        expect(report).toHaveBeenCalledTimes(1);
         expect(component.dialogVisible()).toBeTrue();
         expect(component.filterError()).toBeTruthy();
-        expect(component.rows().map(({ cells }) => cells[0])).toEqual(['12']);
+        expect(component.rows().map((cells) => cells[0])).toEqual(['12']);
 
-        component.dialogVisible.set(false);
         component.openFilters();
-        expect(component.draft.visitCode).toBe('12');
+        expect(component.draft.id).toBe(12);
         expect(component.filterError()).toBe('');
     });
 });

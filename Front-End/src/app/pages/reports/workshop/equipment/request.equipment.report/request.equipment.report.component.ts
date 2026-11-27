@@ -52,6 +52,7 @@ export default class RequestEquipmentReportComponent implements OnInit {
     readonly detailRows = signal<ToolControlMatMec[]>([]);
     readonly detailLoading = signal(false);
     readonly detailError = signal('');
+    filtersVisible = false;
     detailVisible = false;
     private detailVersion = 0;
     readonly statuses = [
@@ -82,15 +83,6 @@ export default class RequestEquipmentReportComponent implements OnInit {
                 .toLocaleLowerCase('pt-BR');
         const query = normalize(this.search().trim());
         return this.rows().filter((row) => normalize([row.id, row.mechanicName, this.statusLabel(row.status), this.typeLabel(row.requestType), row.categoryType, row.requestUserName, row.requestInformation].join(' ')).includes(query));
-    });
-    readonly summary = computed(() => {
-        const rows = this.visibleRows();
-        return {
-            total: rows.length,
-            open: rows.filter((row) => row.status === RequestStatus.OPEN).length,
-            delivered: rows.filter((row) => row.status === RequestStatus.DELIVERED || row.status === RequestStatus.DELIVERY_COMPLETED).length,
-            returned: rows.filter((row) => row.status === RequestStatus.RETURNED).length
-        };
     });
     ngOnInit(): void {
         void this.loadMechanics();
@@ -148,6 +140,7 @@ export default class RequestEquipmentReportComponent implements OnInit {
                 })
                 .map((row) => ({ ...row, mechanicName: this.mechanics().find((mechanic) => mechanic.id === row.mechanicId)?.name || `Mecânico #${row.mechanicId ?? '—'}` }));
             this.rows.set(rows.sort((a, b) => (b.id ?? 0) - (a.id ?? 0)));
+            this.filtersVisible = false;
         } catch {
             this.error.set('Não foi possível consultar as requisições. Tente novamente.');
         } finally {
