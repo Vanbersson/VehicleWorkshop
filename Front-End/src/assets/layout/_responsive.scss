@@ -1,4 +1,5 @@
 @media screen and (min-width: 1960px) {
+
     .layout-main,
     .landing-wrapper {
         width: 1504px;
@@ -8,6 +9,7 @@
 }
 
 @media (min-width: 992px) {
+
     .layout-wrapper {
         &.layout-overlay {
             .layout-main-container {
@@ -63,7 +65,12 @@
     }
 }
 
+
 @media (max-width: 991px) {
+   .layout-card>.layout-card-header>.layout-card-title>.title-icon {
+        display: none;
+    }
+
     .blocked-scroll {
         overflow: hidden;
     }

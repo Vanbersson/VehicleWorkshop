@@ -576,6 +576,17 @@ FOREIGN KEY(client_id) REFERENCES tb_client_company(id),
 primary key(id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_crm_attendance_manual(
+company_id INT NOT NULL,
+resale_id INT NOT NULL,
+id int NOT NULL AUTO_INCREMENT,
+status tinyint not null,
+
+FOREIGN KEY (company_id) REFERENCES tb_company(id),
+FOREIGN KEY (resale_id) REFERENCES tb_resale(id),
+PRIMARY KEY (id),
+);
+
 CREATE TABLE IF NOT EXISTS tb_crm_attendance (
 company_id INT NOT NULL,
 resale_id INT NOT NULL,
@@ -600,6 +611,7 @@ documents_notes VARCHAR(2000) NULL,
 proposal_notes VARCHAR(2000) NULL,
 approval_requested_at DATETIME(6) NULL,
 completed_at DATETIME(6) NULL,
+attendance_manual_id int,
 version BIGINT NULL,
 PRIMARY KEY (id),
 CONSTRAINT uk_attendance_visit UNIQUE (visit_id),
@@ -608,7 +620,8 @@ FOREIGN KEY (resale_id) REFERENCES tb_resale(id),
 FOREIGN KEY (visit_id) REFERENCES tb_crm_visit(id),
 FOREIGN KEY (client_id) REFERENCES tb_client_company(id),
 FOREIGN KEY (salesperson_id) REFERENCES tb_salesperson(id),
-FOREIGN KEY (cancelled_by_id) REFERENCES tb_user(id)
+FOREIGN KEY (cancelled_by_id) REFERENCES tb_user(id),
+FOREIGN KEY (attendance_manual_id) REFERENCES tb_crm_attendance_manual(id)
 ) ENGINE=InnoDB;
 
 
@@ -701,6 +714,8 @@ INDEX idx_attendance_log (attendance_id, occurred_at, id),
 CONSTRAINT fk_attendance_log
 FOREIGN KEY (attendance_id) REFERENCES tb_crm_attendance(id)
 ) ENGINE=InnoDB;
+
+
 
 -- FIM MENU CRM
 -- INICIO CONCIERGE

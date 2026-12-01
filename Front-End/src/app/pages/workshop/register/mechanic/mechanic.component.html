@@ -1,10 +1,12 @@
-<div class="mechanics-page">
+<div class="layout-card">
     <p-toast />
-    <header class="mechanics-header">
-        <div class="mechanics-title">
-            <span class="mechanics-icon"><i class="pi pi-users" aria-hidden="true"></i></span>
+    <header class="layout-card-header">
+        <div class="layout-card-title">
+            <span class="title-icon">
+                <i class="pi pi-users" aria-hidden="true"></i>
+            </span>
             <div>
-                <span class="mechanics-eyebrow">OFICINA · CADASTROS</span>
+                <span class="title-eyebrow">OFICINA · CADASTROS</span>
                 <h1>Mecânicos</h1>
                 <p class="text-muted-color">Organize a equipe de mecânicos e mantenha os cadastros da oficina atualizados.</p>
             </div>
@@ -12,18 +14,21 @@
         <div class="header-actions"><p-button icon="pi pi-plus" label="Novo mecânico" (onClick)="showNewMec()" /></div>
     </header>
     <section class="mechanics-panel" aria-labelledby="mechanicsListTitle">
-        <div class="list-heading">
+        
+        <div class="layout-list-heading">
             <div>
-                <span class="mechanics-eyebrow">CATÁLOGO DE MECÂNICOS</span>
+                <span class="title-eyebrow">CATÁLOGO DE MECÂNICOS</span>
                 <h2 id="mechanicsListTitle">
                     Mecânicos cadastrados <span class="record-count">{{ loadingMechanics() ? '…' : mechanics().length }}</span>
                 </h2>
             </div>
             <p-button icon="pi pi-refresh" label="Atualizar" [text]="true" severity="secondary" (onClick)="init()" [loading]="loadingMechanics()" />
         </div>
+
         @if (loadError()) {
             <div class="list-error" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ loadError() }}</span>
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <span>{{ loadError() }}</span>
             </div>
         }
         <p-table
@@ -41,17 +46,17 @@
             [sortOrder]="-1"
             dataKey="id"
             size="small"
-            [tableStyle]="{ 'min-width': '40rem' }"
-        >
+            [tableStyle]="{ 'min-width': '40rem' }">
             <ng-template #caption>
-                <div class="list-toolbar">
+                <div class="flex justify-between">
                     <p-iconfield iconPosition="left" class="mechanic-search">
                         <p-inputicon>
                             <i class="pi pi-search" aria-hidden="true"></i>
                         </p-inputicon>
                         <input #searchInput pInputText type="search" aria-label="Pesquisar mecânicos por nome ou código" (input)="mechanicTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar mecânico ou código" class="w-full" />
                     </p-iconfield>
-                    <div class="list-filters">
+                    
+                    <div class="flex justify-center gap-2">
                         <p-select
                             [(ngModel)]="selectedStatus"
                             [options]="statusOptions"
@@ -62,8 +67,7 @@
                             [showClear]="true"
                             (onChange)="mechanicTable.filter(selectedStatus, 'status', 'equals')"
                             appendTo="body"
-                            class="status-filter"
-                        />
+                            class="status-filter"/>
                         <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(mechanicTable, searchInput)" />
                     </div>
                 </div>
@@ -86,7 +90,7 @@
                         <span class="mechanic-name">{{ mechanic.name }}</span>
                     </td>
                     <td class="text-sm">
-                        {{ getDepartment(mechanic.id) | uppercase }}
+                        {{ getDepartment(mechanic.departmentId) | uppercase }}
                     </td>
                     <td><p-tag [value]="mechanic.status" [severity]="mechanic.status === enabled ? 'success' : 'secondary'" [icon]="mechanic.status === enabled ? 'pi pi-check-circle' : 'pi pi-minus-circle'" [rounded]="true" /></td>
                     <td class="text-right">

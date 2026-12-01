@@ -3,6 +3,6 @@ import { Component } from '@angular/core';
 @Component({
     standalone: true,
     selector: 'app-footer',
-    template: `<div class="layout-footer text-primary flex items-center justify-center">ATENA - TRUCK <strong>v3.7.20</strong></div>`
+    template: `<div class="layout-footer text-primary flex items-center justify-center">ATENA - TRUCK <strong>v3.7.21</strong></div>`
 })
 export class AppFooter {}

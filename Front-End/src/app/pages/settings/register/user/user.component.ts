@@ -255,6 +255,7 @@ export default class UserComponent implements OnInit {
                     { key: '5_1', label: 'Regiões' },
                     { key: '5_2', label: 'Agenda de visitas' },
                     { key: '5_5', label: 'Visitas' },
+                    { key: '5_6', label: 'Pedido Manual' },
                     { key: '5_3', label: 'Atendimento' },
                     {
                         key: '5_4',

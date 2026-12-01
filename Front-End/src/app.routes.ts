@@ -95,11 +95,12 @@ export const appRoutes: Routes = [
                     { path: 'regions', title: 'Regiões', loadComponent: () => import('./app/pages/crm/regions/regions.component') },
                     { path: 'visit/schedule', title: 'Agenda', loadComponent: () => import('./app/pages/crm/visit.schedule/visit.schedule.component') },
                     { path: 'visit', title: 'Visita', loadComponent: () => import('./app/pages/crm/visit/visit.component') },
+                    { path: 'attendance/manual', title: 'Pedido Manual', loadComponent: () => import('./app/pages/crm/attendance.manual/attendance.manual.component') },
                     { path: 'visit/maintenance', title: 'Registrar visita', loadComponent: () => import('./app/pages/crm/visit.maintenance/visit.maintenance.component') },
                     { path: 'new/customer/maintenance/:id', title: 'Atendimento do cliente', loadComponent: () => import('./app/pages/crm/new.customer/attendance.maintenance/attendance.maintenance.component') },
                     { path: 'new/customer', title: 'Atendimento', loadComponent: () => import('./app/pages/crm/new.customer/new.customer.component') },
                     {
-                        path: 'report', 
+                        path: 'report',
                         children: [
                             { path: 'visit', title: 'Visitas', loadComponent: () => import('./app/pages/crm/reports/report.visit/report.visit.component') },
                             { path: 'attendance', title: 'Atendimento', loadComponent: () => import('./app/pages/crm/reports/report.new.attendance/report.new.attendance.component') }
