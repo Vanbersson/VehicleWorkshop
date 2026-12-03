@@ -15,7 +15,7 @@ public class ConstantsPermission {
     public static final Integer CONCIERGE_VEHICLE_ENTRY_NOTIFICATIONS = 153;
     public static final Integer CONCIERGE_VEHICLE_EXIT_NOTIFICATIONS = 154;
 
-    //BUDGET
+    //BUDGET CONCIERGE
     public static final Integer CREATE_BUDGET_ALL_SALESPERSON = 150;
     public static final Integer UPDATE_BUDGET_ALL_SALESPERSON = 151;
     public static final Integer LIST_BUDGET_ALL_SALESPERSON = 152;
@@ -23,13 +23,15 @@ public class ConstantsPermission {
     //WORKSHOP
     public static final Integer EDIT_QTD_MATERIAL = 300;
 
-    public static final Integer CREATE_ATTENDANCE_ALL_SALESPERSON = 402;
-
-    public static final Integer CREATE_AGENDA_ALL_SALESPERSON = 403;
-    public static final Integer REGISTER_VISIT_ALL_SALESPERSON = 404;
-
     //CRM
     public static final Integer  LIST_VISIT_ALL_SALESPERSON = 400;
     public static final Integer  LIST_AGENDA_ALL_SALESPERSON = 401;
+    public static final Integer CREATE_ATTENDANCE_ALL_SALESPERSON = 402;
+    public static final Integer CREATE_AGENDA_ALL_SALESPERSON = 403;
+    public static final Integer REGISTER_VISIT_ALL_SALESPERSON = 404;
+
+    public static final Integer LIST_MANUAL_ALL_SALESPERSON = 405;
+    public static final Integer CREATE_MANUAL_ALL_SALESPERSON = 406;
+    public static final Integer EDIT_MANUAL_ALL_SALESPERSON = 407;
 
 }

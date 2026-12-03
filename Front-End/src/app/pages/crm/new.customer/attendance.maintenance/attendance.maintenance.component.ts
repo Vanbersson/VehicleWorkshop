@@ -1,4 +1,3 @@
-import { ManualOrderComponent } from '@/app/pages/crm/new.customer/manual.order/manual.order.component';
 import { AttendanceLogsComponent } from '@/app/pages/crm/new.customer/attendance.logs/attendance.logs.component';
 import { AttendancePaymentComponent } from '@/app/pages/crm/new.customer/attendance.payment/attendance.payment.component';
 import { parseAttendanceDate, serializeAttendanceDate } from '@/app/models/crm/attendance.date';
@@ -13,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { lastValueFrom } from 'rxjs';
+import { finalize, lastValueFrom } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { SelectModule } from 'primeng/select';
@@ -41,11 +40,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ISalespersonType } from '@/app/interfaces/salesperson/i.salesperson.type';
 import { YesNotEnum } from '@/app/models/yes.not.enum';
 import { SalespersonService } from '@/app/services/salesperson/salesperson.service';
+import { AttendanceManualService } from '@/app/services/crm/attendance.manual.service';
+import type { IAttendanceManualSummary } from '@/app/interfaces/crm/attendance.manual/i.attendance.manual.summary';
+
+const manualOrderCurrency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
 @Component({
     selector: 'p-attendance-maintenance',
     standalone: true,
     imports: [
-        ManualOrderComponent,
         AttendanceLogsComponent,
         InputTextModule,
         CommonModule,
@@ -70,6 +73,11 @@ import { SalespersonService } from '@/app/services/salesperson/salesperson.servi
     providers: [MessageService, ConfirmationService]
 })
 export default class AttendanceMaintenanceComponent implements OnInit {
+    private readonly manualOrderService = inject(AttendanceManualService);
+    private readonly manualOrders = signal<IAttendanceManualSummary[]>([]);
+    readonly loadingManualOrders = signal(false);
+    readonly manualOrdersError = signal(false);
+
     readonly isNew = signal(false);
     private readonly destroyRef = inject(DestroyRef);
     private readonly confirmations = inject(ConfirmationService);
@@ -99,6 +107,21 @@ export default class AttendanceMaintenanceComponent implements OnInit {
     readonly selectedClientName = signal('');
 
     readonly selectedClientId = signal<number | null>(null);
+    readonly manualOrderOptions = computed(() => {
+        const clientId = this.selectedClientId();
+        const linkedId = this.editing()?.attendanceManualId;
+        const options = this.manualOrders()
+            .filter((order) => (clientId !== null && order.clientId === clientId) || order.id === linkedId)
+            .filter((order) => order.status === 'open')
+            .map((order) => ({
+                id: order.id,
+                label: `#${order.id} · ${order.product || 'Sem descrição do produto'} · ${manualOrderCurrency.format(order.total)}`
+            }));
+        if (linkedId != null && !options.some((option) => option.id === linkedId)) {
+            options.unshift({ id: linkedId, label: `#${linkedId}` });
+        }
+        return options;
+    });
 
     readonly originVisit = signal<Visit | null>(null);
 
@@ -214,6 +237,7 @@ export default class AttendanceMaintenanceComponent implements OnInit {
     readonly budgetAttendance = signal<CustomerAttendance | null>(null);
 
     readonly form = new FormGroup({
+        attendanceManualId: new FormControl<number | null>(null),
         expectedDeliveryDate: new FormControl<Date | null>(null),
         scheduledDeliveryDate: new FormControl<Date | null>(null),
         pickupDate: new FormControl<Date | null>(null),
@@ -235,6 +259,7 @@ export default class AttendanceMaintenanceComponent implements OnInit {
         this.selectedClientId.set(item.clientId);
         this.selectedClientName.set(item.clientName);
         this.form.reset({
+            attendanceManualId: item.attendanceManualId ?? null,
             scheduledDeliveryDate: parseAttendanceDate(item.scheduledDeliveryDate),
             pickupDate: parseAttendanceDate(item.pickupDate),
             expectedDeliveryDate: parseAttendanceDate(item.expectedDeliveryDate),
@@ -255,6 +280,7 @@ export default class AttendanceMaintenanceComponent implements OnInit {
         if (client.id === this.selectedClientId()) return;
         this.selectedClientId.set(client.id);
         this.selectedClientName.set(client.name);
+        this.form.controls.attendanceManualId.setValue(null);
         this.form.markAsDirty();
         // On the final step, linking a client must not bypass completion confirmation.
         if (this.activeEditStep() === this.workflow.length) {
@@ -359,11 +385,14 @@ export default class AttendanceMaintenanceComponent implements OnInit {
         this.saving.set(true);
         this.saveError.set('');
         try {
+            const { attendanceManualId, ...formValues } = this.form.getRawValue();
             const result = await lastValueFrom(
                 this.service.update({
                     id: item.id,
                     version: item.version,
-                    ...this.form.getRawValue(),
+                    ...formValues,
+                    ...(attendanceManualId != null && attendanceManualId !== item.attendanceManualId ? { attendanceManualId } : {}),
+                    ...(attendanceManualId === null && item.attendanceManualId != null ? { clearAttendanceManual: true } : {}),
                     expectedDeliveryDate: serializeAttendanceDate(this.form.controls.expectedDeliveryDate.value),
                     scheduledDeliveryDate: serializeAttendanceDate(this.form.controls.scheduledDeliveryDate.value),
                     pickupDate: serializeAttendanceDate(this.form.controls.pickupDate.value),
@@ -378,6 +407,7 @@ export default class AttendanceMaintenanceComponent implements OnInit {
             this.selectedClientId.set(result.clientId);
             this.selectedClientName.set(result.clientName);
             this.form.controls.salespersonId.setValue(result.salespersonId);
+            this.form.controls.attendanceManualId.setValue(result.attendanceManualId ?? null);
             this.form.controls.status.setValue(result.status);
             this.form.markAsPristine();
             if (nextStep) {
@@ -434,8 +464,25 @@ export default class AttendanceMaintenanceComponent implements OnInit {
             else if (this.attendanceId) {
                 void this.loadDetail();
                 void this.loadSalespersons();
+                this.loadManualOrders();
             } else this.detailError.set('Código de atendimento inválido.');
         });
+    }
+
+    loadManualOrders(): void {
+        if (this.loadingManualOrders()) return;
+        this.loadingManualOrders.set(true);
+        this.manualOrdersError.set(false);
+        this.manualOrderService
+            .list()
+            .pipe(
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => this.loadingManualOrders.set(false))
+            )
+            .subscribe({
+                next: (orders) => this.manualOrders.set(orders),
+                error: () => this.manualOrdersError.set(true)
+            });
     }
 
     async loadSalespersons(): Promise<void> {
@@ -500,9 +547,16 @@ export default class AttendanceMaintenanceComponent implements OnInit {
     }
     budgetSaved(item: CustomerAttendance): void {
         if (this.editing()?.id !== item.id) return;
+        const manualOrder = this.form.controls.attendanceManualId;
+        const pendingManualOrderId = manualOrder.value;
+        const manualOrderChanged = manualOrder.dirty;
         this.editing.set(item);
         const selectedStep = this.activeEditStep();
         this.resetEditForm(item);
+        if (manualOrderChanged && !this.readOnly()) {
+            manualOrder.setValue(pendingManualOrderId);
+            manualOrder.markAsDirty();
+        }
         this.activeEditStep.set(selectedStep);
         if (!this.readOnly() && (selectedStep !== 1 || this.originVisit())) this.form.controls.status.setValue(this.workflow[selectedStep - 1].value);
         this.messages.add({ severity: 'success', summary: 'Orçamento salvo', detail: 'Os produtos e valores foram salvos no atendimento.' });

@@ -39,9 +39,12 @@ export interface CustomerAttendance {
     expectedDeliveryDate?: string | null;
     scheduledDeliveryDate?: string | null;
     pickupDate?: string | null;
+    attendanceManualId?: number | null;
 }
 
 export interface AttendanceUpdate {
+    attendanceManualId?: number | null;
+    clearAttendanceManual?: boolean;
     expectedDeliveryDate?: string | null;
     scheduledDeliveryDate?: string | null;
     pickupDate?: string | null;

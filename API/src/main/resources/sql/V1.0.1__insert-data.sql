@@ -59,7 +59,8 @@ VALUES
 (401,'Lista as agendas de todos os vendedores','CRM'),
 (402,'Criar atendimento para todos os vendedores','CRM'),
 (403,'Criar agendamento para todos os vendedores','CRM'),
-(404,'Registrar visita para todos os vendedores','CRM');
+(404,'Registrar visita para todos os vendedores','CRM'),
+(405,'Lista pedido manual de todos os vendedores','CRM');
 
 INSERT INTO `tb_menu`
 (`id`, `description`)
@@ -116,6 +117,7 @@ VALUES
 ('5_0','CRM'),
 ('5_1','Regiões'),
 ('5_2','Agenda de visitas'),
+('5_6','Pedido Manual'),
 ('5_3','Atendimento'),
 ('5_4','Relatórios'),
 ('5_4_0','Visitas'),

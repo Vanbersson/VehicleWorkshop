@@ -1,4 +1,5 @@
 package com.concierge.apiconcierge.controllers.crm;
+import com.concierge.apiconcierge.controllers.crm.attendance.ProposalDocumentShareController;
 import com.concierge.apiconcierge.services.crm.attendance.*;
 import com.concierge.apiconcierge.services.auth.TokenService;
 import com.concierge.apiconcierge.models.crm.attendance.AttendanceDocument;

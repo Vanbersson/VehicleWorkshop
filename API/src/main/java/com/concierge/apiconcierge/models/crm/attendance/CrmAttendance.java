@@ -22,6 +22,8 @@ public class CrmAttendance {
     private Integer visitId;
     @Column(name = "client_id")
     private Integer clientId;
+    @Column(name = "attendance_manual_id")
+    private Integer attendanceManualId;
     @Column(name = "client_name", nullable = false)
     private String clientName;
     @Column(name = "salesperson_id", nullable = false)

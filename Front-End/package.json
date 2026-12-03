@@ -1,6 +1,6 @@
 {
     "name": "workshop",
-    "version": "3.7.21",
+    "version": "3.8.23",
     "scripts": {
         "ng": "ng",
         "start": "ng serve",

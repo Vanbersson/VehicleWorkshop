@@ -1,0 +1,89 @@
+@if (contractId === null) {
+    <div class="mb-4">
+        <app-filterclient buttonLabel="Selecionar cliente" [highlighted]="true" [isDisabled]="saving" (outputClient)="selectClient($event)" />
+    </div>
+    <div [formGroup]="form" id="manualOrderForm">
+        @for (section of sections; track section.title) {
+            <fieldset class="border border-surface rounded-xl p-4 mb-4" [disabled]="saving">
+                <legend class="font-semibold px-2">{{ section.title }}</legend>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @for (field of section.fields; track field.key) {
+                        <div [class.md:col-span-2]="field.key === 'notes'">
+                            <label class="block text-sm font-medium mb-2" [for]="field.key === 'seller' ? 'manual-salesperson' : 'manual-' + field.key"
+                                >{{ field.label }}{{ form.controls[field.key].hasValidator(requiredValidator) ? ' *' : '' }}</label
+                            >
+                            @if (field.key === 'contract') {
+                                <input pInputText id="manual-contract" class="w-full" [value]="initialOrder?.id ?? 'Gerado ao salvar'" readonly />
+                            } @else if (field.key === 'seller') {
+                                <p-select
+                                    inputId="manual-salesperson"
+                                    [options]="salespersons()"
+                                    [formControl]="salespersonSelection"
+                                    optionLabel="name"
+                                    dataKey="id"
+                                    [filter]="true"
+                                    filterBy="name"
+                                    [showClear]="true"
+                                    [loading]="loadingSalespersons()"
+                                    placeholder="Selecione um vendedor"
+                                    emptyMessage="Nenhum vendedor disponível"
+                                    appendTo="body"
+                                    fluid
+                                />
+                                @if (salespersonLoadError()) {
+                                    <small class="block text-red-600 mt-2" role="alert">Não foi possível carregar os vendedores.</small>
+                                    <p-button label="Tentar novamente" [text]="true" size="small" (onClick)="loadSalespersons()" />
+                                }
+                            } @else if (field.multiple) {
+                                <p-multiselect [inputId]="'manual-' + field.key" [options]="field.options ?? []" [formControl]="supportControls[field.key]" placeholder="Selecione os suportes" appendTo="body" fluid />
+                            } @else if (field.options) {
+                                <p-select [inputId]="'manual-' + field.key" [options]="field.options" [formControlName]="field.key" [showClear]="true" placeholder="Selecione" appendTo="body" fluid />
+                            } @else if (field.numeric) {
+                                <p-inputnumber [inputId]="'manual-' + field.key" [formControlName]="field.key" [min]="0" [maxFractionDigits]="field.key === 'quantity' ? 3 : field.key.toLowerCase().includes('quantity') ? 0 : 2" locale="pt-BR" fluid />
+                            } @else if (field.key === 'notes') {
+                                <textarea pTextarea [id]="'manual-' + field.key" [formControlName]="field.key" rows="3" class="w-full"> </textarea>
+                            } @else {
+                                <input
+                                    pInputText
+                                    [id]="'manual-' + field.key"
+                                    [formControlName]="field.key"
+                                    [readOnly]="field.key === 'client'"
+                                    [style.border-color]="form.controls[field.key].hasValidator(requiredValidator) ? '#dc2626' : null"
+                                    [attr.aria-required]="form.controls[field.key].hasValidator(requiredValidator)"
+                                    class="w-full"
+                                />
+                            }
+                            @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
+                                <small class="text-red-600">
+                                    {{ field.numeric ? 'Informe um valor maior ou igual a zero.' : 'Campo obrigatório.' }}
+                                </small>
+                            }
+                        </div>
+                    }
+                </div>
+            </fieldset>
+        }
+    </div>
+}
+
+<div class="w-full">
+    @if (printError()) {
+        <p class="text-red-600 text-left" role="alert">{{ printError() }}</p>
+    }
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="text-left text-sm">
+            Produto: <strong>{{ totals.product | currency: 'BRL' }}</strong> · Pneus: <strong>{{ totals.tires | currency: 'BRL' }}</strong> <br />Total do pedido:
+            <strong>
+                {{ totals.total | currency: 'BRL' }}
+            </strong>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <p-button label="Fechar" severity="secondary" [text]="true" [disabled]="saving || printing()" (onClick)="closeRequested.emit()" />
+            @if (contractId === null) {
+                <p-button label="Salvar pedido" icon="pi pi-check" [loading]="saving" [disabled]="printing()" (onClick)="save()" />
+            }
+            <p-button label="Cancelar pedido" icon="pi pi-times" severity="danger" [text]="true" [disabled]="saving || printing() || (contractId === null && !initialOrder)" (onClick)="cancelRequested.emit()" />
+            <p-manual-order-print #printer [printing]="printing()" [disabled]="saving || (contractId === null && !initialOrder)" (printRequested)="print(printer)" (printError)="printError.set($event)" />
+        </div>
+    </div>
+</div>

@@ -17,6 +17,7 @@ import com.concierge.apiconcierge.repositories.clientcompany.IClientCompanyRepos
 import com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceDocumentRepository;
 import com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceLogRepository;
 import com.concierge.apiconcierge.repositories.crm.attendance.IAttendanceQuoteRepository;
+import com.concierge.apiconcierge.repositories.crm.manual.IAttendanceManualRepository;
 import com.concierge.apiconcierge.repositories.crm.attendance.ICustomerAttendanceRepository;
 import com.concierge.apiconcierge.repositories.crm.visit.ICrmVisitRepository;
 import com.concierge.apiconcierge.repositories.permission.IPermissionUserRepository;
@@ -37,6 +38,8 @@ import static com.concierge.apiconcierge.util.ConstantsPermission.CREATE_ATTENDA
 public class CustomerAttendanceService {
     @Autowired
     private ICustomerAttendanceRepository repository;
+    @Autowired
+    private IAttendanceManualRepository attendanceManualRepository;
     @Autowired
     private IAttendanceLogRepository logRepository;
     @Autowired
@@ -154,6 +157,16 @@ public class CustomerAttendanceService {
                 throw new BusinessException("Selecione um vendedor habilitado nesta empresa e revenda.");
             attendance.setSalespersonId(salesperson.getId());
             attendance.setSalespersonName(salesperson.getName());
+        }
+        if (data.attendanceManualId() != null) {
+            var manualOrder = attendanceManualRepository
+                    .findOneByCompanyIdAndResaleIdAndId(user.getCompanyId(), user.getResaleId(), data.attendanceManualId())
+                    .orElseThrow(() -> new BusinessException("Pedido manual não encontrado nesta empresa e revenda."));
+            if (!Objects.equals(manualOrder.getClientId(), effectiveClientId))
+                throw new BusinessException("Selecione um pedido manual do cliente deste atendimento.");
+            attendance.setAttendanceManualId(manualOrder.getId());
+        } else if (Boolean.TRUE.equals(data.clearAttendanceManual()) || !Objects.equals(effectiveClientId, attendance.getClientId())) {
+            attendance.setAttendanceManualId(null);
         }
         if (data.clientId() != null && !Objects.equals(data.clientId(), attendance.getClientId())) {
             var client = clientRepository.filterId(user.getCompanyId(), user.getResaleId(), data.clientId());

@@ -1,1 +1,185 @@
-<p>attendance.manual.component works!</p>
+<div class="orders-page">
+    <header class="orders-header">
+        <div class="orders-title">
+            <span class="orders-icon"><i class="pi pi-clipboard" aria-hidden="true"></i></span>
+            <div>
+                <span class="orders-eyebrow">CRM . PEDIDO MANUAL</span>
+                <h1>Pedido manual</h1>
+                <p class="text-muted-color">Crie e gerencie seus pedidos de forma rápida</p>
+            </div>
+        </div>
+        <p-button label="Novo pedido" icon="pi pi-plus" [disabled]="loading() || openingOrder()" (onClick)="openDialog()" />
+    </header>
+
+    <section class="orders-panel" aria-labelledby="attendance-manual-title">
+        <div class="list-heading">
+            <h2 id="attendance-manual-title">
+                Pedidos cadastrados <span class="record-count">{{ loading() ? '…' : orders().length }}</span>
+            </h2>
+            <p-button label="Atualizar" icon="pi pi-refresh" severity="secondary" [text]="true" [loading]="loading()" [disabled]="openingOrder()" (onClick)="loadOrders()" />
+        </div>
+
+        @if (listError()) {
+            <div class="list-error" role="alert">
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <span>Não foi possível carregar os pedidos manuais. Clique em Atualizar para tentar novamente.</span>
+            </div>
+        }
+        @if (orderError()) {
+            <div class="list-error" role="alert">
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ orderError() }}</span>
+            </div>
+        }
+
+        <p-table
+            #ordersTable
+            [value]="orders()"
+            [loading]="loading()"
+            [rowHover]="true"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords} pedidos"
+            [globalFilterFields]="['id', 'client', 'seller', 'product']"
+            sortField="id"
+            [sortOrder]="-1"
+            dataKey="id"
+            size="small"
+            [tableStyle]="{ 'min-width': '55rem' }"
+        >
+            <ng-template #caption>
+                <div class="list-toolbar">
+                    <p-iconfield iconPosition="left" class="order-search">
+                        <p-inputicon>
+                            <i class="pi pi-search" aria-hidden="true"></i>
+                        </p-inputicon>
+                        <input
+                            #searchInput
+                            pInputText
+                            type="search"
+                            aria-label="Buscar pedidos por contrato, cliente, vendedor ou produto"
+                            placeholder="Buscar contrato, cliente, vendedor ou produto"
+                            class="w-full"
+                            (input)="ordersTable.filterGlobal(searchInput.value.trim(), 'contains')"
+                        />
+                    </p-iconfield>
+                    <div class="list-filters">
+                        <p-select
+                            [(ngModel)]="selectedStatus"
+                            [options]="statusOptions"
+                            optionLabel="label"
+                            optionValue="value"
+                            placeholder="Todos os status"
+                            ariaLabel="Filtrar pedidos por status"
+                            [showClear]="true"
+                            (onChange)="ordersTable.filter(selectedStatus, 'status', 'equals')"
+                            appendTo="body"
+                            class="status-filter"
+                        />
+                        <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(ordersTable, searchInput)" />
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template #header>
+                <tr>
+                    <th scope="col" pSortableColumn="id">Nº do contrato <p-sortIcon field="id" /></th>
+                    <th scope="col">Data</th>
+                    <th scope="col" pSortableColumn="client">Cliente <p-sortIcon field="client" /></th>
+                    <th scope="col">Responsável pelas vendas</th>
+                    <th scope="col">Produto</th>
+                    <th scope="col" pSortableColumn="total">Total <p-sortIcon field="total" /></th>
+                    <th scope="col" pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+                    <th scope="col" class="text-right">Ações</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-order>
+                <tr>
+                    <td>
+                        <span class="order-code">#{{ order.id }}</span>
+                    </td>
+                    <td>{{ order.date || '—' }}</td>
+                    <td>
+                        <span class="client-name">{{ order.client || '—' }}</span>
+                    </td>
+                    <td class="salesperson-name">{{ order.seller || '—' }}</td>
+                    <td>{{ order.product || '—' }}</td>
+                    <td class="order-total">{{ order.total | currency: 'BRL' }}</td>
+                    <td>
+                        @if (statusPresentation(order.status); as status) {
+                            <p-tag [value]="status.label" [severity]="status.severity" [rounded]="true" />
+                        }
+                    </td>
+                    <td>
+                        @if (order.status === 'open') {
+                            <div class="row-actions">
+                                <p-button label="Editar" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" [ariaLabel]="'Editar pedido ' + order.id" [disabled]="loading() || openingOrder()" (onClick)="openOrder(order.id, 'edit')" />
+                                <p-button
+                                    label="Imprimir"
+                                    icon="pi pi-print"
+                                    severity="secondary"
+                                    size="small"
+                                    [text]="true"
+                                    [ariaLabel]="'Imprimir pedido ' + order.id"
+                                    [disabled]="loading() || openingOrder()"
+                                    (onClick)="openOrder(order.id, 'print')"
+                                />
+                            </div>
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                @if (!loading() && !listError()) {
+                    <tr>
+                        <td colspan="8">
+                            <div class="list-empty">
+                                <span class="orders-icon"><i class="pi" [class.pi-search]="orders().length" [class.pi-clipboard]="!orders().length" aria-hidden="true"></i></span>
+                                <h3>{{ orders().length ? 'Nenhum pedido encontrado' : 'Nenhum pedido manual cadastrado' }}</h3>
+                                @if (orders().length) {
+                                    <p class="text-muted-color">Altere a busca ou limpe os filtros.</p>
+                                } @else {
+                                    <p-button label="Cadastrar primeiro pedido" icon="pi pi-plus" [outlined]="true" [disabled]="openingOrder()" (onClick)="openDialog()" />
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </ng-template>
+        </p-table>
+    </section>
+</div>
+
+<p-dialog
+    [header]="mode() === 'edit' ? 'Editar pedido manual' : mode() === 'print' ? 'Imprimir pedido manual' : 'Novo pedido manual'"
+    [(visible)]="dialogVisible"
+    [modal]="true"
+    [draggable]="false"
+    [closable]="!saving() && !cancellationVisible()"
+    [closeOnEscape]="!saving() && !cancellationVisible()"
+    [style]="{ width: '76rem', maxWidth: '96vw' }"
+>
+    @if (dialogVisible()) {
+        @if (saveError()) {
+            <p class="text-red-600" role="alert">{{ saveError() }}</p>
+        }
+        @if (contractId(); as id) {
+            <p role="status">{{ mode() === 'create' ? 'Pedido cadastrado. ' : mode() === 'edit' ? 'Pedido atualizado. ' : '' }}Contrato nº {{ id }}.</p>
+        }
+        <p-manual-order [saving]="saving()" [contractId]="contractId()" [initialOrder]="selectedOrder()" (saveRequested)="save($event)" (closeRequested)="dialogVisible.set(false)" (cancelRequested)="openCancellation()" />
+    }
+</p-dialog>
+
+<p-dialog header="Cancelar pedido manual" [(visible)]="cancellationVisible" [modal]="true" [draggable]="false" [closable]="!cancelling()" [closeOnEscape]="!cancelling()" appendTo="body" [style]="{ width: '32rem', maxWidth: '96vw' }">
+    <form (ngSubmit)="cancelOrder()" class="flex flex-col gap-3">
+        <label for="manual-cancellation-reason">Motivo do cancelamento</label>
+        <textarea pTextarea id="manual-cancellation-reason" name="cancellationReason" [(ngModel)]="cancellationReason" [readonly]="cancelling()" rows="4" maxlength="2000" required class="w-full"></textarea>
+        @if (cancellationError()) {
+            <p class="m-0 text-red-600" role="alert">{{ cancellationError() }}</p>
+        }
+        <div class="flex flex-wrap justify-end gap-2">
+            <p-button type="button" label="Voltar" severity="secondary" [text]="true" [disabled]="cancelling()" (onClick)="cancellationVisible.set(false)" />
+            <p-button type="submit" label="Confirmar cancelamento" severity="danger" [loading]="cancelling()" [disabled]="!cancellationReason.trim()" />
+        </div>
+    </form>
+</p-dialog>

@@ -25,6 +25,7 @@ import com.concierge.apiconcierge.repositories.user.IUserRepository;
 import com.concierge.apiconcierge.util.ConstantsMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -98,7 +99,7 @@ public class CrmVisitService implements ICrmVisitService {
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public AttendanceResponseDto generateAttendance(Integer id, String emailUser) {
         User user = userRepository.loginEmail(emailUser);
         if (user == null || user.getStatus() == StatusEnableDisable.Desabilitado)
@@ -163,7 +164,7 @@ public class CrmVisitService implements ICrmVisitService {
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public MessageResponse agendaUpdate(SalespersonVisitAgendaUpdateDto v, String emailUser) {
         User user = this.userRepository.loginEmail(emailUser);
         if (user == null || user.getStatus() == StatusEnableDisable.Desabilitado)
