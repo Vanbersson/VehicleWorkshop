@@ -1,9 +1,11 @@
 :host {
     display: block;
+
     .regions-page {
         max-width: 95rem;
         margin: 0 auto;
     }
+
     .regions-header,
     .list-heading,
     .list-toolbar {
@@ -13,9 +15,11 @@
         gap: 1rem;
         flex-wrap: wrap;
     }
+
     .regions-header {
         margin-bottom: 1.75rem;
     }
+
     .regions-title,
     .header-actions,
     .list-filters {
@@ -23,9 +27,11 @@
         align-items: center;
         gap: 0.85rem;
     }
+
     .header-actions {
         flex-wrap: wrap;
     }
+
     .regions-icon {
         display: inline-flex;
         align-items: center;
@@ -38,27 +44,32 @@
         background: color-mix(in srgb, var(--p-primary-color) 10%, transparent);
         font-size: 1.25rem;
     }
+
     .regions-eyebrow {
         color: var(--text-color-secondary);
         font-size: 0.65rem;
         font-weight: 700;
         letter-spacing: 0.1em;
     }
+
     h1 {
         font-size: clamp(1.5rem, 2.5vw, 2rem);
         font-weight: 700;
         margin: 0.25rem 0 0.4rem;
         letter-spacing: -0.035em;
     }
+
     h2 {
         font-size: 1.2rem;
         font-weight: 650;
         margin: 0.4rem 0 0;
     }
+
     .regions-header p {
         margin: 0;
         line-height: 1.6;
     }
+
     .regions-panel {
         min-width: 0;
         padding: 1.5rem;
@@ -66,9 +77,11 @@
         border-radius: 1.25rem;
         background: var(--surface-card);
     }
+
     .list-heading {
         margin-bottom: 1.25rem;
     }
+
     .record-count {
         display: inline-block;
         font-size: 0.75rem;
@@ -79,22 +92,27 @@
         background: var(--surface-ground);
         vertical-align: middle;
     }
+
     .list-toolbar {
         padding: 0.25rem 0;
     }
+
     .region-search {
         flex: 1;
         min-width: 15rem;
         max-width: 30rem;
     }
+
     .status-filter {
         width: 13rem;
     }
+
     .region-code {
         font-variant-numeric: tabular-nums;
         color: var(--text-color-secondary);
         font-size: 0.85rem;
     }
+
     .region-name {
         display: block;
         font-weight: 600;
@@ -102,6 +120,7 @@
         max-width: 24rem;
         overflow-wrap: anywhere;
     }
+
     .list-empty {
         display: flex;
         flex-direction: column;
@@ -109,15 +128,18 @@
         text-align: center;
         padding: 3rem 1rem;
     }
+
     .list-empty h3 {
         font-size: 1.15rem;
         margin: 1rem 0 0;
     }
+
     .list-empty p {
         margin: 0.6rem 0 1.25rem;
         max-width: 30rem;
         line-height: 1.6;
     }
+
     .list-error {
         display: flex;
         align-items: center;
@@ -128,31 +150,38 @@
         border: 1px solid currentColor;
         margin-bottom: 1rem;
     }
+
     @media (max-width: 720px) {
         .list-toolbar {
             align-items: stretch;
             flex-direction: column;
         }
+
         .region-search {
             max-width: none;
             min-width: 0;
         }
+
         .list-filters {
             justify-content: space-between;
             flex-wrap: wrap;
         }
+
         .status-filter {
             flex: 1;
             min-width: 10rem;
         }
     }
+
     @media (max-width: 540px) {
         .regions-panel {
             padding: 1rem;
         }
-        .regions-title > .regions-icon {
+
+        .regions-title>.regions-icon {
             display: none;
         }
+
         .header-actions {
             width: 100%;
         }
@@ -165,36 +194,11 @@
     gap: 0.5rem;
     margin-bottom: 1.25rem;
 }
-.field > label,
-legend {
-    font-size: 0.85rem;
-    font-weight: 600;
-}
+
 .field-error {
     color: var(--p-red-500);
 }
-.choice-box {
-    border: 1px solid var(--surface-border);
-    border-radius: 0.6rem;
-    padding: 0.85rem 1rem;
-    margin: 0;
-}
-legend {
-    padding: 0 0.35rem;
-}
-.choices,
-.choices > div {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-.choices > div {
-    gap: 0.5rem;
-}
-.choices label {
-    cursor: pointer;
-}
+
 .dialog-intro {
     display: flex;
     gap: 1rem;
@@ -204,14 +208,17 @@ legend {
     border-radius: 0.75rem;
     margin-bottom: 1.5rem;
 }
-.dialog-intro > i {
+
+.dialog-intro>i {
     font-size: 1.5rem;
     color: var(--p-primary-color);
 }
+
 .dialog-intro h2 {
     font-size: 1rem;
     margin: 0;
 }
+
 .dialog-intro p {
     font-size: 0.85rem;
     color: var(--text-color-secondary);

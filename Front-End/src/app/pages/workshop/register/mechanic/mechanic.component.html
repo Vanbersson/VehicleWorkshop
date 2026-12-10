@@ -11,9 +11,11 @@
                 <p class="text-muted-color">Organize a equipe de mecânicos e mantenha os cadastros da oficina atualizados.</p>
             </div>
         </div>
-        <div class="header-actions"><p-button icon="pi pi-plus" label="Novo mecânico" (onClick)="showNewMec()" /></div>
+        <div>
+            <p-button icon="pi pi-plus" label="Novo mecânico" (onClick)="showNewMec()" />
+        </div>
     </header>
-    <section class="mechanics-panel" aria-labelledby="mechanicsListTitle">
+    <section class="layout-list-panel" aria-labelledby="mechanicsListTitle">
         
         <div class="layout-list-heading">
             <div>
@@ -48,15 +50,15 @@
             size="small"
             [tableStyle]="{ 'min-width': '40rem' }">
             <ng-template #caption>
-                <div class="flex justify-between">
-                    <p-iconfield iconPosition="left" class="mechanic-search">
+                <div class="layout-list-filters">
+                    <p-iconfield iconPosition="left" class="filter-search">
                         <p-inputicon>
                             <i class="pi pi-search" aria-hidden="true"></i>
                         </p-inputicon>
                         <input #searchInput pInputText type="search" aria-label="Pesquisar mecânicos por nome ou código" (input)="mechanicTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar mecânico ou código" class="w-full" />
                     </p-iconfield>
                     
-                    <div class="flex justify-center gap-2">
+                    <div class="flex gap-2">
                         <p-select
                             [(ngModel)]="selectedStatus"
                             [options]="statusOptions"

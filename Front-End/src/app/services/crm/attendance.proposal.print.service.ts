@@ -61,8 +61,13 @@ export class AttendanceProposalPrintService {
         if (!resale) throw new Error('Não foi possível localizar os dados da revenda da visita.');
         const salesperson = salespersonResponse.body;
         if (!salesperson) throw new Error('Não foi possível carregar os dados do vendedor.');
-        if (clientResponse && (clientResponse.body?.status !== StatusSuccessError.succes || !clientResponse.body.data)) throw new Error('Não foi possível carregar os dados do cliente.');
-        const client: ClientCompany | null = clientResponse?.body?.data ?? null;
+
+        //if (clientResponse && (clientResponse.body?.status !== StatusSuccessError.succes || !clientResponse.body)) throw new Error('Não foi possível carregar os dados do cliente.');
+
+
+        if (clientResponse && !clientResponse.body) throw new Error('Não foi possível carregar os dados do cliente.');
+
+        const client: ClientCompany | null = clientResponse?.body ?? null;
         const clientDocument = client ? client.cnpj || client.cpf : visit?.clientCNPJ || visit?.clientCPF;
         const printable = `<main>
             <header><p class="eyebrow">${escapeHtml(resale.name)}</p><h1>Proposta comercial</h1><p class="reference">Atendimento #${attendance.id}${attendance.visitId ? ' · Visita #' + attendance.visitId : ' · Sem visita vinculada'}</p></header>

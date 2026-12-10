@@ -277,7 +277,7 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
         private clientService: ClientCompanyService,
         private shareVehicleService: ShareWhatsappService,
         private location: Location
-    ) { }
+    ) {}
 
     ngOnInit(): void {
         this.colors = [{ color: 'Branco' }, { color: 'Preto' }, { color: 'Azul' }, { color: 'Verde' }, { color: 'Cinza' }, { color: 'Vermelho' }, { color: 'Amarelo' }, { color: 'Rosa' }, { color: 'Roxo' }, { color: 'Outro' }];
@@ -494,15 +494,17 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
                 vehicle.driverEntryId != null ? this.filterDriverId(vehicle.driverEntryId) : null,
                 vehicle.driverExitId != null ? this.filterDriverId(vehicle.driverExitId) : null
             ]);
+
             if (version !== this.loadVersion) return;
             // Never save a partially loaded attendance over existing associations.
-            for (const response of [checklist, client, entry, exit]) {
+            for (const response of [checklist, entry, exit]) {
                 if (response && (response.status !== 200 || response.body?.status !== StatusSuccessError.succes || response.body.data == null)) throw new Error('related');
             }
+            if (client && (client.status !== 200 || client.body == null)) throw new Error('related');
 
             this.vehicleEntry = vehicle;
             this.modChecklist = checklist?.body?.data ?? new VehicleEntryChecklist();
-            this.clientCompany = client?.body?.data ?? null;
+            this.clientCompany = client?.body ?? null!;
             this.driverEntry = entry?.body?.data ?? null;
             this.driverExit = exit?.body?.data ?? null;
             this.loadForms();
@@ -1419,7 +1421,7 @@ export default class VehicleMaintenanceComponent implements OnInit, OnDestroy {
     shareWhatsapp() {
         this.shareVehicleService.shareVehicle(this.vehicleEntry);
     }
-    private async filterIdClient(id: number): Promise<HttpResponse<MessageResponse>> {
+    private async filterIdClient(id: number): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.filterId(id));
         } catch (error: any) {

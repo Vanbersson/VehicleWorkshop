@@ -1,26 +1,35 @@
-<div class="clients-page">
+<div class="layout-card">
     <p-toast />
-    <header class="clients-header">
-        <div class="clients-title">
-            <span class="clients-icon"><i class="pi pi-address-book" aria-hidden="true"></i></span>
+
+    <header class="layout-card-header">
+        <div class="layout-card-title">
+            <span class="title-icon">
+                <i class="pi pi-address-book" aria-hidden="true"></i>
+            </span>
             <div>
-                <span class="clients-eyebrow">FATURAMENTO · CADASTROS</span>
+                <span class="title-eyebrow">FATURAMENTO · CADASTROS</span>
                 <h1>Clientes</h1>
                 <p class="text-muted-color">Gerencie os dados, contatos e documentos de clientes e fornecedores.</p>
             </div>
         </div>
-        <div class="header-actions"><app-filter-client-apollo (outputClient)="importClientCompanyApollo.set($event)" /><p-button icon="pi pi-plus" label="Novo cliente" (onClick)="newClient()" /></div>
+        <div class="flex gap-2">
+            <app-filter-client-apollo (outputClient)="importEditClient($event)" />
+            <p-button icon="pi pi-plus" label="Novo cliente" (onClick)="newClient()" />
+        </div>
     </header>
-    <section class="clients-panel" aria-labelledby="clientsListTitle">
-        <div class="list-heading">
+
+    <section class="layout-list-panel" aria-labelledby="clientsListTitle">
+
+        <div class="layout-list-heading">
             <div>
-                <span class="clients-eyebrow">CLIENTES E FORNECEDORES</span>
+                <span class="title-eyebrow">CLIENTES E FORNECEDORES</span>
                 <h2 id="clientsListTitle">
                     Clientes cadastrados <span class="record-count">{{ loadingClients() ? '…' : clients().length }}</span>
                 </h2>
             </div>
             <p-button icon="pi pi-refresh" label="Atualizar" [text]="true" severity="secondary" (onClick)="loadClients()" [loading]="loadingClients()" />
         </div>
+        
         @if (loadError()) {
             <div class="list-error" role="alert">
                 <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ loadError() }}</span>
@@ -43,8 +52,10 @@
             size="small"
             [tableStyle]="{ 'min-width': '58rem' }">
             <ng-template #caption>
-                <div class="list-toolbar">
-                    <p-iconfield iconPosition="left" class="client-search">
+                
+                <div class="layout-list-filters">
+                    
+                    <p-iconfield iconPosition="left" class="filter-search">
                         <p-inputicon>
                             <i class="pi pi-search" aria-hidden="true"></i>
                         </p-inputicon>
@@ -57,7 +68,8 @@
                             placeholder="Buscar nome, código, CPF ou CNPJ"
                             class="w-full"/>
                     </p-iconfield>
-                    <div class="list-filters">
+                    
+                    <div class="flex gap-2">
                         <p-select
                             [(ngModel)]="selectedStatus"
                             [options]="statusOptions"
@@ -102,7 +114,7 @@
                     </td>
                     <td>{{ client.cnpj ? maskCNPJ(client.cnpj) : client.cpf ? maskCPF(client.cpf) : 'Não informado' }}</td>
                     <td class="text-right">
-                        <p-button icon="pi pi-pencil" label="Editar" [text]="true" severity="secondary" size="small" (onClick)="editClient(client)" [ariaLabel]="'Editar cliente ' + client.name" />
+                        <p-button icon="pi pi-pencil" label="Editar" [text]="true" severity="secondary" size="small" (onClick)="editClient(client.id)" [ariaLabel]="'Editar cliente ' + client.name" />
                     </td>
                 </tr>
             </ng-template>
@@ -137,30 +149,30 @@
 
 <!-- Dialog Add or Alter cliente -->
 <p-dialog [header]="isClientNew() ? 'Novo cliente' : 'Editar cliente'" [(visible)]="visibleDialog" [modal]="true" [maximizable]="true" [draggable]="false" [style]="{ width: '76rem', maxWidth: '96vw' }" [breakpoints]="{ '640px': '96vw' }">
-    <form id="client-form" [formGroup]="formClient" (ngSubmit)="save()">
+    <form id="client-form" [formGroup]="formClient">
         <div class="grid grid-cols-12 gap-4">
             <div class="col-span-12 dialog-intro">
                 <h2>Perfil do cadastro</h2>
                 <p>Defina o status e o tipo de pessoa para preencher os dados correspondentes.</p>
             </div>
-
-            <div class="col-span-12 lg:col-span-5">
-                <span class="field-label">Status</span>
-                <div class="choice-box">
-                    <div class="flex align-center">
-                        <p-radioButton inputId="st1" name="status" [value]="enabled" formControlName="status"></p-radioButton>
-                        <label for="st1" class="ml-2">{{ enabled }}</label>
+            <fieldset class="choice-box col-span-12 lg:col-span-4">
+                <legend>Status do cadastro</legend>
+                <div class="choices">
+                    <div>
+                        <p-radioButton inputId="region-enabled" name="status" [value]="enabled" formControlName="status" />
+                        <label for="region-enabled">{{ enabled }}</label>
                     </div>
-                    <div class="flex align-center">
-                        <p-radioButton inputId="st2" name="status" [value]="disabled" formControlName="status"></p-radioButton>
-                        <label for="st2" class="ml-2">{{ disabled }}</label>
+                    <div>
+                        <p-radioButton inputId="region-disabled" name="status" [value]="disabled" formControlName="status" />
+                        <label for="region-disabled">{{ disabled }}</label>
                     </div>
                 </div>
-            </div>
-            <div class="col-span-12 lg:col-span-7">
-                <span class="field-label">Tipo de pessoa</span>
-                <div class="choice-box">
-                    <div class="flex align-items-center">
+            </fieldset>
+
+            <fieldset class="choice-box col-span-12 lg:col-span-4">
+                <legend>Tipo de pessoa</legend>
+                <div class="choices">
+                   <div class="flex align-items-center">
                         <p-radioButton inputId="pfi" name="fisjur" [value]="fisica" formControlName="fisjur" (onClick)="changeType()"></p-radioButton>
                         <label for="pfi" class="ml-2">{{ fisica }}</label>
                     </div>
@@ -173,6 +185,17 @@
                         <label for="pou" class="ml-2">{{ outras }}</label>
                     </div>
                 </div>
+            </fieldset>
+            <div class="flex flex-col col-span-12 lg:col-span-4">
+                 @if(showJuridica() && isClientNew()){
+                    <label for="">Buscar informações do CNPJ</label>
+                    <p-inputgroup >
+                        <p-inputMask [style]="{'height': '42px'}" mask="99.999.999/9999-99" [unmask]="true" (keydown.enter)="searchCNPJ()"  formControlName="searchCNPJ" fluid/>
+                        <p-inputgroup-addon>
+                            <p-button [style]="{'height': '40px'}" icon="pi pi-search" severity="warn" variant="text" [loading]="loadingSearchCNPJ()" (onClick)="searchCNPJ()"/>
+                        </p-inputgroup-addon>
+                    </p-inputgroup>
+                }
             </div>
         </div>
         <p-tabs [value]="activeTab" (valueChange)="changeTabs($event)">
@@ -185,6 +208,7 @@
                 @if(showFisica()){
                     <p-tab [value]="3">Física</p-tab>
                 } 
+                <p-tab [value]="4">Dados Adicionais</p-tab>
             </p-tablist>
             <p-tabpanels>
                 <p-tabpanel [value]="0">
@@ -194,11 +218,11 @@
                             <p>Identifique o cliente e organize sua classificação comercial. Campos com * são obrigatórios.</p>
                         </div>
                         <div class="grid grid-cols-12 gap-4">
-                            <div class="col-span-12 sm:col-span-4 lg:col-span-2">
+                            <div class="col-span-12 md:col-span-2">
                                 <label for="clientId">Código</label>
                                 <p-inputNumber mode="decimal" [useGrouping]="false" inputId="clientId" formControlName="id" placeholder="Automático" fluid />
                             </div>
-                            <div class="col-span-4 sm:col-span-2 lg:col-span-10">
+                            <div class="col-span-12 md:col-span-10">
                                 <label for="ClientNameId">Nome *</label>
                                 <input id="ClientNameId" type="text" class="w-full" [style]="{ 'text-transform': 'uppercase' }" pInputText formControlName="name" />
                                 <small class="block text-sm text-red-500" *ngIf="formClient.get('name')?.invalid && formClient.get('name')?.touched">Campo obrigatório</small>
@@ -209,7 +233,16 @@
                             </div>
                             <div class="col-span-12 sm:col-span-6 lg:col-span-3">
                                 <label for="client-region">Regiões</label>
-                                <p-select appendTo="body" [options]="regions()" optionLabel="description" [filter]="true" [style]="{ 'text-transform': 'uppercase' }" placeholder="Selecione" formControlName="region" inputId="client-region" fluid />
+                                <p-select appendTo="body" 
+                                    [options]="regions()" 
+                                    optionLabel="description" 
+                                    [filter]="true" 
+                                    [style]="{ 'text-transform': 'uppercase' }" 
+                                    placeholder="Selecione" formControlName="region" inputId="client-region" fluid >
+                                    <ng-template #item let-region>
+                                        <span>{{ region.uf | uppercase }} — {{ region.description | uppercase}}</span>
+                                    </ng-template>    
+                                </p-select>
                                 <small class="block text-sm text-red-500" *ngIf="formClient.get('region')?.invalid && formClient.get('region')?.touched">Campo obrigatório</small>
                             </div>
                             <div class="col-span-12 sm:col-span-6 lg:col-span-3">
@@ -251,10 +284,12 @@
                             </div>
                             <div class="col-span-12 sm:col-span-4 lg:col-span-2">
                                 <label for="ClientzipCode">CEP *</label>
-                                <p-inputGroup>
-                                    <p-inputMask inputId="ClientzipCode" mask="99999-999" [unmask]="true" formControlName="zipCode" fluid />
-                                    <button type="button" pButton icon="pi pi-search" severity="secondary" aria-label="Consultar endereço pelo CEP" (click)="searchCEP()"></button>
-                                </p-inputGroup>
+                                <p-inputgroup>
+                                    <p-inputMask inputId="ClientzipCode" mask="99999-999" [unmask]="true" formControlName="zipCode" fluid (keydown.enter)="searchCEP()"/>
+                                    <p-inputgroup-addon>
+                                        <p-button [style]="{'height': '31px'}" icon="pi pi-search" severity="warn" variant="text" (onClick)="searchCEP()" [loading]="loadingSearchCEP()"/>
+                                    </p-inputgroup-addon>
+                                </p-inputgroup>
                                 <small class="block text-sm text-red-500" *ngIf="formClient.get('zipCode')?.invalid && formClient.get('zipCode')?.touched">Campo obrigatório</small>
                             </div>
                             <div class="col-span-12 md:col-span-8">
@@ -266,12 +301,12 @@
                                 <label for="ClientAddressNumber">Nº</label>
                                 <p-inputNumber inputId="ClientAddressNumber" [useGrouping]="false" formControlName="addressNumber" fluid />
                             </div>
-                            <div class="col-span-4 sm:col-span-2 lg:col-span-1">
+                            <div class="col-span-2 md:col-span-1">
                                 <label for="ClientState">UF *</label>
                                 <p-inputMask inputId="ClientState" [style]="{ 'text-transform': 'uppercase' }" mask="aa" [unmask]="true" formControlName="state" fluid />
                                 <small class="block text-sm text-red-500" *ngIf="formClient.get('state')?.invalid && formClient.get('state')?.touched">Campo obrigatório</small>
                             </div>
-                            <div class="col-span-12 md:col-span-6">
+                            <div class="col-span-10 md:col-span-6">
                                 <label for="ClientCity">Cidade *</label>
                                 <input id="ClientCity" type="text" class="w-full" [style]="{ 'text-transform': 'uppercase' }" pInputText formControlName="city" />
                                 <small class="block text-sm text-red-500" *ngIf="formClient.get('city')?.invalid && formClient.get('city')?.touched">Campo obrigatório</small>
@@ -349,10 +384,12 @@
                                         <p-inputMask mask="99.999.999/9999-99" [unmask]="true" inputId="ClientCnpj" formControlName="cnpj" fluid />
                                     }
                                     @if (!editCNPJCPF()) {
-                                        <p-inputGroup>
-                                            <p-inputMask mask="99.999.999/9999-99" [unmask]="true" inputId="ClientCnpj" formControlName="cnpj" fluid />
-                                            <button type="button" pButton icon="pi pi-lock" class="p-button-secondary" aria-label="Permitir alteração do CNPJ" (click)="confirm('CNPJ')"></button>
-                                        </p-inputGroup>
+                                        <p-inputgroup>
+                                            <p-inputMask inputId="ClientCnpj" mask="99.999.999/9999-99" [unmask]="true" formControlName="cnpj" fluid />
+                                            <p-inputgroup-addon>
+                                                <p-button [style]="{'height': '31px'}" icon="pi pi-lock" severity="danger" variant="text" (onClick)="confirm('CNPJ')"/>
+                                            </p-inputgroup-addon>
+                                        </p-inputgroup>
                                     }
                                     <small class="block text-sm text-red-500" *ngIf="formClient.get('cnpj')?.invalid && formClient.get('cnpj')?.touched">Campo obrigatório</small>
                                 </div>
@@ -401,10 +438,45 @@
                         </div>
                     </p-tabpanel>
                 }
+                <p-tabpanel [value]="4">
+                    <div class="tab-content">
+
+                        <div class="grid grid-cols-12 gap-4">
+                            
+                            <div class="col-span-12 md:col-span-6">
+                                <label for="">Vendedores</label>
+                                <p-multiselect
+                                    [options]="salespersons()"
+                                    [filter]="true"
+                                    filterBy="name"
+                                    [showClear]="true"
+                                    optionLabel="name"
+                                    [style]="{ 'text-transform': 'uppercase' }" 
+                                    fluid>
+                                    <ng-template #item let-person>
+                                        <div class="flex">
+                                            <span class="salesperson-name">
+                                                <i class="pi pi-user"></i> 
+                                                {{ person.name }}
+                                            </span>
+                                        </div>
+                                    </ng-template>  
+                                </p-multiselect>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </p-tabpanel>
             </p-tabpanels>
         </p-tabs>
     </form>
-    <ng-template #footer><p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="client-form" label="Salvar cliente" icon="pi pi-check"></button></ng-template>
+    <ng-template #footer>
+        <div class="flex gap-2 mt-2">
+            <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+            <button pButton label="Salvar cliente" icon="pi pi-check" (click)="save()"></button>
+        </div>
+    </ng-template>
 </p-dialog>
 
 <p-confirmDialog>

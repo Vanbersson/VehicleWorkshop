@@ -2,6 +2,8 @@ package com.concierge.apiconcierge.services.crm.manual;
 
 import com.concierge.apiconcierge.dtos.crm.manual.*;
 import com.concierge.apiconcierge.exceptions.BusinessException;
+import com.concierge.apiconcierge.exceptions.ResourcesNotFoundException;
+import com.concierge.apiconcierge.models.clientcompany.ClientCompany;
 import com.concierge.apiconcierge.models.crm.manual.CrmAttendanceManual;
 import com.concierge.apiconcierge.models.crm.manual.StatusManualEnum;
 import com.concierge.apiconcierge.models.enums.StatusEnableDisable;
@@ -37,7 +39,6 @@ import static com.concierge.apiconcierge.util.ConstantsPermission.LIST_MANUAL_AL
 @Service
 public class CrmAttendanceManualService implements ICrmAttendanceManualService {
     private final IAttendanceManualRepository repository;
-    private final IUserRepository users;
     private final IClientCompanyRepository clients;
     private final CustomerAttendanceService attendanceService;
     private final ObjectMapper mapper;
@@ -45,14 +46,12 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
     private final ISalespersonRepository salespersonRepository;
 
     public CrmAttendanceManualService(IAttendanceManualRepository repository,
-                                      IUserRepository users,
                                       IClientCompanyRepository clients,
                                       CustomerAttendanceService attendanceService,
                                       ObjectMapper mapper,
                                       IPermissionUserRepository permissionUser,
                                       ISalespersonRepository salespersonRepository) {
         this.repository = repository;
-        this.users = users;
         this.clients = clients;
         this.attendanceService = attendanceService;
         this.mapper = mapper;
@@ -62,8 +61,8 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
 
     @Override
     @Transactional
-    public CrmAttendanceManual saveNew(CrmAttendanceManualNewDto request, String email) {
-        User user = requireUser(email);
+    public CrmAttendanceManual saveNew(CrmAttendanceManualNewDto request, User userAuth) {
+        User user = requireUser(userAuth);
         var order = new CrmAttendanceManual();
         order.setCompanyId(user.getCompanyId());
         order.setResaleId(user.getResaleId());
@@ -75,8 +74,8 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
 
     @Override
     @Transactional
-    public CrmAttendanceManual saveUpdate(CrmAttendanceManualUpdateDto request, String email) {
-        User user = requireUser(email);
+    public CrmAttendanceManual saveUpdate(CrmAttendanceManualUpdateDto request, User userAuth) {
+        User user = requireUser(userAuth);
         CrmAttendanceManual order = findOpenForUpdate(request.id(), user);
         applyData(order, request.clientId(), request.salespersonId(), request.orderData(), user);
         return repository.save(order);
@@ -84,8 +83,8 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
 
     @Override
     @Transactional(readOnly = true)
-    public CrmAttendanceManual filterId(Integer id, String email) {
-        User user = requireUser(email);
+    public CrmAttendanceManual filterId(Integer id, User userAuth) {
+        User user = requireUser(userAuth);
         var order = repository.findByCompanyIdAndResaleIdAndId(user.getCompanyId(), user.getResaleId(), id);
         if (order == null) throw notFound();
         return order;
@@ -93,8 +92,8 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CrmAttendanceManualSummaryDto> all(String email) {
-        User user = requireUser(email);
+    public List<CrmAttendanceManualSummaryDto> all(User userAuth) {
+        User user = requireUser(userAuth);
 
         //Permissão para listar pedidos de todos os vendedores
         PermissionUser permission = this.permissionUser.findPermissionId(user.getCompanyId(), user.getResaleId(), user.getId(), LIST_MANUAL_ALL_SALESPERSON);
@@ -142,8 +141,8 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
 
     @Override
     @Transactional
-    public String cancel(CrmAttendanceManualCancelDto request, String email) {
-        User user = requireUser(email);
+    public String cancel(CrmAttendanceManualCancelDto request, User userAuth) {
+        User user = requireUser(userAuth);
         CrmAttendanceManual order = findOpenForUpdate(request.id(), user);
         order.setStatus(StatusManualEnum.CANCELLED);
         order.setCancellationReason(request.cancellationReason().trim());
@@ -154,11 +153,10 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
         return "Cancelado com sucesso";
     }
 
-    private User requireUser(String email) {
-        User user = users.loginEmail(email);
+    private User requireUser(User user) {
         if (user == null || user.getStatus() != StatusEnableDisable.Habilitado || user.getCompanyId() == null
                 || user.getResaleId() == null || user.getId() == null || user.getName() == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Usuário bloqueado ou indisponível.");
+            throw new BusinessException("Usuário bloqueado ou indisponível.");
         }
         return user;
     }
@@ -172,13 +170,18 @@ public class CrmAttendanceManualService implements ICrmAttendanceManualService {
         return order;
     }
 
-    private static ResponseStatusException notFound() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido manual não encontrado.");
+    private static ResourcesNotFoundException notFound() {
+        return new ResourcesNotFoundException("Pedido manual não encontrado.");
     }
 
     private void applyData(CrmAttendanceManual order, Integer clientId, Integer salespersonId, JsonNode data, User user) {
         ObjectNode values = parseOrderData(data);
-        var client = clients.filterId(user.getCompanyId(), user.getResaleId(), clientId);
+
+        ClientCompany client = this.clients.findById(clientId)
+                .orElseThrow(
+                        () -> new ResourcesNotFoundException("cliente não encontrado.")
+                );
+
         if (client == null || client.getStatus() != StatusEnableDisable.Habilitado) {
             throw invalid("Cliente indisponível para esta revenda.");
         }

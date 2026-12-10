@@ -41,14 +41,15 @@
             [sortOrder]="-1"
             dataKey="id"
             size="small"
-            [tableStyle]="{ 'min-width': '46rem' }"
-        >
-            <ng-template #caption
-                ><div class="list-toolbar">
-                    <p-iconfield iconPosition="left" class="group-search"
-                        ><p-inputicon><i class="pi pi-search" aria-hidden="true"></i></p-inputicon
-                        ><input #searchInput pInputText type="search" aria-label="Pesquisar grupos por nome, código ou UF" (input)="groupTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar grupo, código ou UF" class="w-full"
-                    /></p-iconfield>
+            [tableStyle]="{ 'min-width': '46rem' }">
+            <ng-template #caption>
+                <div class="list-toolbar">
+                    <p-iconfield iconPosition="left" class="group-search">
+                        <p-inputicon>
+                            <i class="pi pi-search" aria-hidden="true"></i>
+                        </p-inputicon>
+                        <input #searchInput pInputText type="search" aria-label="Pesquisar grupos por nome, código ou UF" (input)="groupTable.filterGlobal(searchInput.value, 'contains')" placeholder="Buscar grupo, código ou UF" class="w-full"/>
+                    </p-iconfield>
                     <div class="list-filters">
                         <p-select
                             [(ngModel)]="selectedStatus"
@@ -60,21 +61,22 @@
                             [showClear]="true"
                             (onChange)="groupTable.filter(selectedStatus, 'status', 'equals')"
                             appendTo="body"
-                            class="status-filter"
-                        /><p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(groupTable, searchInput)" />
-                    </div></div
-            ></ng-template>
-            <ng-template #header
-                ><tr>
+                            class="status-filter"/>
+                        <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(groupTable, searchInput)" />
+                    </div>
+                </div>
+            </ng-template>
+            <ng-template #header>
+                <tr>
                     <th pSortableColumn="id">Código <p-sortIcon field="id" /></th>
                     <th pSortableColumn="description">Grupo <p-sortIcon field="description" /></th>
                     <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
                     <th>UFs de atuação</th>
                     <th class="text-right">Ação</th>
-                </tr></ng-template
-            >
-            <ng-template #body let-group
-                ><tr>
+                </tr>
+            </ng-template>
+            <ng-template #body let-group>
+                <tr>
                     <td>
                         <span class="group-code">#{{ group.id }}</span>
                     </td>
@@ -88,10 +90,10 @@
                     <td class="text-right">
                         <p-button icon="pi pi-pencil" label="Editar" severity="secondary" [text]="true" size="small" [ariaLabel]="'Editar grupo ' + group.description" (onClick)="edit(group)" />
                         </td>
-                        </tr
-            ></ng-template>
-            <ng-template #emptymessage
-                ><tr>
+                        </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
                     <td colspan="5">
                         <div class="list-empty">
                             <span class="groups-icon"><i class="pi" [ngClass]="loadError() ? 'pi-exclamation-circle' : groups().length ? 'pi-search' : 'pi-tag'" aria-hidden="true"></i></span>
@@ -103,8 +105,9 @@
                                 <p-button label="Cadastrar primeiro grupo" icon="pi pi-plus" [outlined]="true" (onClick)="newGroup()" />
                             }
                         </div>
-                    </td></tr
-            ></ng-template>
+                    </td>
+                </tr>
+            </ng-template>
         </p-table>
     </section>
 </div>
@@ -152,8 +155,8 @@
             </div>
             <div class="grid grid-cols-12 gap-4">
                 <div class="field col-span-12">
-                    <label for="group-ufs">Estados (UFs)</label
-                    ><p-multiselect
+                    <label for="group-ufs">Estados (UFs)</label>
+                    <p-multiselect
                         inputId="group-ufs"
                         formControlName="ufs"
                         [options]="ufs"
@@ -169,12 +172,12 @@
                     />
                 </div>
                 <div class="field col-span-12">
-                    <label for="group-brands">Marcas</label
-                    ><p-multiselect inputId="group-brands" formControlName="brands" [options]="brands()" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true" display="chip" placeholder="Selecione as marcas" appendTo="body" fluid />
+                    <label for="group-brands">Marcas</label>
+                    <p-multiselect inputId="group-brands" formControlName="brands" [options]="brands()" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true" display="chip" placeholder="Selecione as marcas" appendTo="body" fluid />
                 </div>
                 <div class="field col-span-12">
-                    <label for="group-regions">Regiões</label
-                    ><p-multiselect
+                    <label for="group-regions">Regiões</label>
+                    <p-multiselect
                         inputId="group-regions"
                         formControlName="regions"
                         [options]="regions()"
@@ -185,15 +188,17 @@
                         display="chip"
                         placeholder="Selecione as regiões"
                         appendTo="body"
-                        fluid
-                    >
-                        <ng-template #item let-region
-                            ><span>{{ region.uf | uppercase }} — {{ region.description }}</span></ng-template
-                        >
+                        fluid>
+                        <ng-template #item let-region>
+                            <span>{{ region.uf | uppercase }} — {{ region.description }}</span>
+                        </ng-template>
                     </p-multiselect>
                 </div>
             </div>
         </section>
     </form>
-    <ng-template #footer><p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="salesperson-group-form" label="Salvar grupo" icon="pi pi-check"></button></ng-template>
+    <ng-template #footer>
+        <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+        <button pButton type="submit" form="salesperson-group-form" label="Salvar grupo" icon="pi pi-check"></button>
+    </ng-template>
 </p-dialog>

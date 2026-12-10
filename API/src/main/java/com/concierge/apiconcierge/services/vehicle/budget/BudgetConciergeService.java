@@ -1,6 +1,8 @@
 package com.concierge.apiconcierge.services.vehicle.budget;
 
 import com.concierge.apiconcierge.dtos.vehicle.budget.BudgetConciergeCreate;
+import com.concierge.apiconcierge.exceptions.ResourcesNotFoundException;
+import com.concierge.apiconcierge.models.clientcompany.ClientCompany;
 import com.concierge.apiconcierge.models.vehicle.budget.BudgetConcierge;
 import com.concierge.apiconcierge.models.budget.enums.StatusBudgetEnum;
 import com.concierge.apiconcierge.models.vehicle.enums.StatusVehicleEnum;
@@ -18,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import static com.concierge.apiconcierge.util.ConstantsPermission.*;
+
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -76,6 +79,7 @@ public class BudgetConciergeService {
         budget.setCanEdit(hasPermission(user, UPDATE_BUDGET_ALL_SALESPERSON) || ownsSalesperson(user, budget.getSalespersonUserId()));
         return budget;
     }
+
     public record AttendantOption(Integer id, String name) {
     }
 
@@ -120,6 +124,7 @@ public class BudgetConciergeService {
             return accessInfo(budget, user);
         }).toList();
     }
+
     @Transactional
     public BudgetConcierge create(Integer companyId, Integer resaleId, BudgetConciergeCreate data, String email) {
         User generator = authorize(companyId, resaleId, email);
@@ -136,7 +141,12 @@ public class BudgetConciergeService {
         Integer attendantId = data.salespersonUserId() != null ? data.salespersonUserId() : vehicle.getSalespersonId();
         if (clientId == null)
             throw new BusinessException("Informe o cliente no orcamento.");
-        var client = clients.filterId(companyId, resaleId, clientId);
+
+        ClientCompany client = this.clients.findById(clientId)
+                .orElseThrow(
+                        () -> new ResourcesNotFoundException("cliente não encontrado.")
+                );
+
         var attendant = attendantId == null ? null : salespeople.findByCompanyIdAndResaleIdAndId(companyId, resaleId, attendantId);
         if (client == null || attendant == null || attendant.getStatus() != StatusEnableDisable.Habilitado || !Objects.equals(attendant.getCompanyId(), companyId) || !Objects.equals(attendant.getResaleId(), resaleId))
             throw new BusinessException("Cliente ou atendente nao pertence a esta filial.");
@@ -215,7 +225,12 @@ public class BudgetConciergeService {
             throw new BusinessException("A entrada vinculada ao orcamento nao pode ser alterada.");
         var draft = prepare(companyId, resaleId, data, editor, false);
         requireSalespersonAccess(editor, draft.getSalespersonUserId(), UPDATE_BUDGET_ALL_SALESPERSON);
-        for(var document:documents.findByCompanyIdAndResaleIdAndBudgetId(companyId,resaleId,id)) { document.setShareTokenHash(null); document.setShareExpiresAt(null); document.setApprovedAt(null); documents.save(document); }
+        for (var document : documents.findByCompanyIdAndResaleIdAndBudgetId(companyId, resaleId, id)) {
+            document.setShareTokenHash(null);
+            document.setShareExpiresAt(null);
+            document.setApprovedAt(null);
+            documents.save(document);
+        }
         budget.setStatus(StatusBudgetEnum.OpenBudget);
         budget.setDateAuthorization(null);
         budget.setDateValidation(draft.getDateValidation());
@@ -237,10 +252,12 @@ public class BudgetConciergeService {
     @Transactional
     public BudgetConcierge cancel(Integer companyId, Integer resaleId, Integer id, String reason, String email) {
         User user = authorize(companyId, resaleId, email);
-        if(reason==null || reason.isBlank() || reason.length()>1000) throw new BusinessException("Informe uma justificativa de ate 1000 caracteres para cancelar.");
-        var budget = budgets.lockBudget(companyId,resaleId,id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Orcamento nao encontrado."));
+        if (reason == null || reason.isBlank() || reason.length() > 1000)
+            throw new BusinessException("Informe uma justificativa de ate 1000 caracteres para cancelar.");
+        var budget = budgets.lockBudget(companyId, resaleId, id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Orcamento nao encontrado."));
         requireSalespersonAccess(user, budget.getSalespersonUserId(), UPDATE_BUDGET_ALL_SALESPERSON);
-        if(budget.getStatus()!=StatusBudgetEnum.OpenBudget && budget.getStatus()!=StatusBudgetEnum.Approved) throw new BusinessException("O orcamento ja foi encerrado.");
+        if (budget.getStatus() != StatusBudgetEnum.OpenBudget && budget.getStatus() != StatusBudgetEnum.Approved)
+            throw new BusinessException("O orcamento ja foi encerrado.");
         budget.setCancellationReason(reason.trim());
         budget.setStatus(StatusBudgetEnum.CancelledBudget);
         budget.getItems().size();
@@ -250,27 +267,30 @@ public class BudgetConciergeService {
     @Transactional
     public BudgetConcierge complete(Integer companyId, Integer resaleId, Integer id, String email) {
         User user = authorize(companyId, resaleId, email);
-        var budget = budgets.lockBudget(companyId,resaleId,id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Orcamento nao encontrado."));
+        var budget = budgets.lockBudget(companyId, resaleId, id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Orcamento nao encontrado."));
         requireSalespersonAccess(user, budget.getSalespersonUserId(), UPDATE_BUDGET_ALL_SALESPERSON);
-        if(budget.getStatus()!=StatusBudgetEnum.Approved) throw new BusinessException("O orcamento precisa estar aprovado para ser concluido.");
+        if (budget.getStatus() != StatusBudgetEnum.Approved)
+            throw new BusinessException("O orcamento precisa estar aprovado para ser concluido.");
         budget.setStatus(StatusBudgetEnum.CompleteBudget);
         budget.getItems().size();
         return budgets.saveAndFlush(budget);
     }
 
     @Transactional
-    public BudgetConcierge documentScope(Integer companyId,Integer resaleId,Integer id,String email,boolean write) {
-        User user = authorize(companyId,resaleId,email);
-        var budget = write ? editable(companyId,resaleId,id) : budgets.findByCompanyIdAndResaleIdAndId(companyId,resaleId,id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Orcamento nao encontrado."));
+    public BudgetConcierge documentScope(Integer companyId, Integer resaleId, Integer id, String email, boolean write) {
+        User user = authorize(companyId, resaleId, email);
+        var budget = write ? editable(companyId, resaleId, id) : budgets.findByCompanyIdAndResaleIdAndId(companyId, resaleId, id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Orcamento nao encontrado."));
         requireSalespersonAccess(user, budget.getSalespersonUserId(), write ? UPDATE_BUDGET_ALL_SALESPERSON : LIST_BUDGET_ALL_SALESPERSON);
         return budget;
     }
+
     void resetApproval(BudgetConcierge budget) {
-        if(budget.getStatus()==StatusBudgetEnum.Approved) {
+        if (budget.getStatus() == StatusBudgetEnum.Approved) {
             budget.setStatus(StatusBudgetEnum.OpenBudget);
             budget.setDateAuthorization(null);
         }
     }
+
     private void validateNumber(java.math.BigDecimal value, int integers, int decimals, boolean positive) {
         if (value == null || (positive ? value.signum() <= 0 : value.signum() < 0) || value.stripTrailingZeros().scale() > decimals || value.compareTo(java.math.BigDecimal.TEN.pow(integers)) >= 0)
             throw new BusinessException("Quantidade, horas ou valores invalidos.");

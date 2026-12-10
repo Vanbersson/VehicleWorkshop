@@ -136,9 +136,9 @@ export class AppMenu {
                 key: '4_0',
                 visible: false,
                 label: 'Faturamento',
-                path: '/faturamento',
+                path: '/invoicing',
                 items: [
-                    { key: '4_1', visible: false, label: 'Manutenção Clientes', routerLink: ['invoicing/client'] },
+                    { key: '4_1', visible: false, label: 'Cadastro de Clientes', routerLink: ['invoicing/client'] },
                     {
                         key: '4_99',
                         visible: false,
@@ -184,6 +184,16 @@ export class AppMenu {
                 ]
             },
             {
+                key: '6_0',
+                visible: false,
+                label: 'Apoio',
+                path: '/Apoio',
+                items: [
+                    { key: '6_1', visible: false, label: 'Despesas vendedores', icon: 'pi pi-receipt', routerLink: [''] },
+                    { key: '6_2', visible: false, label: 'Pedido manual', icon: 'pi pi pi-clipboard', routerLink: [''] },
+                ]
+            },
+            {
                 key: '100_0',
                 visible: false,
                 label: 'Relatórios',
@@ -202,7 +212,12 @@ export class AppMenu {
                                 items: [{ key: '100_3_1', visible: false, label: 'Requisições', routerLink: ['report/workshop/equipment/request/material'] }]
                             }
                         ]
-                    }
+                    },
+                    {
+                        key: '100_4', visible: false, label: 'Faturamento', path: '/invoicing', items: [
+                            { key: '100_4_0', visible: false, label: 'Cadatro de clientes', icon: 'pi pi-users', routerLink: [''] },
+                        ]
+                    },
                 ]
             },
             {

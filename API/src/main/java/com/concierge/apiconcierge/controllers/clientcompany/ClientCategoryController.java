@@ -1,6 +1,6 @@
 package com.concierge.apiconcierge.controllers.clientcompany;
 
-import com.concierge.apiconcierge.dtos.clientcompany.ClientCategoryDto;
+import com.concierge.apiconcierge.dtos.clientcompany.category.ClientCategoryDto;
 import com.concierge.apiconcierge.dtos.message.MessageResponseDto;
 import com.concierge.apiconcierge.models.clientcompany.ClientCategory;
 import com.concierge.apiconcierge.models.message.MessageResponse;

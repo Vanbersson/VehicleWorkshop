@@ -10,10 +10,6 @@
         margin-bottom: 1.75rem;
     }
 
-    .header-actions {
-        flex-wrap: wrap;
-    }
-
     h1 {
         font-size: clamp(1.5rem, 2.5vw, 2rem);
         font-weight: 700;
@@ -32,14 +28,6 @@
         line-height: 1.6;
     }
 
-    .mechanics-panel {
-        min-width: 0;
-        padding: 1.5rem;
-        border: 1px solid var(--surface-border);
-        border-radius: 1.25rem;
-        background: var(--surface-card);
-    }
-
     .record-count {
         display: inline-block;
         font-size: 0.75rem;
@@ -49,12 +37,6 @@
         color: var(--p-primary-color);
         background: var(--surface-ground);
         vertical-align: middle;
-    }
-
-    .mechanic-search {
-        flex: 1;
-        min-width: 15rem;
-        max-width: 30rem;
     }
 
     .status-filter {
@@ -106,14 +88,7 @@
         margin-bottom: 1rem;
     }
 
-
-
     @media (max-width: 720px) {
-
-        .mechanic-search {
-            max-width: none;
-            min-width: 0;
-        }
 
         .status-filter {
             flex: 1;
@@ -121,15 +96,6 @@
         }
     }
 
-    @media (max-width: 540px) {
-        .mechanics-panel {
-            padding: 1rem;
-        }
-
-        .header-actions {
-            width: 100%;
-        }
-    }
 }
 
 .field {

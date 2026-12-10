@@ -1,9 +1,7 @@
 package com.concierge.apiconcierge.controllers.clientcompany;
 
-import com.concierge.apiconcierge.dtos.clientcompany.ClientCompanyDto;
-import com.concierge.apiconcierge.dtos.clientcompany.ClientCompanyRegionDto;
+import com.concierge.apiconcierge.dtos.clientcompany.region.ClientCompanyRegionDto;
 import com.concierge.apiconcierge.dtos.message.MessageResponseDto;
-import com.concierge.apiconcierge.models.clientcompany.ClientCompany;
 import com.concierge.apiconcierge.models.clientcompany.ClientCompanyRegion;
 import com.concierge.apiconcierge.models.message.MessageResponse;
 import com.concierge.apiconcierge.services.auth.TokenService;

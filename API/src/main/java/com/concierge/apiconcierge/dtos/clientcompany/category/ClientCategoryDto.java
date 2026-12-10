@@ -1,4 +1,4 @@
-package com.concierge.apiconcierge.dtos.clientcompany;
+package com.concierge.apiconcierge.dtos.clientcompany.category;
 
 import com.concierge.apiconcierge.models.enums.StatusEnableDisable;
 

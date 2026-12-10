@@ -56,6 +56,13 @@
     }
 }
 
+.layout-list-panel {
+    padding: 1.5rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 1.25rem;
+    background: var(--surface-card);
+}
+
 .layout-list-heading {
     display: flex;
     align-items: center;
@@ -71,6 +78,48 @@
         letter-spacing: 0.1em;
     }
 
+}
+
+.layout-list-filters {
+    display: flex;
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    gap: .85rem;
+
+    .filter-search {
+        flex: 1;
+        min-width: 15rem;
+        max-width: 30rem;
+    }
+}
+
+.choice-box {
+    border: 1px solid var(--surface-border);
+    border-radius: 0.6rem;
+    padding: 0.85rem 1rem;
+    margin: 0;
+
+    legend {
+        padding: 0 0.35rem;
+    }
+}
+
+.choices,
+.choices>div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.choices>div {
+    gap: 0.5rem;
+}
+
+.choices label {
+    cursor: pointer;
 }
 
 

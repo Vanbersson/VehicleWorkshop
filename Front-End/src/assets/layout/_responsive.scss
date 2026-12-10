@@ -67,7 +67,16 @@
 
 
 @media (max-width: 991px) {
-   .layout-card>.layout-card-header>.layout-card-title>.title-icon {
+
+    .layout-list-panel {
+        padding: 1rem;
+    }
+
+    .layout-list-filters {
+        flex-wrap: wrap;
+    }
+
+    .layout-card>.layout-card-header>.layout-card-title>.title-icon {
         display: none;
     }
 

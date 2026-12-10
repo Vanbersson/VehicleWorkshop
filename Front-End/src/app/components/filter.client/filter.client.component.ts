@@ -4,6 +4,8 @@ import { FormGroup, FormControl, ReactiveFormsModule, FormsModule } from '@angul
 import { HttpResponse } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 //PrimeNG
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { TableModule } from 'primeng/table';
@@ -17,17 +19,20 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ClientCompany } from '@/app/models/client.company';
 import { StatusEnabDisabEnum } from '@/app/models/status-enab-disab-enum';
-import { StorageService } from '@/app/services/storage/storage.service';
 import { ClientCompanyService } from '@/app/services/client/client.company.service';
 import { StatusSuccessError } from '@/app/models/status-suc-err';
-import { MessageResponse } from '@/app/models/message-response';
+
+
 
 @Component({
     selector: 'app-filterclient',
     standalone: true,
-    imports: [TagModule, CommonModule, DialogModule, ButtonModule, TableModule, InputTextModule, InputGroupModule, ReactiveFormsModule, FormsModule, InputMaskModule, InputNumberModule, RadioButtonModule, InputIconModule, IconFieldModule],
+    imports: [TagModule, CommonModule, DialogModule, ButtonModule, ToastModule,
+        TableModule, InputTextModule, InputGroupModule, ReactiveFormsModule,
+        FormsModule, InputMaskModule, InputNumberModule, RadioButtonModule, InputIconModule, IconFieldModule],
     templateUrl: './filter.client.component.html',
-    styleUrl: './filter.client.component.scss'
+    styleUrl: './filter.client.component.scss',
+    providers: [MessageService]
 })
 export class FilterClientComponent {
     @Output() public outputClient = new EventEmitter<ClientCompany>();
@@ -37,14 +42,13 @@ export class FilterClientComponent {
 
     readonly loading = signal(false);
     readonly searched = signal(false);
-    readonly searchError = signal('');
-    private searchVersion = 0;
     resultQuery = '';
     enabled = StatusEnabDisabEnum.ENABLED;
     disabled = StatusEnabDisabEnum.DISABLED;
 
     //Filter Client
-    dialogListClientCompany = signal<ClientCompany[]>([]);
+    listClientFilter = signal<ClientCompany[]>([]);
+
     dialogSelectClientCompany: ClientCompany | null = null;
     dialogVisibleClientCompany: boolean = false;
     formClientCompanyFilter = new FormGroup({
@@ -59,8 +63,8 @@ export class FilterClientComponent {
 
     constructor(
         private clientService: ClientCompanyService,
-        private storageService: StorageService
-    ) {}
+        private messageService: MessageService,
+    ) { }
 
     //Filter Client
     public showDialogFilterClientCompany() {
@@ -72,7 +76,6 @@ export class FilterClientComponent {
 
     public hideDialogFilterClientCompany() {
         this.dialogVisibleClientCompany = false;
-        ++this.searchVersion;
         this.loading.set(false);
     }
 
@@ -100,10 +103,8 @@ export class FilterClientComponent {
 
     cleanAll() {
         this.resultQuery = '';
-        ++this.searchVersion;
         this.loading.set(false);
         this.searched.set(false);
-        this.searchError.set('');
         this.dialogSelectClientCompany = null;
         this.formClientCompanyFilter.patchValue({
             clientCompanyId: null,
@@ -114,94 +115,101 @@ export class FilterClientComponent {
             clientCompanyRg: null,
             clientCompanyTipo: 'j'
         });
-
-        this.dialogListClientCompany.set([]);
+        this.listClientFilter.set([]);
     }
 
     public async filterClientCompany(): Promise<void> {
         if (this.loading() || this.isDisabled) return;
+
         this.dialogSelectClientCompany = null;
         this.resultQuery = '';
-        this.dialogListClientCompany.set([]);
-        this.searchError.set('');
+        this.listClientFilter.set([]);
+        
         const value = this.formClientCompanyFilter.getRawValue();
-        const legal = value.clientCompanyTipo === 'j';
+
+        const hasId = value.clientCompanyId;
+        const type = value.clientCompanyTipo === 'j';
         const name = value.clientCompanyName?.trim();
-        const tradeName = value.clientCompanyFantasia?.trim();
-        const document = legal ? value.clientCompanyCnpj : value.clientCompanyCpf;
-        if (!value.clientCompanyId && !tradeName && !name && !document) {
-            this.searchError.set('Informe um código, nome, fantasia ou documento para pesquisar.');
+        const fantasia = value.clientCompanyFantasia?.trim();
+        const document = type ? value.clientCompanyCnpj : value.clientCompanyCpf;
+
+        if (!hasId && !fantasia && !name && !document) {
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: 'Informe um código, nome, fantasia ou documento para pesquisar.', icon: 'pi pi-times' });
             return;
         }
-        const version = ++this.searchVersion;
         this.loading.set(true);
         this.searched.set(true);
-        try {
-            let result: HttpResponse<MessageResponse>;
-            if (value.clientCompanyId) result = await this.filterId(value.clientCompanyId);
-            else if (tradeName) result = legal ? await this.filterJFantasia(tradeName) : await this.filterFFantasia(tradeName);
-            else if (name) result = legal ? await this.filterJName(name) : await this.filterFName(name);
-            else result = legal ? await this.filterCNPJ(document!) : await this.filterCPF(document!);
-            if (version !== this.searchVersion) return;
-            if (result.status !== 200 || result.body?.status !== StatusSuccessError.succes) {
-                this.searchError.set(result.body?.message || 'Não foi possível concluir a pesquisa. Tente novamente.');
-                return;
-            }
-            const data = result.body.data;
-            this.dialogListClientCompany.set(Array.isArray(data) ? data : data ? [data] : []);
-        } catch {
-            if (version === this.searchVersion) this.searchError.set('Não foi possível concluir a pesquisa. Tente novamente.');
-        } finally {
-            if (version === this.searchVersion) this.loading.set(false);
+
+        if (hasId) {
+            const result = await this.filterId(hasId);
+            this.listClientFilter.set(result.body ? [result.body] : []);
+        } else if (fantasia) {
+            const result = type ? await this.filterJFantasia(fantasia) : await this.filterFFantasia(fantasia);
+            this.listClientFilter.set(result);
+        } else if (name) {
+            const result = type ? await this.filterJName(name) : await this.filterFName(name);
+            this.listClientFilter.set(result);
+        } else if (document) {
+            const result = type ? await this.filterCNPJ(document!) : await this.filterCPF(document!);
+            this.listClientFilter.set(result.body ? [result.body] : []);
         }
+        this.loading.set(false);
+        this.searched.set(false);
     }
 
-    private async filterId(id: number): Promise<HttpResponse<MessageResponse>> {
+    private async filterId(id: number): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.filterId(id));
         } catch (error: any) {
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
             return error;
         }
     }
-    private async filterJFantasia(fantasia: string): Promise<HttpResponse<MessageResponse>> {
+    private async filterJFantasia(fantasia: string): Promise<ClientCompany[]> {
         try {
             return await lastValueFrom(this.clientService.filterJFantasia(fantasia));
         } catch (error: any) {
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
             return error;
         }
     }
-    private async filterFFantasia(fantasia: string): Promise<HttpResponse<MessageResponse>> {
+    private async filterFFantasia(fantasia: string): Promise<ClientCompany[]> {
         try {
             return await lastValueFrom(this.clientService.filterFFantasia(fantasia));
         } catch (error: any) {
-            return error;
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
+            return [];
         }
     }
-    private async filterJName(name: string): Promise<HttpResponse<MessageResponse>> {
+    private async filterJName(name: string): Promise<ClientCompany[]> {
         try {
             return await lastValueFrom(this.clientService.filterJName(name));
         } catch (error: any) {
-            return error;
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
+            return [];
         }
     }
-    private async filterFName(name: string): Promise<HttpResponse<MessageResponse>> {
+    private async filterFName(name: string): Promise<ClientCompany[]> {
         try {
             return await lastValueFrom(this.clientService.filterFName(name));
         } catch (error: any) {
-            return error;
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
+            return [];
         }
     }
-    private async filterCNPJ(cnpj: string): Promise<HttpResponse<MessageResponse>> {
+    private async filterCNPJ(cnpj: string): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.filterCNPJ(cnpj));
         } catch (error: any) {
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
             return error;
         }
     }
-    private async filterCPF(cpf: string): Promise<HttpResponse<MessageResponse>> {
+    private async filterCPF(cpf: string): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.filterCPF(cpf));
         } catch (error: any) {
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
             return error;
         }
     }

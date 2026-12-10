@@ -43,7 +43,9 @@ export class ManualOrderComponent implements OnInit {
     readonly closeRequested = output<void>();
     readonly cancelRequested = output<void>();
     selectedClientId: number | null = null;
+    
     readonly sections = MANUAL_ORDER_SECTIONS;
+
     readonly requiredValidator = Validators.required;
     readonly supportControls: Record<string, FormControl<string[]>> = {
         tipperSupports: new FormControl<string[]>([], { nonNullable: true }),

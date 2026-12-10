@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 import { Table, TableModule } from 'primeng/table';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -21,16 +23,17 @@ import { IAttendanceManualDetail } from '@/app/interfaces/crm/attendance.manual/
 @Component({
     selector: 'p-attendance-manual',
     standalone: true,
-    imports: [ManualOrderComponent, ButtonModule, CurrencyPipe, DialogModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, SelectModule, TableModule, TagModule, TextareaModule],
+    imports: [ManualOrderComponent, ButtonModule, CurrencyPipe, ToastModule, DialogModule, FormsModule, IconFieldModule, InputIconModule, InputTextModule, SelectModule, TableModule, TagModule, TextareaModule],
     templateUrl: './attendance.manual.component.html',
-    styleUrl: './attendance.manual.component.scss'
+    styleUrl: './attendance.manual.component.scss',
+    providers: [MessageService]
 })
 export default class AttendanceManualComponent implements OnInit {
     private readonly service = inject(AttendanceManualService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly messageService = inject(MessageService);
     readonly orders = signal<IAttendanceManualSummary[]>([]);
     readonly loading = signal(false);
-    readonly listError = signal(false);
     readonly dialogVisible = signal(false);
     readonly saving = signal(false);
     readonly saveError = signal('');
@@ -67,7 +70,6 @@ export default class AttendanceManualComponent implements OnInit {
 
     loadOrders(): void {
         if (this.loading() || this.saving()) return;
-        this.listError.set(false);
         this.loading.set(true);
         this.service
             .list()
@@ -77,7 +79,9 @@ export default class AttendanceManualComponent implements OnInit {
             )
             .subscribe({
                 next: (orders) => this.orders.set(orders),
-                error: () => this.listError.set(true)
+                error: (error) => {
+                    this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times', life: 3000 });
+                }
             });
     }
 
@@ -114,6 +118,7 @@ export default class AttendanceManualComponent implements OnInit {
                     this.dialogVisible.set(true);
                 },
                 error: (error) => {
+                    this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times', life: 3000 });
                     this.orderError.set(error.status === 409 ? 'Este pedido não está mais aberto.' : 'Não foi possível carregar o pedido.');
                     if (error.status === 409) this.loadOrders();
                 }

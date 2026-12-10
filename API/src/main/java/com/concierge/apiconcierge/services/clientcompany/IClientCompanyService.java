@@ -1,27 +1,31 @@
 package com.concierge.apiconcierge.services.clientcompany;
 
+import com.concierge.apiconcierge.dtos.clientcompany.client.ClientCompanySummaryDto;
 import com.concierge.apiconcierge.models.clientcompany.ClientCompany;
 import com.concierge.apiconcierge.models.message.MessageResponse;
+import com.concierge.apiconcierge.models.user.User;
+
+import java.util.List;
 
 public interface IClientCompanyService {
 
-    public MessageResponse save(ClientCompany client);
+    ClientCompany save(ClientCompany client, User user);
 
-    public MessageResponse update(ClientCompany client);
+    ClientCompany update(ClientCompany client, User user);
 
-    public MessageResponse listAll(Integer companyId, Integer resaleId);
+    List<ClientCompanySummaryDto> listAll(User user);
 
-    public MessageResponse filterId(Integer companyId, Integer resaleId, Integer clientId);
+    ClientCompany filterId(Integer clientId, User user);
 
-    public MessageResponse filterJFantasia(Integer companyId, Integer resaleId, String fantasia);
+    List<ClientCompany> filterJFantasia(String fantasia, User user);
 
-    public MessageResponse filterFFantasia(Integer companyId, Integer resaleId, String fantasia);
+    List<ClientCompany> filterFFantasia(String fantasia, User user);
 
-    public MessageResponse filterJNome(Integer companyId, Integer resaleId, String name);
+    List<ClientCompany> filterJNome(String name, User user);
 
-    public MessageResponse filterFNome(Integer companyId, Integer resaleId, String name);
+    List<ClientCompany> filterFNome(String name, User user);
 
-    public MessageResponse filterCNPJ(Integer companyId, Integer resaleId, String cnpj);
+    ClientCompany filterCNPJ(String cnpj, User user);
 
-    public MessageResponse filterCPF(Integer companyId, Integer resaleId, String cpf);
+    ClientCompany filterCPF(String cpf, User user);
 }

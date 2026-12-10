@@ -137,16 +137,15 @@
                 formControlName="description"
                 placeholder="Digite a descrição da região"
                 [attr.aria-invalid]="formReg.controls.description.touched && formReg.controls.description.invalid"
-                aria-describedby="region-name-hint region-name-error"
-            />
+                aria-describedby="region-name-hint region-name-error"/>
             <small id="region-name-hint" class="text-muted-color">Informe a descrição da região de cliente.</small>
             @if (formReg.controls.description.touched && formReg.controls.description.invalid) {
                 <small id="region-name-error" class="field-error">Informe a descrição da região.</small>
             }
         </div>
         <div class="field">
-            <label for="region-uf">UF *</label
-            ><p-select inputId="region-uf" [options]="ufs" optionLabel="label" optionValue="value" formControlName="uf" placeholder="Selecione a UF" [filter]="true" filterBy="label" appendTo="body" aria-describedby="region-uf-error" fluid />
+            <label for="region-uf">UF *</label>
+            <p-select inputId="region-uf" [options]="ufs" optionLabel="label" optionValue="value" formControlName="uf" placeholder="Selecione a UF" [filter]="true" filterBy="label" appendTo="body" aria-describedby="region-uf-error" fluid />
             @if (formReg.controls.uf.touched && formReg.controls.uf.invalid) {
                 <small id="region-uf-error" class="field-error">Selecione a UF.</small>
             }
@@ -155,13 +154,18 @@
             <legend>Status do cadastro</legend>
             <div class="choices">
                 <div>
-                    <p-radioButton inputId="region-enabled" name="status" [value]="enabled" formControlName="status" /><label for="region-enabled">{{ enabled }}</label>
+                    <p-radioButton inputId="region-enabled" name="status" [value]="enabled" formControlName="status" />
+                    <label for="region-enabled">{{ enabled }}</label>
                 </div>
                 <div>
-                    <p-radioButton inputId="region-disabled" name="status" [value]="disabled" formControlName="status" /><label for="region-disabled">{{ disabled }}</label>
+                    <p-radioButton inputId="region-disabled" name="status" [value]="disabled" formControlName="status" />
+                    <label for="region-disabled">{{ disabled }}</label>
                 </div>
             </div>
         </fieldset>
     </form>
-    <ng-template #footer><p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" /><button pButton type="submit" form="region-form" label="Salvar região" icon="pi pi-check"></button></ng-template>
+    <ng-template #footer>
+        <p-button type="button" label="Fechar" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+        <button pButton type="submit" form="region-form" label="Salvar região" icon="pi pi-check"></button>
+    </ng-template>
 </p-dialog>

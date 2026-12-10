@@ -1,6 +1,8 @@
 package com.concierge.apiconcierge.services.vehicle.budget;
 
 import com.concierge.apiconcierge.exceptions.BusinessException;
+import com.concierge.apiconcierge.exceptions.ResourcesNotFoundException;
+import com.concierge.apiconcierge.models.clientcompany.ClientCompany;
 import com.concierge.apiconcierge.models.vehicle.budget.*;
 import com.concierge.apiconcierge.models.budget.enums.StatusBudgetEnum;
 import com.concierge.apiconcierge.repositories.vehicle.budget.*;
@@ -79,7 +81,10 @@ public class BudgetConciergeApprovalService {
         if (budget.getDateValidation() != null && budget.getDateValidation().isBefore(LocalDateTime.now()))
             throw new BusinessException("Data de Validade não informada ou inválida.");
 
-        var client = clients.filterId(company, resale, budget.getClientCompanyId());
+        ClientCompany client = this.clients.findById(budget.getClientCompanyId())
+                .orElseThrow(
+                        () -> new ResourcesNotFoundException("cliente não encontrado.")
+                );
 
         if (client == null || ((client.getCpf() == null || client.getCpf().isBlank()) && (client.getCnpj() == null || client.getCnpj().isBlank())))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cadastre o CPF ou CNPJ do cliente antes de compartilhar.");

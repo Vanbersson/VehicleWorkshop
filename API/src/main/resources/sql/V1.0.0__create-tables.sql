@@ -185,7 +185,6 @@ PRIMARY KEY(id)
 
 CREATE TABLE IF NOT EXISTS tb_client_company (
 company_id int not null,
-resale_id int not null,
 date_register datetime not null,
 id int not null AUTO_INCREMENT,
 status tinyint not null,
@@ -222,7 +221,6 @@ contact_phone varchar(8),
 contact_ddd_cellphone varchar(2),
 contact_cellphone varchar(9),
 FOREIGN KEY(company_id) REFERENCES tb_company(id),
-FOREIGN KEY(resale_id) REFERENCES tb_resale(id),
 FOREIGN KEY(category_id) REFERENCES tb_client_category(id),
 FOREIGN KEY(region_id) REFERENCES tb_client_company_region(id),
 primary KEY(id)

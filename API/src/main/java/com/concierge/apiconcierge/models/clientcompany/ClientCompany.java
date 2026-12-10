@@ -18,9 +18,6 @@ public class ClientCompany {
     @Column(name = "company_id")
     private Integer companyId;
 
-    @Column(name = "resale_id")
-    private Integer resaleId;
-
     @Column(name = "date_register")
     private Date dateRegister;
 

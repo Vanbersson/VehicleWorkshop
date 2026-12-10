@@ -2,11 +2,13 @@ package com.concierge.apiconcierge.controllers.budget;
 
 import com.concierge.apiconcierge.dtos.budget.BudgetTokenDto;
 import com.concierge.apiconcierge.dtos.message.MessageResponseDto;
+import com.concierge.apiconcierge.exceptions.ResourcesNotFoundException;
 import com.concierge.apiconcierge.models.budget.*;
 import com.concierge.apiconcierge.models.budget.enums.StatusBudgetEnum;
 import com.concierge.apiconcierge.models.clientcompany.ClientCompany;
 import com.concierge.apiconcierge.models.message.MessageResponse;
 import com.concierge.apiconcierge.repositories.budget.IBudgetTokenRepository;
+import com.concierge.apiconcierge.repositories.clientcompany.IClientCompanyRepository;
 import com.concierge.apiconcierge.services.budget.BudgetService;
 import com.concierge.apiconcierge.services.budget.part.BudgetItemPartService;
 import com.concierge.apiconcierge.services.budget.requisition.BudgetItemRequisitionService;
@@ -30,6 +32,9 @@ public class BudgetTokenController {
 
     @Autowired
     IBudgetTokenRepository repository;
+
+    @Autowired
+    private IClientCompanyRepository repositoryClient;
 
     @Autowired
     private BudgetService budgetService;
@@ -111,8 +116,14 @@ public class BudgetTokenController {
 
             List<BudgetItemPart> listParts = this.budgetItemPartService.listAllParts(token.getCompanyId(), token.getResaleId(), token.getBudgetId());
 
-            MessageResponse response = this.clientCompanyService.filterId(token.getCompanyId(), token.getResaleId(), Integer.parseInt(budget.get("clientCompanyId").toString()));
-            ClientCompany client = (ClientCompany) response.getData();
+            //MessageResponse response = this.clientCompanyService.filterId(token.getCompanyId(), token.getResaleId(), Integer.parseInt(budget.get("clientCompanyId").toString())   );
+
+            ClientCompany client = this.repositoryClient.findById(Integer.parseInt(budget.get("clientCompanyId").toString()))
+                    .orElseThrow(
+                            () -> new ResourcesNotFoundException("cliente não encontrado.")
+                    );
+
+            //ClientCompany client = (ClientCompany) response.getData();
 
            MessageResponse vehicle = this.vehicleEntryService.filterId(token.getCompanyId(), token.getResaleId(), Integer.parseInt(budget.get("vehicleEntryId").toString()));
 

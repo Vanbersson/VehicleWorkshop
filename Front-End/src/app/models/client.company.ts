@@ -4,7 +4,6 @@ import { StatusEnabDisabEnum } from "./status-enab-disab-enum";
 
 export class ClientCompany {
     companyId: number | null = null;
-    resaleId: number | null = null;
     dateRegister: Date | string = '';
     id: number | null = null;
     status: StatusEnabDisabEnum = StatusEnabDisabEnum.DISABLED;
@@ -40,5 +39,4 @@ export class ClientCompany {
     contactPhone: string = '';
     contactDDDCellphone: string = '';
     contactCellphone: string = '';
-
 }

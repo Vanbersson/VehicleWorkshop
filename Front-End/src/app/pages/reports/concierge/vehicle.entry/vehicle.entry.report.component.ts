@@ -379,8 +379,8 @@ export default class VehicleEntryReportComponent implements OnInit {
             //serch client company
             if (vehicleResultData.clientCompanyId != null) {
                 const resultClient = await this.filterIdClient(vehicleResultData.clientCompanyId);
-                if (resultClient.status == 200 && resultClient.body?.status == StatusSuccessError.succes) {
-                    clientCompany = resultClient.body.data;
+                if (resultClient.status == 200 ) {
+                    clientCompany = resultClient.body!;
                 }
             }
             //serch driver entry
@@ -422,7 +422,7 @@ export default class VehicleEntryReportComponent implements OnInit {
             return error;
         }
     }
-    private async filterIdClient(id: number): Promise<HttpResponse<MessageResponse>> {
+    private async filterIdClient(id: number): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.filterId(id));
         } catch (error: any) {

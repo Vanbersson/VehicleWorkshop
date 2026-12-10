@@ -18,7 +18,7 @@ export function manualOrderTotals(values: ManualOrderValues, additionalProducts:
         Math.round(
             (manualOrderProductTotal({ product: String(values['product'] ?? ''), unitPrice: amount(values, 'unitPrice'), quantity: amount(values, 'quantity'), discount: amount(values, 'discount') }) +
                 additionalProducts.reduce((total, item) => total + manualOrderProductTotal(item), 0)) *
-                100
+            100
         ) / 100;
     const tires = Math.round((amount(values, 'tire1Quantity') * amount(values, 'tire1Price') + amount(values, 'tire2Quantity') * amount(values, 'tire2Price')) * 100) / 100;
     return { product, tires, total: Math.round((product + tires) * 100) / 100 };
@@ -34,30 +34,75 @@ export function buildManualOrderHtml(values: ManualOrderValues, additionalProduc
     const contractNumber =
         /^[\d.\s]*$/.test(contract) && contractDigits.length <= 6
             ? `<div class="contract-number">${Array.from(contract ? contractDigits.padStart(6, '0') : '      ')
-                  .map((digit, index) => `${index === 3 ? '<span class="contract-dot">.</span>' : ''}<span class="contract-digit">${e(digit) || '&nbsp;'}</span>`)
-                  .join('')}</div>`
+                .map((digit, index) => `${index === 3 ? '<span class="contract-dot">.</span>' : ''}<span class="contract-digit">${e(digit) || '&nbsp;'}</span>`)
+                .join('')}</div>`
             : `<strong class="contract-text">${e(contract)}</strong>`;
-    const customerField = (label: string, value: unknown): string => `<div><b>${e(label)}:</b> <span class="customer-value">${e(value) || '&nbsp;'}</span></div>`;
+
+    const customerField = (label: string, value: unknown): string => `
+    <div>
+        <b>${e(label)}:</b> 
+        <span class="customer-value">${e(value) || '&nbsp;'}</span>
+    </div>`;
+    
     const documentDigits = String(values['document'] ?? '').replace(/\D/g, '');
     const documentNumber =
         documentDigits.length === 14 ? documentDigits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : documentDigits.length === 11 ? documentDigits.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : values['document'];
     const zipDigits = String(values['zip'] ?? '').replace(/\D/g, '');
     const zip = zipDigits.length === 8 ? zipDigits.replace(/^(\d{5})(\d{3})$/, '$1-$2') : values['zip'];
+
     const customerCard = `<section class="customer-header">
-        <div class="customer-line">${customerField('Cliente/Comprador', values['client'])}<div class="customer-secondary">${customerField('Fone', values['phone'])}${customerField('Cel', values['cellphone'])}</div></div>
-        <div class="customer-line">${customerField('Endereço', values['address'])}${customerField('Bairro', values['neighborhood'])}</div>
-        <div class="customer-line">${customerField('Cidade', values['city'])}<div class="customer-secondary customer-location">${customerField('UF', values['state'])}${customerField('CEP', zip)}</div></div>
-        <div class="customer-line">${customerField('CNPJ/CPF', documentNumber)}${customerField('Inscr. Est./RG/Inscr. Prod. Rural', values['registration'])}</div>
-        <div class="customer-line">${customerField('E-mail', values['email'])}${customerField('Contato', values['contact'])}</div>
+        <div class="customer-line">
+            ${customerField('Cliente/Comprador', values['client'])}
+            <div class="customer-secondary">
+                ${customerField('Fone', values['phone'])}
+                ${customerField('Cel', values['cellphone'])}
+            </div>
+        </div>
+        <div class="customer-line">
+            ${customerField('Endereço', values['address'])}${customerField('Bairro', values['neighborhood'])}
+        </div>
+        <div class="customer-line">
+            ${customerField('Cidade', values['city'])}
+            <div class="customer-secondary customer-location">
+                ${customerField('UF', values['state'])}${customerField('CEP', zip)}
+            </div>
+        </div>
+        <div class="customer-line">
+            ${customerField('CNPJ/CPF', documentNumber)}
+            ${customerField('Inscr. Est./RG/Inscr. Prod. Rural', values['registration'])}</div>
+        <div class="customer-line">
+            ${customerField('E-mail', values['email'])}
+            ${customerField('Contato', values['contact'])}</div>
     </section>`;
     const section = (section: ManualOrderSection, columns = false): string =>
         `<section><h2>${e(section.title)}</h2><div class="${columns ? 'fields' : 'rows'}">${section.fields.map((field) => `<div class="field"><b>${e(field.label)}:</b> <span>${field.numeric && field.key.toLowerCase().includes('price') ? e(money(amount(values, field.key))) : e(values[field.key]) || '&nbsp;'}</span></div>`).join('')}</div></section>`;
     const sections = MANUAL_ORDER_SECTIONS;
     const technicalOptions = (key: string): string => (sections[2].fields.find((field) => field.key === key)?.options ?? []).map((option) => `<span class="technical-option">(${values[key] === option ? 'X' : ' '}) ${e(option)}</span>`).join(' ');
     const technicalCharacteristics = `<section class="product-characteristics"><h2>Características técnicas do produto</h2>
-        <div class="characteristics-row"><div><b>Produto:</b> ${e(values['product'])}</div><div><b>Rodado:</b> ${technicalOptions('wheels')}</div></div>
-        <div class="characteristics-row"><div><b>Suspensão:</b> ${e(values['suspension'])}</div><div><b>Engate de ar:</b> ${technicalOptions('air')}</div></div>
-        <div class="characteristics-row"><div><b>Pintura do chassi:</b> ${e(values['chassis'])}</div><div><b>Sistema elétrico:</b> ${technicalOptions('electric')}</div></div>
+        <div class="characteristics-row">
+            <div style="display:flex;">
+                <b>Produto:</b><div style="text-transform:uppercase;"> ${e(values['product'])}</div>
+            </div>
+            <div>
+                <b>Rodado:</b> ${technicalOptions('wheels')}
+            </div>
+        </div>
+        <div class="characteristics-row">
+            <div style="display:flex; gap: 0.20rem;">
+                <b>Suspensão:</b> <div style="text-transform:uppercase;"> ${e(values['suspension'])}</div>
+            </div>
+            <div>
+                <b>Engate de ar:</b> ${technicalOptions('air')}
+            </div>
+        </div>
+        <div class="characteristics-row">
+            <div style="display:flex; gap: 0.20rem;">
+                <b>Pintura do chassi:</b> <div style="text-transform:uppercase;"> ${e(values['chassis'])}</div>
+            </div>
+            <div>
+                <b>Sistema elétrico:</b> ${technicalOptions('electric')}
+            </div>
+        </div>
         <div class="characteristics-row tractor-options"><div><b>Veículo trator:</b> ${technicalOptions('tractor')}</div></div>
     </section>`;
     const grainOptions = (key: string, options?: { value: string; label: string }[]): string =>
@@ -70,19 +115,19 @@ export function buildManualOrderHtml(values: ManualOrderValues, additionalProduc
         <div class="grain-row"><b>Engate Rodotrem:</b> ${grainOptions('grainCoupling')}</div>
         <div class="grain-row"><b>Assoalho:</b><div class="grain-floor">${[0, 2, 1, 3].map((index) => grainOptions('grainFloor', [{ value: grainFloorOptions[index], label: grainFloorOptions[index] }])).join('')}</div></div>
         <div class="grain-row grain-container"><b>Engate Contêiner:</b> ${grainOptions('grainContainer', [{ value: '4P (1x40)', label: '4P (1x40”)' }])}<br>${grainOptions('grainContainer', [
-            { value: '8P (1x40, 2x20)', label: '8P (1x40”, 2x20”)' },
-            { value: '12P (1x40, 1x20, 2x20)', label: '12P (1x40”, 1x20”, 2x20”)' }
-        ])}</div>
+        { value: '8P (1x40, 2x20)', label: '8P (1x40”, 2x20”)' },
+        { value: '12P (1x40, 1x20, 2x20)', label: '12P (1x40”, 1x20”, 2x20”)' }
+    ])}</div>
         <div class="grain-row"><b>Sistema de Amarração:</b> ${grainOptions('grainLashing')}</div>
         <div class="grain-row"><b>Pintura da Caixa de Carga:</b> ${e(values['grainPaint'])}</div>
         <div class="grain-row"><b>Altura Tampa Superior:</b> ${grainOptions(
-            'grainUpper',
-            ['800', '900', '1000'].map((value) => ({ value, label: value }))
-        )}</div>
+        'grainUpper',
+        ['800', '900', '1000'].map((value) => ({ value, label: value }))
+    )}</div>
         <div class="grain-row"><b>Altura Tampa Inferior:</b> ${grainOptions(
-            'grainLower',
-            ['800', '900', '1000'].map((value) => ({ value, label: value }))
-        )}</div>
+        'grainLower',
+        ['800', '900', '1000'].map((value) => ({ value, label: value }))
+    )}</div>
         <div class="grain-row"><b>Tipo de Amarração da Tampa:</b> ${grainOptions('grainTie')}</div>
         <div class="grain-row"><b>Cor da Lona:</b> ${e(values['grainRope'])}</div>
     </section>`;
@@ -141,9 +186,9 @@ export function buildManualOrderHtml(values: ManualOrderValues, additionalProduc
         <div class="grain-row"><b>Engate Rodotrem:</b> ${dryOptions('dryCoupling')}</div>
         <div class="grain-row"><b>Assoalho:</b><div class="grain-floor">${[0, 2, 1, 3].map((index) => dryOptions('dryFloor', [{ value: dryFloorOptions[index], label: dryFloorOptions[index] }])).join('')}</div></div>
         <div class="grain-row grain-container"><b>Engate Contêiner:</b> ${dryOptions('dryContainer', [{ value: '4P (1x40)', label: '4P (1x40”)' }])}<br>${dryOptions('dryContainer', [
-            { value: '8P (1x40, 2x20)', label: '8P (1x40”, 2x20”)' },
-            { value: '12P (1x40, 1x20, 2x20)', label: '12P (1x40”, 1x20”, 2x20”)' }
-        ])}</div>
+        { value: '8P (1x40, 2x20)', label: '8P (1x40”, 2x20”)' },
+        { value: '12P (1x40, 1x20, 2x20)', label: '12P (1x40”, 1x20”, 2x20”)' }
+    ])}</div>
         <div class="grain-row"><b>Pintura da Caixa de Carga:</b> ${e(values['dryPaint'])}</div>
         <div class="grain-row"><b>Altura Tampa:</b> ${dryOptions('dryHeight')}</div>
         <div class="grain-row"><b>Tipo de Amarração da Tampa:</b> ${dryOptions('dryTie')}</div>
@@ -207,7 +252,10 @@ export function buildManualOrderHtml(values: ManualOrderValues, additionalProduc
                 <section><h2>Venda Através de Finame/CDC/LEASING</h2><div><b>Banco:</b> ${e(values['financeBank'])}</div><div><b>Parcelas:</b> ${e(values['financeInstallments'])}</div><div><b>Fone:</b> ${e(values['financePhone']) || '( &nbsp; )'}</div></section>
                 <section><h2>Venda Através de Consórcio</h2><div><b>Consórcio:</b> ${e(values['consortium'])}</div><div><b>Grupo:</b> ${e(values['consortiumGroup'])}</div><div><b>Cota:</b> ${e(values['consortiumQuota'])}</div></section>
             </div>
-            <section class="commercial-notes"><h2>Observações Comerciais</h2><div>${e(values['notes']) || '&nbsp;'}</div></section>
+            <section class="commercial-notes">
+                <h2>Observações Comerciais</h2>
+                <div style="text-transform:uppercase;">${e(values['notes']) || '&nbsp;'}</div>
+            </section>
             <footer>
                 <div>${e(values['date'])}<hr>Data</div>
                 <div>${e(values['seller'])}<hr>Responsável venda</div>
@@ -220,9 +268,9 @@ export function buildManualOrderHtml(values: ManualOrderValues, additionalProduc
             <div class="terms-content">
                 <h2 class="terms-title">${e(MANUAL_ORDER_TERMS_TITLE)}</h2>
                 <div class="terms-body">${MANUAL_ORDER_TERMS_PARAGRAPHS.map((paragraph) => {
-                    const heading = paragraph.match(/^((?:\d{1,2}|B)\. [^:]+:)([\s\S]*)$/);
-                    return heading ? `<p><b>${e(heading[1])}</b>${e(heading[2])}</p>` : `<p>${e(paragraph)}</p>`;
-                }).join('')}
+        const heading = paragraph.match(/^((?:\d{1,2}|B)\. [^:]+:)([\s\S]*)$/);
+        return heading ? `<p><b>${e(heading[1])}</b>${e(heading[2])}</p>` : `<p>${e(paragraph)}</p>`;
+    }).join('')}
                 </div>
                 <div class="terms-signatures">
                     <div>${e(values['seller'])}<hr>Responsável venda</div>
@@ -240,7 +288,7 @@ export const MANUAL_ORDER_PRINT_STYLE = `
 h1 { border-radius: 6px; text-align: center; font-size: 9pt; padding: 3px; margin: 3px 0; border: 1px solid; background: #eee; } h2 { margin: 0; padding: 2px 4px; background: #eee; border-bottom: 1px solid; text-align: center; font-size: 8pt; }
 .header-logo { display: block; width: 100%; height: 16mm; object-fit: cover; object-position: center; margin-top: .5mm; } .header-logo-placeholder { display: flex; align-items: center; justify-content: center; min-height: 16mm; font-size: 9pt; overflow-wrap: anywhere; }
 .contract-number { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto repeat(3, minmax(0, 1fr)); gap: 1px; align-items: end; margin: 3mm 1mm 0; font: 14pt 'Times New Roman', serif; } .contract-digit { border: 1px solid #333; min-height: 8mm; display: flex; align-items: center; justify-content: center; } .contract-dot { font-weight: bold; line-height: 1; } .contract-text { text-align: center; }
-.customer-header { border-radius: 6px; } .customer-line { display: grid; grid-template-columns: 55% 45%; border-bottom: 1px solid #555; } .customer-line:last-child { border-bottom: 0; } .customer-line>div, .customer-secondary>div { padding: 2px 5px; min-height: 4mm; overflow-wrap: anywhere; } .customer-line>div.customer-secondary { padding: 0; } .customer-secondary { display: grid; grid-template-columns: 1fr 1fr; } .customer-location { grid-template-columns: 17% 83%; } .customer-location>div:last-child { border-left: 1px solid #555; } .customer-header b { font-size: 6.4pt; } .customer-value { font: 8.5pt 'Times New Roman', serif; } .customer-line:first-child>div:first-child .customer-value { font-size: 7.5pt; }
+.customer-header { border-radius: 6px; } .customer-line { display: grid; grid-template-columns: 55% 45%; border-bottom: 1px solid #555; } .customer-line:last-child { border-bottom: 0; } .customer-line>div, .customer-secondary>div { padding: 2px 5px; min-height: 4mm; overflow-wrap: anywhere; } .customer-line>div.customer-secondary { padding: 0; } .customer-secondary { display: grid; grid-template-columns: 1fr 1fr; } .customer-location { grid-template-columns: 17% 83%; } .customer-location>div:last-child { border-left: 1px solid #555; } .customer-header b { font-size: 6.4pt; } .customer-value { font: 8.5pt 'Times New Roman', serif; text-transform:uppercase; } .customer-line:first-child>div:first-child .customer-value { font-size: 7.5pt; }
 section { border: 1px solid; border-radius: 4px; overflow: hidden; margin: 3px 0; break-inside: avoid; } .fields { display: grid; grid-template-columns: 1fr 1fr; } .field { border-bottom: 1px solid #ccc; padding: 2px 4px; min-height: 3.7mm; overflow-wrap: anywhere; white-space: pre-wrap; } .field:last-child { border-bottom: 0; } .field b { font-size: 6.5pt; } .field span { white-space: pre-wrap; }
 .technical { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; align-items: start; } .technical section { margin-top: 2px; } .technical .field { min-height: 4mm; }
 .canvas-card { border-radius: 7px; font-size: 6pt; } .canvas-card h2 { background: white; } .canvas-row { padding: 2px 4px; min-height: 3.7mm; border-bottom: 1px solid #aaa; overflow-wrap: anywhere; line-height: 1.5; } .canvas-row:last-child { border-bottom: 0; } .canvas-option { display: inline-block; white-space: nowrap; margin-right: 3px; } .canvas-floor { display: grid; grid-template-columns: auto 1fr; gap: 5px; } .canvas-height, .canvas-supports { font-size: 5.5pt; } .canvas-height .canvas-option, .canvas-supports .canvas-option { margin-right: 1px; }

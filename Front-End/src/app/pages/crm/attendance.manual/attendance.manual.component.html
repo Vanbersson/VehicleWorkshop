@@ -1,4 +1,5 @@
 <div class="orders-page">
+    <p-toast/>
     <header class="orders-header">
         <div class="orders-title">
             <span class="orders-icon"><i class="pi pi-clipboard" aria-hidden="true"></i></span>
@@ -18,19 +19,12 @@
             </h2>
             <p-button label="Atualizar" icon="pi pi-refresh" severity="secondary" [text]="true" [loading]="loading()" [disabled]="openingOrder()" (onClick)="loadOrders()" />
         </div>
-
-        @if (listError()) {
-            <div class="list-error" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-                <span>Não foi possível carregar os pedidos manuais. Clique em Atualizar para tentar novamente.</span>
-            </div>
-        }
         @if (orderError()) {
             <div class="list-error" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ orderError() }}</span>
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <span>{{ orderError() }}</span>
             </div>
         }
-
         <p-table
             #ordersTable
             [value]="orders()"
@@ -46,8 +40,7 @@
             [sortOrder]="-1"
             dataKey="id"
             size="small"
-            [tableStyle]="{ 'min-width': '55rem' }"
-        >
+            [tableStyle]="{ 'min-width': '55rem' }">
             <ng-template #caption>
                 <div class="list-toolbar">
                     <p-iconfield iconPosition="left" class="order-search">
@@ -61,8 +54,7 @@
                             aria-label="Buscar pedidos por contrato, cliente, vendedor ou produto"
                             placeholder="Buscar contrato, cliente, vendedor ou produto"
                             class="w-full"
-                            (input)="ordersTable.filterGlobal(searchInput.value.trim(), 'contains')"
-                        />
+                            (input)="ordersTable.filterGlobal(searchInput.value.trim(), 'contains')"/>
                     </p-iconfield>
                     <div class="list-filters">
                         <p-select
@@ -75,8 +67,7 @@
                             [showClear]="true"
                             (onChange)="ordersTable.filter(selectedStatus, 'status', 'equals')"
                             appendTo="body"
-                            class="status-filter"
-                        />
+                            class="status-filter"/>
                         <p-button label="Limpar filtros" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters(ordersTable, searchInput)" />
                     </div>
                 </div>
@@ -113,7 +104,15 @@
                     <td>
                         @if (order.status === 'open') {
                             <div class="row-actions">
-                                <p-button label="Editar" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" [ariaLabel]="'Editar pedido ' + order.id" [disabled]="loading() || openingOrder()" (onClick)="openOrder(order.id, 'edit')" />
+                                <p-button 
+                                    label="Editar" 
+                                    icon="pi pi-pencil" 
+                                    severity="secondary" 
+                                    size="small" 
+                                    [text]="true" 
+                                    [ariaLabel]="'Editar pedido ' + order.id" 
+                                    [disabled]="loading() || openingOrder()" 
+                                    (onClick)="openOrder(order.id, 'edit')" />
                                 <p-button
                                     label="Imprimir"
                                     icon="pi pi-print"
@@ -122,15 +121,14 @@
                                     [text]="true"
                                     [ariaLabel]="'Imprimir pedido ' + order.id"
                                     [disabled]="loading() || openingOrder()"
-                                    (onClick)="openOrder(order.id, 'print')"
-                                />
+                                    (onClick)="openOrder(order.id, 'print')"/>
                             </div>
                         }
                     </td>
                 </tr>
             </ng-template>
             <ng-template #emptymessage>
-                @if (!loading() && !listError()) {
+                @if (!loading()) {
                     <tr>
                         <td colspan="8">
                             <div class="list-empty">
@@ -157,8 +155,7 @@
     [draggable]="false"
     [closable]="!saving() && !cancellationVisible()"
     [closeOnEscape]="!saving() && !cancellationVisible()"
-    [style]="{ width: '76rem', maxWidth: '96vw' }"
->
+    [style]="{ width: '76rem', maxWidth: '96vw' }">
     @if (dialogVisible()) {
         @if (saveError()) {
             <p class="text-red-600" role="alert">{{ saveError() }}</p>

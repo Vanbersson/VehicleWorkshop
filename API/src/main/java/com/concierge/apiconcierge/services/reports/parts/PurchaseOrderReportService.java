@@ -15,28 +15,28 @@ import java.util.*;
 public class PurchaseOrderReportService implements IPurchaseOrderReportService {
 
     @Autowired
-    PurchaseOrderReportRepository repository;
+    private PurchaseOrderReportRepository repository;
 
     @SneakyThrows
     @Override
-    public List<Map<String,Object>> filterPurchase(PurchaseOrderReportDto purchase) {
+    public List<Map<String, Object>> filterPurchase(PurchaseOrderReportDto purchase) {
         try {
             if (purchase.companyId() == null || purchase.companyId() == 0)
                 throw new PurchaseOrderException(ConstantsMessage.ERROR_COMPANY);
             if (purchase.resaleId() == null || purchase.resaleId() == 0)
                 throw new PurchaseOrderException(ConstantsMessage.ERROR_RESALE);
             List<PurchaseOrder> result = this.repository.filterPurchase(purchase);
-            List<Map<String,Object>> list = new ArrayList<>();
-            for (PurchaseOrder item : result){
-                Map<String,Object> map = new HashMap<>();
-                map.put("id",item.getId());
-                map.put("status",item.getStatus());
-                map.put("dateDelivery",item.getDateDelivery());
-                map.put("dateReceived",item.getDateReceived());
-                map.put("nfNum",item.getNfNum());
-                map.put("clientCompanyName",item.getClientCompanyName());
-                map.put("responsibleUserName",item.getResponsibleUserName());
-                map.put("type",item.getType());
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (PurchaseOrder item : result) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", item.getId());
+                map.put("status", item.getStatus());
+                map.put("dateDelivery", item.getDateDelivery());
+                map.put("dateReceived", item.getDateReceived());
+                map.put("nfNum", item.getNfNum());
+                map.put("clientCompanyName", item.getClientCompanyName());
+                map.put("responsibleUserName", item.getResponsibleUserName());
+                map.put("type", item.getType());
                 list.add(map);
             }
             return list;

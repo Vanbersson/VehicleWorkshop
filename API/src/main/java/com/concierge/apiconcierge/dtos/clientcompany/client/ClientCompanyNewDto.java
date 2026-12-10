@@ -1,21 +1,25 @@
-package com.concierge.apiconcierge.dtos.clientcompany;
+package com.concierge.apiconcierge.dtos.clientcompany.client;
 
 import com.concierge.apiconcierge.models.clientcompany.CliFor;
 import com.concierge.apiconcierge.models.clientcompany.FisJur;
 import com.concierge.apiconcierge.models.enums.StatusEnableDisable;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.Date;
 
-public record ClientCompanyDto(
-        Integer companyId,
-        Integer resaleId,
-        Date dateRegister,
-        Integer id,
+public record ClientCompanyNewDto(
+
+        @NotNull(message = "Status obrigatório.")
         StatusEnableDisable status,
+        @NotBlank(message = "Nome obrigatório.")
         String name,
         String fantasia,
+        @NotNull(message = "Categoria obrigatório.")
         Integer categoryId,
+        @NotNull(message = "cliente/Fornecedor obrigatório.")
         CliFor clifor,
+        @NotNull(message = "Tipo de pessoa obrigatório.")
         FisJur fisjur,
         String cnpj,
         String ie,
@@ -31,10 +35,15 @@ public record ClientCompanyDto(
         String dddPhone,
         String phone,
         Integer regionId,
+        @NotBlank(message = "CEP obrigatório.")
         String zipCode,
+        @NotBlank(message = "UF obrigatório.")
         String state,
+        @NotBlank(message = "Cidade obrigatório.")
         String city,
+        @NotBlank(message = "Bairro obrigatório.")
         String neighborhood,
+        @NotBlank(message = "Logradouro obrigatório.")
         String address,
         String addressNumber,
         String addressComplement,
@@ -43,6 +52,5 @@ public record ClientCompanyDto(
         String contactDDDPhone,
         String contactPhone,
         String contactDDDCellphone,
-        String contactCellphone
-) {
+        String contactCellphone) {
 }

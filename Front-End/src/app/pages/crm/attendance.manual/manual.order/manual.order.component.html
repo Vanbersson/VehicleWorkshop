@@ -3,15 +3,17 @@
         <app-filterclient buttonLabel="Selecionar cliente" [highlighted]="true" [isDisabled]="saving" (outputClient)="selectClient($event)" />
     </div>
     <div [formGroup]="form" id="manualOrderForm">
+
         @for (section of sections; track section.title) {
             <fieldset class="border border-surface rounded-xl p-4 mb-4" [disabled]="saving">
                 <legend class="font-semibold px-2">{{ section.title }}</legend>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    
                     @for (field of section.fields; track field.key) {
                         <div [class.md:col-span-2]="field.key === 'notes'">
-                            <label class="block text-sm font-medium mb-2" [for]="field.key === 'seller' ? 'manual-salesperson' : 'manual-' + field.key"
-                                >{{ field.label }}{{ form.controls[field.key].hasValidator(requiredValidator) ? ' *' : '' }}</label
-                            >
+                            <label class="block text-sm font-medium mb-2" [for]="field.key === 'seller' ? 'manual-salesperson' : 'manual-' + field.key">
+                                {{ field.label }}{{ form.controls[field.key].hasValidator(requiredValidator) ? ' *' : '' }}
+                            </label>
                             @if (field.key === 'contract') {
                                 <input pInputText id="manual-contract" class="w-full" [value]="initialOrder?.id ?? 'Gerado ao salvar'" readonly />
                             } @else if (field.key === 'seller') {
@@ -28,8 +30,7 @@
                                     placeholder="Selecione um vendedor"
                                     emptyMessage="Nenhum vendedor disponível"
                                     appendTo="body"
-                                    fluid
-                                />
+                                    fluid/>
                                 @if (salespersonLoadError()) {
                                     <small class="block text-red-600 mt-2" role="alert">Não foi possível carregar os vendedores.</small>
                                     <p-button label="Tentar novamente" [text]="true" size="small" (onClick)="loadSalespersons()" />
@@ -41,17 +42,17 @@
                             } @else if (field.numeric) {
                                 <p-inputnumber [inputId]="'manual-' + field.key" [formControlName]="field.key" [min]="0" [maxFractionDigits]="field.key === 'quantity' ? 3 : field.key.toLowerCase().includes('quantity') ? 0 : 2" locale="pt-BR" fluid />
                             } @else if (field.key === 'notes') {
-                                <textarea pTextarea [id]="'manual-' + field.key" [formControlName]="field.key" rows="3" class="w-full"> </textarea>
+                                <textarea pTextarea [id]="'manual-' + field.key" [style]="{ 'text-transform': 'uppercase' }" [formControlName]="field.key" rows="3" class="w-full"> </textarea>
                             } @else {
                                 <input
                                     pInputText
                                     [id]="'manual-' + field.key"
+                                    [style]="{ 'text-transform': 'uppercase' }"
                                     [formControlName]="field.key"
                                     [readOnly]="field.key === 'client'"
                                     [style.border-color]="form.controls[field.key].hasValidator(requiredValidator) ? '#dc2626' : null"
                                     [attr.aria-required]="form.controls[field.key].hasValidator(requiredValidator)"
-                                    class="w-full"
-                                />
+                                    class="w-full"/>
                             }
                             @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
                                 <small class="text-red-600">

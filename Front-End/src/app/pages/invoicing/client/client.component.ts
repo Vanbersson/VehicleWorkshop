@@ -8,12 +8,14 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputMaskModule } from 'primeng/inputmask';
 import { InputGroupModule } from 'primeng/inputgroup';
+import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputIconModule } from 'primeng/inputicon';
 import { ButtonModule } from 'primeng/button';
 import { Table, TableModule } from 'primeng/table';
 import { IconFieldModule } from 'primeng/iconfield';
 import { DialogModule } from 'primeng/dialog';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { TabsModule } from 'primeng/tabs';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
@@ -27,17 +29,20 @@ import { ClientCategory } from '@/app/models/client.category';
 import { StatusEnabDisabEnum } from '@/app/models/status-enab-disab-enum';
 import { FisJurEnum } from '@/app/models/fis.jur.enum';
 import { ITypeClient } from '@/app/interfaces/i.type.client';
-import { StorageService } from '@/app/services/storage/storage.service';
 import { CEPService } from '@/app/services/cep/cep.service';
 import { LoadingService } from '@/app/services/loading/loading.service';
 import { ClientCompanyService } from '@/app/services/client/client.company.service';
 import { CliForEnum } from '@/app/models/cli.for.enum';
-import { StatusSuccessError } from '@/app/models/status-suc-err';
 import { MessageResponse } from '@/app/models/message-response';
 import { ClientCategoryService } from '@/app/services/client/client.category.service';
 import { FilterClientApolloComponent } from '@/app/components/filter.client.apollo/filter.client.apollo.component';
 import { ClientCompanyRegion } from '@/app/models/client.company.region';
 import { ClientCompanyRegionService } from '@/app/services/client/client.company.region';
+import { SalespersonService } from '@/app/services/salesperson/salesperson.service';
+import { Salesperson } from '@/app/models/crm/salesperson';
+import { YesNotEnum } from '@/app/models/yes.not.enum';
+import { ISalespersonType } from '@/app/interfaces/salesperson/i.salesperson.type';
+import { CNPJService } from '@/app/services/cnpj/cnpj.service';
 
 @Component({
     selector: 'app-client',
@@ -54,11 +59,13 @@ import { ClientCompanyRegionService } from '@/app/services/client/client.company
         FilterClientApolloComponent,
         SelectModule,
         InputNumberModule,
+        MultiSelectModule,
         IconFieldModule,
         InputIconModule,
         DialogModule,
         InputMaskModule,
         InputGroupModule,
+        InputGroupAddonModule,
         ConfirmDialogModule,
         ToastModule,
         RadioButtonModule,
@@ -68,12 +75,14 @@ import { ClientCompanyRegionService } from '@/app/services/client/client.company
     styleUrl: './client.component.scss',
     providers: [ConfirmationService, MessageService]
 })
-export default class ClientComponent implements OnInit, DoCheck {
+export default class ClientComponent implements OnInit {
     activeTab: number = 0;
     categories = signal<ClientCategory[]>([]);
     clients = signal<ClientCompany[]>([]);
     client!: ClientCompany;
     isClientNew = signal(true);
+    readonly loadingSearchCNPJ = signal(false);
+    readonly loadingSearchCEP = signal(false);
 
     enabled = StatusEnabDisabEnum.ENABLED;
     disabled = StatusEnabDisabEnum.DISABLED;
@@ -100,6 +109,7 @@ export default class ClientComponent implements OnInit, DoCheck {
         clifor: new FormControl<ITypeClient | null>(null, Validators.required),
         fisjur: new FormControl<string>(FisJurEnum.FISICA),
         cnpj: new FormControl<string>(''),
+        searchCNPJ: new FormControl<string>(''),
         ie: new FormControl<string>(''),
         im: new FormControl<string>(''),
         cpf: new FormControl<string>(''),
@@ -133,28 +143,21 @@ export default class ClientComponent implements OnInit, DoCheck {
     showFisica = signal(false);
     editCNPJCPF = signal(true);
 
-    importClientCompanyApollo = signal<ClientCompany>(new ClientCompany());
-
     regions = signal<ClientCompanyRegion[]>([]);
+    salespersons = signal<Salesperson[]>([]);
 
     constructor(
+        private salespersonService: SalespersonService,
         private loadingService: LoadingService,
-        private storageService: StorageService,
         private categoryService: ClientCategoryService,
         private cepService: CEPService,
         private confirmationService: ConfirmationService,
         private messageService: MessageService,
+        private cnpjService: CNPJService,
         private clientService: ClientCompanyService,
         private regionService: ClientCompanyRegionService
     ) { }
-    ngDoCheck(): void {
-        //Client
-        if (this.importClientCompanyApollo().id != null) {
-            this.importEditClient(this.importClientCompanyApollo());
-            this.importClientCompanyApollo.set(new ClientCompany());
-        }
-    }
-
+   
     ngOnInit(): void {
         this.clifor = [
             { type: CliForEnum.CLIENTE, value: CliForEnum.CLIENTE },
@@ -169,17 +172,24 @@ export default class ClientComponent implements OnInit, DoCheck {
     }
 
     private async init() {
-        //Show load
-        this.loadingService.show();
-        await this.loadClients();
+        //List all client
+        await this.loadClients()
 
         const resultCate = await this.listAllCategories();
         this.categories.set(resultCate.body?.data);
 
         this.regions.set(await this.listAllRegions());
+        this.salespersons.set(await this.loadSalespersons());
+    }
 
-        //Close load
-        this.loadingService.hide();
+    private async loadSalespersons(): Promise<Salesperson[]> {
+        try {
+            const types: ISalespersonType = { typeSalesPart: YesNotEnum.YES, typeSalesService: YesNotEnum.YES, typeSalesVehicle: YesNotEnum.YES };
+            return await lastValueFrom(this.salespersonService.filterType(types));
+
+        } catch (error: any) {
+            return []
+        }
     }
 
     changeType() {
@@ -205,16 +215,14 @@ export default class ClientComponent implements OnInit, DoCheck {
         }
     }
 
-    async loadClients(): Promise<void> {
-        if (this.loadingClients()) return;
+    async loadClients() {
         this.loadingClients.set(true);
         this.loadError.set('');
         try {
             const result = await lastValueFrom(this.clientService.listAll());
-            if (result.status !== 200 || result.body?.status !== StatusSuccessError.succes) throw new Error(result.body?.message || 'Não foi possível carregar os clientes.');
-            this.clients.set(result.body.data);
-        } catch (error: unknown) {
-            this.loadError.set(error instanceof Error ? error.message : 'Não foi possível carregar os clientes. Tente novamente.');
+            this.clients.set(result);
+        } catch (error: any) {
+            this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
         } finally {
             this.loadingClients.set(false);
         }
@@ -305,13 +313,12 @@ export default class ClientComponent implements OnInit, DoCheck {
         if (!valid) {
             return;
         }
-        this.client.companyId = this.storageService.companyId;
-        this.client.resaleId = this.storageService.resaleId;
 
         this.client.status = value.status!;
         this.client.name = value.name?.trim().toLocaleLowerCase() ?? '';
         this.client.fantasia = value.fantasia?.trim().toLocaleLowerCase() ?? '';
         this.client.categoryId = value.category?.id ?? null;
+        this.client.fisjur = this.getFisJur(value.fisjur!);
         this.client.clifor = this.getCliFor(value.clifor!.value);
         this.client.dddPhone = value?.dddPhone ?? '';
         this.client.phone = value?.phone ?? '';
@@ -342,20 +349,18 @@ export default class ClientComponent implements OnInit, DoCheck {
         this.client.contactCellphone = value?.contactCellphone ?? '';
 
         const result = await this.saveClient(this.client);
-        if (result.status == 201 && result.body?.status == StatusSuccessError.succes) {
-            this.client = result.body.data;
+        if (result.status == 201) {
+            this.client = result.body!;
             this.formClient.get('id')?.setValue(this.client.id);
             //desabilita o tipo de cliente
             this.formClient.get('fisjur')?.disable();
             //alterar para cliente existente
             this.isClientNew.set(false);
-            this.messageService.add({ severity: 'success', summary: result.body.header, detail: result.body.message, icon: 'pi pi-check' });
+            this.messageService.add({ severity: 'success', summary: 'Cliente', detail: 'Cliente criado com sucesso!', icon: 'pi pi-check' });
             //lista os clientes novamente
             await this.loadClients();
         }
-        if (result.status == 201 && result.body?.status == StatusSuccessError.error) {
-            this.messageService.add({ severity: 'info', summary: result.body.header, detail: result.body.message, icon: 'pi pi-info-circle' });
-        }
+
     }
     async importEditClient(cli: ClientCompany) {
         this.isClientNew.set(true);
@@ -388,7 +393,6 @@ export default class ClientComponent implements OnInit, DoCheck {
 
         this.formClient.patchValue({
             fantasia: cli.fantasia,
-
             name: cli.name,
             category: null,
             clifor: { type: cli.clifor, value: cli.clifor },
@@ -421,16 +425,8 @@ export default class ClientComponent implements OnInit, DoCheck {
             contactCellphone: cli.contactCellphone != undefined ? cli.contactCellphone : ''
         });
     }
-    async editClient(cli: ClientCompany) {
-        const resultFilter = await this.filterIdClient(cli.id!);
-        if (resultFilter.status == 200 && resultFilter.body?.status == StatusSuccessError.succes) {
-            cli = resultFilter.body.data;
-            //this.messageService.add({ severity: 'success', summary: resultFilter.body.header, detail: resultFilter.body.message, icon: 'pi pi-check' });
-        }
-        if (resultFilter.status == 200 && resultFilter.body?.status == StatusSuccessError.error) {
-            this.messageService.add({ severity: 'info', summary: resultFilter.body.header, detail: resultFilter.body.message, icon: 'pi pi-info-circle' });
-            return;
-        }
+    async editClient(id: number) {
+        const resultFilter = await this.filterIdClient(id);
         if (resultFilter.status != 200) {
             return;
         }
@@ -444,7 +440,7 @@ export default class ClientComponent implements OnInit, DoCheck {
         this.isClientNew.set(false);
         this.editCNPJCPF.set(false);
 
-        this.client = cli;
+        this.client = resultFilter.body!;
         //desabilita o tipo de cliente
         this.formClient.get('fisjur')?.disable();
 
@@ -466,40 +462,40 @@ export default class ClientComponent implements OnInit, DoCheck {
         }
 
         this.formClient.patchValue({
-            status: cli.status,
-            id: cli.id,
-            fantasia: cli.fantasia,
-            name: cli.name,
+            status: this.client.status,
+            id: this.client.id,
+            fantasia: this.client.fantasia,
+            name: this.client.name,
             category: this.categories().find((c) => c.id === this.client.categoryId) ?? null,
-            clifor: { type: cli.clifor, value: cli.clifor },
-            fisjur: cli.fisjur,
-            cnpj: cli.cnpj,
-            ie: cli.ie,
-            im: cli.im,
-            cpf: cli.cpf,
-            rg: cli.rg != '' ? cli.rg : null,
-            rgExpedidor: cli.rgExpedidor,
-            dateBirth: cli.dateBirth != null ? new Date(cli.dateBirth) : null,
-            dddPhone: cli.dddPhone != '' ? cli.dddPhone : null,
-            phone: cli.phone != '' ? cli.phone : null,
-            dddCellphone: cli.dddCellphone != '' ? cli.dddCellphone : null,
-            cellphone: cli.cellphone != '' ? cli.cellphone : null,
-            emailHome: cli.emailHome,
-            emailWork: cli.emailWork,
-            region: this.regions().find((r) => r.id == cli.regionId) ?? null,
-            zipCode: cli.zipCode,
-            address: cli.address,
-            addressNumber: cli.addressNumber != '' ? cli.addressNumber : null,
-            state: cli.state,
-            city: cli.city,
-            neighborhood: cli.neighborhood,
-            addressComplement: cli.addressComplement,
-            contactName: cli.contactName,
-            contactEmail: cli.contactEmail,
-            contactDDDPhone: cli.contactDDDPhone != '' ? cli.contactDDDPhone : null,
-            contactPhone: cli.contactPhone != '' ? cli.contactPhone : null,
-            contactDDDCellphone: cli.contactDDDCellphone != '' ? cli.contactDDDCellphone : null,
-            contactCellphone: cli.contactCellphone != '' ? cli.contactCellphone : null
+            clifor: { type: this.client.clifor, value: this.client.clifor },
+            fisjur: this.client.fisjur,
+            cnpj: this.client.cnpj,
+            ie: this.client.ie,
+            im: this.client.im,
+            cpf: this.client.cpf,
+            rg: this.client.rg != '' ? this.client.rg : null,
+            rgExpedidor: this.client.rgExpedidor,
+            dateBirth: this.client.dateBirth != null ? new Date(this.client.dateBirth) : null,
+            dddPhone: this.client.dddPhone != '' ? this.client.dddPhone : null,
+            phone: this.client.phone != '' ? this.client.phone : null,
+            dddCellphone: this.client.dddCellphone != '' ? this.client.dddCellphone : null,
+            cellphone: this.client.cellphone != '' ? this.client.cellphone : null,
+            emailHome: this.client.emailHome,
+            emailWork: this.client.emailWork,
+            region: this.regions().find((r) => r.id == this.client.regionId) ?? null,
+            zipCode: this.client.zipCode,
+            address: this.client.address,
+            addressNumber: this.client.addressNumber != '' ? this.client.addressNumber : null,
+            state: this.client.state,
+            city: this.client.city,
+            neighborhood: this.client.neighborhood,
+            addressComplement: this.client.addressComplement,
+            contactName: this.client.contactName,
+            contactEmail: this.client.contactEmail,
+            contactDDDPhone: this.client.contactDDDPhone != '' ? this.client.contactDDDPhone : null,
+            contactPhone: this.client.contactPhone != '' ? this.client.contactPhone : null,
+            contactDDDCellphone: this.client.contactDDDCellphone != '' ? this.client.contactDDDCellphone : null,
+            contactCellphone: this.client.contactCellphone != '' ? this.client.contactCellphone : null
         });
     }
 
@@ -549,12 +545,10 @@ export default class ClientComponent implements OnInit, DoCheck {
         //Show load
         this.loadingService.show();
         const resultClient = await this.updateClient(this.client);
-        if (resultClient.status == 200 && resultClient.body?.status == StatusSuccessError.succes) {
-            this.messageService.add({ severity: 'success', summary: resultClient.body.header, detail: resultClient.body.message, icon: 'pi pi-check' });
+        if (resultClient.status == 200) {
+            this.messageService.add({ severity: 'success', summary: 'Cliente', detail: 'Cliente atualizado com sucesso!', icon: 'pi pi-check' });
             //lista os clientes novamente
             await this.loadClients();
-        } else if (resultClient.status == 200 && resultClient.body?.status == StatusSuccessError.error) {
-            this.messageService.add({ severity: 'info', summary: resultClient.body.header, detail: resultClient.body.message, icon: 'pi pi-info-circle' });
         }
         //close load
         this.loadingService.hide();
@@ -564,7 +558,7 @@ export default class ClientComponent implements OnInit, DoCheck {
         this.editCNPJCPF.set(false);
     }
 
-    private async saveClient(client: ClientCompany): Promise<HttpResponse<MessageResponse>> {
+    private async saveClient(client: ClientCompany): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.save(client));
         } catch (error: any) {
@@ -573,7 +567,7 @@ export default class ClientComponent implements OnInit, DoCheck {
         }
     }
 
-    private async filterIdClient(id: number): Promise<HttpResponse<MessageResponse>> {
+    private async filterIdClient(id: number): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.filterId(id));
         } catch (error: any) {
@@ -582,7 +576,7 @@ export default class ClientComponent implements OnInit, DoCheck {
         }
     }
 
-    private async updateClient(client: ClientCompany): Promise<HttpResponse<MessageResponse>> {
+    private async updateClient(client: ClientCompany): Promise<HttpResponse<ClientCompany>> {
         try {
             return await lastValueFrom(this.clientService.update(client));
         } catch (error: any) {
@@ -666,12 +660,56 @@ export default class ClientComponent implements OnInit, DoCheck {
         this.formClient.get('cpf')?.disable();
     }
 
+    public async searchCNPJ() {
+        const cnpj = this.formClient.get('searchCNPJ')?.value ?? '';
+        if (!cnpj) {
+            return;
+        }
+        this.loadingSearchCNPJ.set(true);
+        this.cnpjService.searchCnpj(cnpj).subscribe({
+            next: (result) => {
+                this.loadingSearchCNPJ.set(false);
+                this.cleanFormClient();
+                this.formClient.patchValue({
+                    fisjur: FisJurEnum.JURIDICA,
+                    fantasia: result.body['nome_fantasia'],
+                    name: result.body['razao_social'],
+                    cnpj: cnpj,
+                    zipCode: result.body['cep'],
+                    address: result.body['logradouro'],
+                    addressNumber: result.body['numero'],
+                    state: result.body['uf'],
+                    city: result.body['municipio'],
+                    neighborhood: result.body['bairro'],
+                    addressComplement: result.body['complemento']
+                });
+            },
+            error: (error) => {
+                this.loadingSearchCNPJ.set(false);
+                if (error.status === 400) {
+                    this.messageService.add({
+                        severity: 'info',
+                        summary: 'CNPJ inválido',
+                        detail: 'CNPJ inválido.', icon: 'pi pi-info-circle'
+                    });
+                } else {
+                    this.messageService.add({
+                        severity: 'info',
+                        summary: 'Limite de consultas',
+                        detail: 'Muitas consultas realizadas. Tente novamente mais tarde.', icon: 'pi pi-info-circle'
+                    });
+                }
+            }
+        });
+    }
+
     public async searchCEP() {
         if (!this.formClient.get('zipCode')?.value) {
             return;
         }
+        this.loadingSearchCEP.set(true);
         const result = await this.cep(this.formClient.get('zipCode')?.value!);
-
+        this.loadingSearchCEP.set(false);
         if (result.status == 200) {
             this.formClient.patchValue({
                 address: result.body.logradouro,
@@ -690,6 +728,7 @@ export default class ClientComponent implements OnInit, DoCheck {
             return error;
         }
     }
+
     private async listAllRegions(): Promise<ClientCompanyRegion[]> {
         try {
             return await lastValueFrom(this.regionService.listAll());
@@ -706,10 +745,6 @@ export default class ClientComponent implements OnInit, DoCheck {
             this.messageService.add({ severity: 'error', summary: 'Erro', detail: error.error.message, icon: 'pi pi-times' });
             return error;
         }
-    }
-
-    private filterIdCategory(id: number): ClientCategory {
-        return this.categories().find((c) => c.id === id)!;
     }
 
     private getCliFor(value: string): CliForEnum {

@@ -25,26 +25,26 @@ public class CrmAttendanceManualController {
     @PostMapping("/new")
     @ResponseStatus(HttpStatus.CREATED)
     public CrmAttendanceManual saveNew(@Valid @RequestBody CrmAttendanceManualNewDto data, @AuthenticationPrincipal User user) {
-        return service.saveNew(data, user.getEmail());
+        return service.saveNew(data, user);
     }
 
     @PostMapping("/update")
     public CrmAttendanceManual saveUpdate(@Valid @RequestBody CrmAttendanceManualUpdateDto data, @AuthenticationPrincipal User user) {
-        return service.saveUpdate(data, user.getEmail());
+        return service.saveUpdate(data, user);
     }
 
     @GetMapping("/filter/id/{id}")
     public CrmAttendanceManual filterId(@PathVariable Integer id, @AuthenticationPrincipal User user) {
-        return service.filterId(id, user.getEmail());
+        return service.filterId(id, user);
     }
 
     @GetMapping("/all")
     public List<CrmAttendanceManualSummaryDto> all(@AuthenticationPrincipal User user) {
-        return service.all(user.getEmail());
+        return service.all(user);
     }
 
     @PostMapping("/cancel")
     public ResponseEntity<String> cancel(@Valid @RequestBody CrmAttendanceManualCancelDto data, @AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(service.cancel(data, user.getEmail()));
+        return ResponseEntity.ok(service.cancel(data, user));
     }
 }
